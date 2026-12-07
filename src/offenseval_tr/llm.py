@@ -33,21 +33,45 @@ SYSTEM = (
 )
 
 
-def make_prompt(tok, tweet: str, examples: list[dict]) -> str:
+def make_prompt(tok, tweet: str, examples: list[dict], prefill: bool = False,
+                order_seed: int | None = None) -> str:
+    """Build the chat prompt.
+
+    v1 (default, used for all mid-project results): "Cevap:" is the last line of
+    the user turn and the model's turn starts empty.
+    v2 (prefill=True): the user turn ends with the tweet, and "Cevap:" is written
+    at the start of the assistant turn, so the next token is the answer itself.
+    order_seed shuffles the order of the examples (v1 keeps 4 OFF, then 4 NOT).
+    """
+    examples = list(examples)
+    if order_seed is not None:
+        import random
+        random.Random(order_seed).shuffle(examples)
     parts = [INSTRUCTIONS]
     for ex in examples:
         answer = "A" if ex["label"] == "OFF" else "B"
         parts.append(f"Tweet: {ex['text']}\nCevap: {answer}\n")
-    parts.append(f"Tweet: {tweet}\nCevap:")
+    parts.append(f"Tweet: {tweet}" if prefill else f"Tweet: {tweet}\nCevap:")
     messages = [{"role": "user", "content": "".join(parts)}]
     kwargs = dict(tokenize=False, add_generation_prompt=True)
     if tok.chat_template and "enable_thinking" in tok.chat_template:
         kwargs["enable_thinking"] = False
-    return tok.apply_chat_template(messages, **kwargs)
+    prompt = tok.apply_chat_template(messages, **kwargs)
+    return prompt + "Cevap:" if prefill else prompt
 
 
-def option_ids(tok) -> dict[str, list[int]]:
-    return {opt: [tok.encode(opt, add_special_tokens=False)[0]] for opt in ("A", "B")}
+def option_ids(tok, variants: bool = False) -> dict[str, list[int]]:
+    """Token ids that count as answer A or B.
+
+    v1: only the first token of the bare letter ("A").
+    v2 (variants=True): also the space-prefixed form (" A", i.e. "▁A" in
+    SentencePiece vocabularies); duplicates are removed.
+    """
+    out = {}
+    for opt in ("A", "B"):
+        forms = [opt, " " + opt] if variants else [opt]
+        out[opt] = sorted({tok.encode(f, add_special_tokens=False)[0] for f in forms})
+    return out
 
 
 def select_examples(train_subset, k: int) -> tuple[list[dict], list[str]]:
@@ -91,56 +115,100 @@ def load_model(key: str, token: str | None = None):
     return model, tok, time.time() - start
 
 
-def score_texts(model, tok, texts, ids, batch: int = 8):
-    """Return scores, timing dict, with log P(A) - log P(B) per text."""
+def _fp32_option_logits(model, hidden, idx):
+    """Logits of the given vocabulary rows, computed in fp32 from the final hidden state."""
+    import torch
+    head = model.get_output_embeddings()
+    w = head.weight[idx].float()
+    logits = hidden.float() @ w.T
+    if getattr(head, "bias", None) is not None:
+        logits = logits + head.bias[idx].float()
+    cap = getattr(getattr(model, "config", None), "final_logit_softcapping", None)
+    if cap is None and hasattr(model.config, "text_config"):
+        cap = getattr(model.config.text_config, "final_logit_softcapping", None)
+    if cap:
+        logits = torch.tanh(logits / cap) * cap
+    return logits
+
+
+def score_texts(model, tok, texts, ids, batch: int = 8, fp32: bool = False):
+    """Return scores and a timing dict.
+
+    score = log P(A) - log P(B), where each side sums over its token variants.
+    v1: computed from the model's output logits (bf16/fp16 precision); the
+    tokenizer adds its special tokens again, so templates that already start with
+    <bos> (Gemma) get a second <bos>.
+    v2 (fp32=True): the option logits are recomputed in fp32 from the last hidden
+    state, and log(P(A) + P(B)) under the full-vocabulary softmax is also returned,
+    so that runs in which the options get almost no probability can be detected.
+    The prompt is tokenized without adding special tokens a second time.
+    """
     import torch
 
-    scores, n_tokens = [], 0
+    scores, mass, n_tokens = [], [], 0
+    all_ids = ids["A"] + ids["B"]
+    n_a = len(ids["A"])
     start = time.time()
     for i in range(0, len(texts), batch):
         chunk = texts[i:i + batch]
         enc = tok(chunk, return_tensors="pt", padding=True, truncation=True,
-                  max_length=2048).to(model.device)
+                  max_length=2048, add_special_tokens=not fp32).to(model.device)
         n_tokens += int(enc["input_ids"].numel())
         with torch.inference_mode():
-            logits = model(**enc).logits[:, -1, :].float()
-        a = torch.logsumexp(logits[:, ids["A"]], dim=-1)
-        b = torch.logsumexp(logits[:, ids["B"]], dim=-1)
+            out = model(**enc, output_hidden_states=fp32)
+            full = out.logits[:, -1, :].float()
+            if fp32:
+                opt = _fp32_option_logits(model, out.hidden_states[-1][:, -1, :], all_ids)
+                if i == 0:  # the fp32 recomputation must agree with the model's own logits
+                    diff = (opt - full[:, all_ids]).abs().max().item()
+                    if diff > 0.5:
+                        raise RuntimeError(f"fp32 option logits differ from model logits by {diff:.3f}; "
+                                           "check that hidden_states[-1] is the final normed state")
+                logz = torch.logsumexp(full, dim=-1, keepdim=True)
+                mass.extend(torch.logsumexp(opt - logz, dim=-1).cpu().tolist())
+            else:
+                opt = full[:, all_ids]
+        a = torch.logsumexp(opt[:, :n_a], dim=-1)
+        b = torch.logsumexp(opt[:, n_a:], dim=-1)
         scores.extend((a - b).cpu().tolist())
     seconds = time.time() - start
-    return scores, {"seconds": seconds, "tokens": n_tokens}
+    return scores, {"seconds": seconds, "tokens": n_tokens, "log_mass": mass}
 
 
 def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
-        runs: int = 3, batch: int = 8, token: str | None = None, start_run: int = 1):
+        runs: int = 3, batch: int = 8, token: str | None = None, start_run: int = 1,
+        scoring: str = "v1", shuffle: bool = False):
     """Run zero-shot or few-shot calibration and write one JSON per run."""
     import json
 
     os.makedirs(out_dir, exist_ok=True)
     model, tok, load_s = load_model(model_key, token)
-    ids = option_ids(tok)
+    v2 = scoring == "v2"
+    ids = option_ids(tok, variants=v2)
     for k in range(start_run, runs + 1):
+        seed = (4200 + k) if shuffle else None
         if mode == "fewshot":
             from .data import subset
             tr = subset(train, 750, k).reset_index(drop=True)
             examples, ex_ids = select_examples(tr, k)
             cal = tr[~tr.id.isin(ex_ids)].reset_index(drop=True)
             assert len(cal) == 742
-            cal_prompts = [make_prompt(tok, t, examples) for t in cal.text]
-            dev_prompts = [make_prompt(tok, t, examples) for t in dev.text]
-            cal_scores, cal_time = score_texts(model, tok, cal_prompts, ids, batch)
+            cal_prompts = [make_prompt(tok, t, examples, v2, seed) for t in cal.text]
+            dev_prompts = [make_prompt(tok, t, examples, v2, seed) for t in dev.text]
+            cal_scores, cal_time = score_texts(model, tok, cal_prompts, ids, batch, v2)
             threshold, cal_f1 = best_threshold(cal.label, cal_scores)
         else:
-            cal, cal_scores, cal_time, cal_f1 = None, [], {"seconds": 0, "tokens": 0}, None
+            cal, cal_scores, cal_time, cal_f1 = None, [], {"seconds": 0, "tokens": 0, "log_mass": []}, None
             threshold = 0.0
-            dev_prompts = [make_prompt(tok, t, []) for t in dev.text]
-        dev_scores, dev_time = score_texts(model, tok, dev_prompts, ids, batch)
+            dev_prompts = [make_prompt(tok, t, [], v2) for t in dev.text]
+        dev_scores, dev_time = score_texts(model, tok, dev_prompts, ids, batch, v2)
         pred = ["OFF" if s > threshold else "NOT" for s in dev_scores]
         f1 = macro_f1(dev.label, pred)
         import torch
         peak = torch.cuda.max_memory_allocated() / 1e9 if torch.cuda.is_available() else 0.0
         result = {
             "model": model_key, "mode": mode, "run": k, "n_dev": len(dev),
+            "scoring": scoring, "shuffled_examples": shuffle, "option_ids": ids,
             "threshold": threshold, "cal_macro_f1": cal_f1, "dev_macro_f1": f1,
             "timing": {
                 "load_s": load_s, "cal_s": cal_time["seconds"], "dev_s": dev_time["seconds"],
@@ -153,13 +221,22 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
             },
             "dev_pred": dict(zip(dev.id, pred)),
         }
-        stem = os.path.join(out_dir, f"{model_key}_{mode}_run{k}")
+        if v2:
+            m = np.array(dev_time["log_mass"])
+            result["dev_option_mass"] = {"median_log": float(np.median(m)),
+                                         "share_below_0.5": float(np.mean(np.exp(m) < 0.5))}
+        tag = "" if scoring == "v1" and not shuffle else f"_{scoring}{'_shuf' if shuffle else ''}"
+        stem = os.path.join(out_dir, f"{model_key}_{mode}{tag}_run{k}")
         with open(stem + ".json", "w") as f:
             json.dump(result, f, indent=2)
         import pandas as pd
-        pd.DataFrame({"id": dev.id, "label": dev.label, "score": dev_scores,
-                      "pred": pred}).to_csv(stem + "_dev_scores.csv", index=False)
+        dev_df = pd.DataFrame({"id": dev.id, "label": dev.label, "score": dev_scores, "pred": pred})
+        if v2:
+            dev_df["log_option_mass"] = dev_time["log_mass"]
+        dev_df.to_csv(stem + "_dev_scores.csv", index=False)
         if cal is not None:
-            pd.DataFrame({"id": cal.id, "label": cal.label, "score": cal_scores}).to_csv(
-                stem + "_cal_scores.csv", index=False)
+            cal_df = pd.DataFrame({"id": cal.id, "label": cal.label, "score": cal_scores})
+            if v2:
+                cal_df["log_option_mass"] = cal_time["log_mass"]
+            cal_df.to_csv(stem + "_cal_scores.csv", index=False)
         print(f"{model_key} {mode} run {k}: dev={f1:.4f} threshold={threshold:.3f}", flush=True)

@@ -70,3 +70,30 @@ bootstrap, but they do not decide the answer.
   and the observed gap is at least 0.02.
 - No setting is chosen on dev; dev is for code checks and mid-project numbers.
   The test set opens only after methods are frozen.
+
+## Scoring fix before the test run (v2, proposed 7 Dec 2026)
+
+Dev diagnostics suggest that the v1 scoring does not measure what we intended for
+Gemma-2-9B: its scores take only ~35 distinct values (SD 0.26–0.29 vs 4–6 for the
+newer models) and rank OFF below NOT on both the calibration and dev tweets
+(AUC 0.26–0.46). Likely causes, all in the scoring code, not the model:
+
+1. "Cevap:" ends the *user* turn, so the first token the model wants in its own
+   turn may be a formatting token, "Cevap" or a space-prefixed "▁A", not the bare "A".
+2. Only the bare "A"/"B" tokens are scored.
+3. The tokenizer adds special tokens to a prompt that the chat template already
+   started with `<bos>`, giving Gemma models two `<bos>` tokens.
+4. Logits come out of the model in bf16, which limits the score resolution.
+
+`--scoring v2` fixes all four: "Cevap:" is written at the start of the assistant
+turn, both "A" and " A" (and "B", " B") are scored, special tokens are not added
+twice, option logits are recomputed in fp32 from the final hidden state (with
+Gemma's logit soft-capping), and log(P(A)+P(B)) is stored per tweet.
+`--shuffle` additionally shuffles the order of the 8 examples (v1 always shows the
+4 OFF examples first). v1 stays the default so that the mid-project numbers remain
+reproducible.
+
+Plan before opening the test set: (1) run `scripts/diagnose_option_tokens.py` for
+each model; (2) rerun all four LLMs on dev with `--scoring v2` (3 few-shot runs +
+zero-shot); (3) freeze v2 if it fixes the option mass, and report v1 and v2 side by
+side. This change is decided before the test set is opened and does not use test data.
