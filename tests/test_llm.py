@@ -1,8 +1,9 @@
 import math
 
 import numpy as np
+import pytest
 
-from offenseval_tr.llm import _mass_summary, make_prompt, option_ids
+from offenseval_tr.llm import _mass_summary, make_prompt, option_ids, score_texts_multi
 
 
 class FakeTokenizer:
@@ -97,3 +98,48 @@ def test_mass_summary_reports_median_and_low_mass_share():
     summary = _mass_summary([math.log(0.1), math.log(0.9)])
     assert math.isclose(summary["median_log"], math.log(0.3), rel_tol=1e-12)
     assert summary["share_below_0.5"] == 0.5
+
+
+def test_multi_token_scoring_skips_markdown_prefix():
+    torch = pytest.importorskip("torch")
+
+    class Batch(dict):
+        def to(self, device):
+            return self
+
+    class ScoringTokenizer:
+        pad_token_id = 0
+
+        def __call__(self, texts, return_tensors="pt", padding=True, truncation=True,
+                     max_length=2048, add_special_tokens=False):
+            assert return_tensors == "pt"
+            ids = [[5, 6] for _ in texts]
+            return Batch(input_ids=torch.tensor(ids), attention_mask=torch.ones_like(torch.tensor(ids)))
+
+        def decode(self, ids, skip_special_tokens=True):
+            return "**" if list(ids) == [12] else ""
+
+    class ScoringModel:
+        device = "cpu"
+
+        def __call__(self, input_ids, attention_mask, output_hidden_states=False):
+            batch, length = input_ids.shape
+            logits = torch.full((batch, length, 13), -10.0)
+            if length == 2:
+                logits[:, -1, 12] = 10.0
+            else:
+                logits[:, -1, 10] = 3.0
+                logits[:, -1, 11] = 1.0
+            return type("Output", (), {"logits": logits})()
+
+    for fp32 in (False, True):
+        scores, timing = score_texts_multi(
+            ScoringModel(), ScoringTokenizer(), ["prompt"],
+            {"A": [10], "B": [11]}, batch=1, max_answer_tokens=3,
+            answer_mass_threshold=0.5, fp32=fp32)
+
+        assert timing["answer_positions"] == [1]
+        assert timing["answer_prefixes"] == ["**"]
+        assert math.isclose(scores[0], 2.0, abs_tol=1e-5)
+        assert timing["log_mass"][0] < 0
+        assert timing["fp32_fallback"] == fp32

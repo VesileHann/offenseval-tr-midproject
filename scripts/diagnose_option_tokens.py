@@ -3,6 +3,8 @@
 For the first N calibration prompts of run 1, print the 10 most likely next tokens
 and P(A) + P(B) under the v1 prompt (Cevap: in the user turn) and the v2 prompt
 (Cevap: in the assistant turn), for the bare and the space-prefixed letters.
+This inspects the first position only; use scripts/run_llm.py --scoring v3 to
+exercise the multi-token fallback.
 
 Usage: uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
 """

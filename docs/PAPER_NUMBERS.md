@@ -44,8 +44,9 @@ Qwen3-8B (0.718) is the only LLM below it.
 ## Method text to use
 
 - Scoring: assistant-turn `Cevap:` prefix; both bare and space-prefixed answer
-  tokens; one BOS; fp32 option logits from the output-head input; only the last
-  position is scored.
+  tokens; one BOS; fp32 option logits from the output-head input. The archived
+  paper uses v2, which scores only the last position. v3 can follow up to eight
+  prefix tokens and is not used in the archived tables.
 - Qwen3 runs include the Turkish system instruction because otherwise Qwen3
   emits Markdown `**` and the option mass collapses to 0.37%.
 - BERTurk-750 threshold: 5-fold out-of-fold threshold on the same 750 tweets.
@@ -70,12 +71,15 @@ the gold label: Gemma-2-9B 65/100, Qwen3-8B 74/100, Qwen3-14B 77/100,
 Gemma-4-12B 85/100. This is a qualitative check, not proof that pretraining data
 did not include OffensEval-TR.
 
-## Claims that must change in the paper
+## Resolved claim checks
 
-1. “BERTurk beats both proposal LLMs” → false against Gemma-2-9B.
-2. Gemma-2-9B dev 0.500 → 0.777 after the token-scoring fix.
-3. Gemma-2-9B test is about 0.771, not unavailable.
-4. Qwen3-8B dev 0.628 → 0.724 with the system prompt.
-5. The mid-project “test pending” language must be replaced by the frozen table.
-6. Qwen3-14B test 0.764 and Gemma-4-12B test 0.793 also sit above BERTurk; the
+1. “BERTurk beats both proposal LLMs” is false: it beats Qwen3-8B but not
+   Gemma-2-9B.
+2. Gemma-2-9B dev is 0.777 after the token-scoring fix; the archived v1 value
+   was 0.500.
+3. Gemma-2-9B test is 0.771.
+4. Qwen3-8B dev is 0.724 with the system prompt; the archived v1 value was
+   0.628.
+5. The frozen test table replaces the earlier placeholder text.
+6. Qwen3-14B test 0.764 and Gemma-4-12B test 0.793 sit above BERTurk; the
    strongest test system is Gemma-4-12B, not BERTurk.

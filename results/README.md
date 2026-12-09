@@ -21,5 +21,7 @@
 | `figures/` | Figures used in the deck |
 | `timing_tfidf.json`, `timing_from_logs.json` | CPU latency and per-pass GPU throughput |
 
-The test set was scored once for the deterministic TF-IDF baseline. All method
-results are on dev until the final freeze.
+The test set was scored once for the deterministic TF-IDF baseline. The method
+test results are frozen and `test_summary.json` is authoritative. v3 multi-token
+score files, when present, are a separate method version and are not mixed into
+the v2 summaries.

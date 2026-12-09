@@ -1,6 +1,6 @@
 PY ?= uv run python
 
-.PHONY: install baseline test audit llm finetune collect test-all clean
+.PHONY: install baseline test audit llm llm-v2 llm-v3 finetune collect test-all clean
 
 install:
 	uv venv
@@ -14,11 +14,15 @@ audit:
 	$(PY) scripts/extract_errors.py
 	$(PY) scripts/collect_results.py
 
-llm:
-	$(PY) scripts/run_llm.py --model qwen3-8b   --mode fewshot  --runs 3 --batch 8
-	$(PY) scripts/run_llm.py --model qwen3-8b   --mode zeroshot --runs 1 --batch 8
-	$(PY) scripts/run_llm.py --model gemma-2-9b --mode fewshot  --runs 3 --batch 8
-	$(PY) scripts/run_llm.py --model gemma-2-9b --mode zeroshot --runs 1 --batch 8
+llm: llm-v3
+
+llm-v3:
+	$(PY) scripts/run_llm.py --model qwen3-8b   --mode fewshot  --runs 3 --batch 8 --scoring v3
+	$(PY) scripts/run_llm.py --model qwen3-8b   --mode zeroshot --runs 1 --batch 8 --scoring v3
+	$(PY) scripts/run_llm.py --model gemma-2-9b --mode fewshot  --runs 3 --batch 8 --scoring v3
+	$(PY) scripts/run_llm.py --model gemma-2-9b --mode zeroshot --runs 1 --batch 8 --scoring v3
+	$(PY) scripts/run_llm.py --model qwen3-14b  --mode fewshot  --runs 3 --batch 6 --scoring v3
+	$(PY) scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v3
 	$(PY) scripts/collect_results.py
 
 llm-v2:
@@ -38,12 +42,11 @@ llm-v2:
 finetune:
 	$(PY) scripts/run_finetune.py --model berturk --sizes 250 2000 6000 30000 --threshold fixed
 	$(PY) scripts/run_finetune.py --model berturk --sizes 750 --threshold cv
-	$(PY) scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv
+	$(PY) scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold fixed
 	$(PY) scripts/collect_results.py
 
 finetune-cv:
 	$(PY) scripts/run_finetune.py --model berturk --sizes 750 --threshold cv --force
-	$(PY) scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv --force
 	$(PY) scripts/collect_results.py
 
 collect:

@@ -2,7 +2,7 @@
 
 ## 1. Title and abstract
 
-**Working title:** Fine-tuning BERTurk vs threshold-calibrated open LLMs for Turkish offensive
+**Title:** Fine-tuning BERTurk vs threshold-calibrated open LLMs for Turkish offensive
 language with 750 labels.
 
 Small Turkish platforms can label only a few hundred tweets. We ask whether fine-tuning BERTurk on 750 labelled OffensEval-TR tweets beats an open LLM that uses the same 750 labels as 8 prompt examples and 742 calibration tweets for its decision threshold. The TF-IDF + logistic-regression baseline scores 0.763 macro-F1 on the frozen 3,528-tweet test set, but 0.620 with 750 labels. The LLM arm scores each tweet as log P(A) − log P(B); the 742 labels set its threshold. The final v2 scoring fixes the answer-token measurement. On dev v2, BERTurk reaches 0.767 ± 0.015; Gemma-2-9B 0.777 ± 0.005, Qwen3-8B 0.724 ± 0.007, Qwen3-14B 0.778 ± 0.006, Gemma-4-12B 0.777 ± 0.012. On frozen test, BERTurk scores 0.761 ± 0.012, Gemma-2-9B 0.771 ± 0.007, Qwen3-8B 0.718 ± 0.006, Qwen3-14B 0.764 ± 0.007, Gemma-4-12B 0.793 ± 0.017. **Result:** BERTurk beats Qwen3-8B (+0.044, one-sided lower +0.031) but not Gemma-2-9B (−0.009, lower −0.022); the pre-registered “beats both” rule fails. The formal answer is no.
@@ -20,7 +20,7 @@ LLM’s mean over 3 runs, or the paired bootstrap says the gap could be chance (
 after the first dev results. Decided on 11 Nov 2026, before the test set opens: the formal test
 (0.02 gap, paired bootstrap) compares BERTurk only with Gemma-2-9B and Qwen3-8B, the two LLMs in
 the proposal; the new models are reported as extra analysis. Compute changed from free Colab T4
-to paid Colab Pro L4, for speed. The mid-project rubric added a test-set baseline, reported
+to paid Colab Pro L4, for speed. The project brief also added a test-set baseline, reported
 separately, which does not alter the question.
 
 ## 3. Contributions
@@ -82,16 +82,17 @@ lowercasing; logistic regression C=1.0, class_weight=balanced, max_iter=5000. Te
 [0.745, 0.779].
 
 **Method implemented:** Qwen3-8B and Gemma-2-9B in 4-bit; Turkish instructions, A/B answer
-options, 8 examples (4+4), score log P(A) − log P(B); threshold maximises macro-F1 on the other
-742 labels; dev evaluation. BERTurk (`dbmdz/bert-base-turkish-cased`) fine-tuned on every subset:
-128 tokens, batch 16, lr 2e-5, 10% warm-up, class-weighted loss, 4 epochs or 400 updates, no early
-stopping; 36 runs (10 at 250/750/2,000, 3 at 6,000/30,000) plus 10 XLM-R-base runs (Ablation A).
+options, 8 examples (4+4), v2 score log P(A) − log P(B); threshold maximises macro-F1 on the other
+742 labels; evaluation on dev and the frozen test set. v3 adds multi-token answer search but is
+not used in the archived numbers. BERTurk (`dbmdz/bert-base-turkish-cased`) fine-tuned on every
+subset: 128 tokens, batch 16, lr 2e-5, 10% warm-up, class-weighted loss, 4 epochs or 400 updates,
+no early stopping; 36 runs (10 at 250/750/2,000, 3 at 6,000/30,000) plus 10 XLM-R-base runs
+(Ablation A).
 
 **One change vs baseline:** labels train weights vs choose prompt examples and a threshold.
 
-**Compute used / needed:** about 2.5 L4-hours (9.4 Colab units) for 16 LLM passes and about 3 Colab
-units on L4 for the 46 fine-tuning runs; about 18 GPU-hours needed
-for the final (proposal estimate), free Colab only.
+**Compute used:** about 2.5 L4-hours (9.4 Colab units) for 16 LLM passes and about 3 Colab
+units on L4 for the 46 fine-tuning runs.
 
 ## 7. Evaluation protocol
 
@@ -99,14 +100,14 @@ Macro-F1; frozen 3,528-tweet test; 10 BERTurk runs at 250/750/2,000 and 3 at 6,0
 runs at 750. Paired bootstrap, 10,000 resamples: a gap is real only if BERTurk wins on ≥95% and
 the mean gap is ≥0.02. Fixed before method results; dev is for code checks only.
 
-## 8. Results so far
+## 8. Final results
 
 | System | Dev macro-F1 | Test macro-F1 |
 |---|---:|---:|
 | Always NOT | 0.447 | 0.444 |
 | TF-IDF, 750 | 0.613 ± 0.015 | 0.620 ± 0.012 |
 | TF-IDF, 30,000 | 0.763 [0.739, 0.787] | 0.763 [0.745, 0.779] |
-| Qwen3-8B zero-shot | 0.679 | — |
+| Qwen3-8B zero-shot | 0.162 | — |
 | Qwen3-8B calibrated (v2 + system) | 0.724 ± 0.007 | 0.718 ± 0.006 |
 | Gemma-2-9B calibrated (v2) | 0.777 ± 0.005 | 0.771 ± 0.007 |
 | Qwen3-14B calibrated (v2 + system) | 0.778 ± 0.006 | 0.764 ± 0.007 |
@@ -154,18 +155,17 @@ arXiv:2606.29614 (2026): zero-shot open LLMs vs fine-tuned BERTurk on Turkish re
 at one size. We add examples, threshold calibration and a label curve. **Ablation B (done):**
 Gemma-2-9B with the English task instruction, same examples, order, `Cevap:` answer cue and threshold method, 3 runs. **Contamination check (done):** first 100 test tweets, zero-shot exact completions.
 
-## 11. Plan and risk
+## 11. Completed plan and residual risks
 
-Done: BERTurk learning curve (36 runs) and Ablation A XLM-R (10 runs) on dev. 21–24 Nov:
-Ablation B English instructions (done). 25–27 Nov: zero-shot + contamination check (done). 28–30 Nov: freeze
-methods, test complete, final runs. 1–5 Dec: bootstrap, error analysis, paper. 8 Dec: final report.
-Owners to be confirmed.
+Completed: BERTurk learning curve (36 runs), Ablation A XLM-R (10 runs), Ablation B English
+instructions, the zero-shot analysis and contamination check, method freeze, frozen-test
+scoring, paired bootstrap, error analysis and the final paper.
 
-**Biggest risk:** a 26B+ model may not fit the L4; Gemma-4-26B-A4B OOM’d at 22 GB, so we
-used the 12B dense model. **Fallback:** Qwen3-14B alone. **Result risk:** the lines may never cross; the 750-label
-answer still stands. **Contamination:** give each LLM the first 100 test tweets and report exact
-completions. **Proposal feedback:** the rubric asked for a test-set baseline; we scored the
-deterministic baseline once and kept methods on dev.
+**Compute risk encountered:** Gemma-4-26B-A4B exceeded the 22 GB usable on an L4, so we used
+the 12B dense model. **Contamination risk:** the first 100 test tweets were checked with exact
+generations; no completion contained the full input tweet, but pretraining exposure cannot be
+ruled out. **Proposal feedback:** the project brief asked for a test-set baseline; we scored
+the deterministic baseline once and kept method results frozen.
 
 ## 12. Reproducibility
 
@@ -174,7 +174,7 @@ Repository: https://github.com/paysis/offenseval-tr-midproject. One command:
 Python 3.13.16 on Colab (3.14.8 local), scikit-learn 1.9.1, transformers 5.22.1, torch 2.14.1,
 bitsandbytes 4-bit NF4.
 
-**Roles:** to be confirmed before the final report; the team will assign them.
+**Roles:** the contribution split is recorded in `docs/TEAM.md`.
 
-**AI tools:** a coding assistant was used for code and analysis; every number in this
-card is read from the saved result files and was checked by the team.
+**AI tools:** Claude and an oh-my-pi harness running DeepSeek V4.1 Flash were used for code and analysis; they are tools, not authors. Every number in this card is read from
+the saved result files and was checked by the team.

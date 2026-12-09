@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "Fine-tuning vs threshold-calibrated open LLMs for Turkish offensive language with 750 labels"
-message: "If you use this code, please cite the repository and the thesis project."
+message: "If you use this code, please cite the repository and the project."
 type: software
 authors:
   - family-names: Han

@@ -19,7 +19,9 @@ def main():
     ap.add_argument("--model", required=True, choices=sorted(llm.MODEL_IDS))
     ap.add_argument("--mode", default="fewshot", choices=("fewshot", "zeroshot"))
     ap.add_argument("--runs", type=int, nargs="+", default=[1, 2, 3])
-    ap.add_argument("--scoring", default="v2", choices=("v1", "v2"))
+    ap.add_argument("--scoring", default="v3", choices=("v1", "v2", "v3"))
+    ap.add_argument("--max-answer-tokens", type=int, default=8)
+    ap.add_argument("--answer-mass-threshold", type=float, default=0.5)
     ap.add_argument("--shuffle", action="store_true")
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--out", default="results/llm")
@@ -46,7 +48,8 @@ def main():
         records[stem] = rec
 
     model, tok, load_s = llm.load_model(args.model, os.environ.get("HF_TOKEN"))
-    v2 = args.scoring == "v2"
+    v3 = args.scoring == "v3"
+    v2 = args.scoring in ("v2", "v3")
     ids = llm.option_ids(tok, variants=v2)
     os.makedirs(out_dir, exist_ok=True)
     for k, stem in zip(args.runs, stems):
@@ -63,7 +66,13 @@ def main():
         prompts = [llm.make_prompt(tok, t, examples, v2, order_seed, prefix, use_system,
                                   instruction_language)
                    for t in test.text]
-        scores, timing = llm.score_texts(model, tok, prompts, ids, args.batch, v2)
+        if v3:
+            scores, timing = llm.score_texts_multi(
+                model, tok, prompts, ids, args.batch,
+                max_answer_tokens=args.max_answer_tokens,
+                answer_mass_threshold=args.answer_mass_threshold, fp32=True)
+        else:
+            scores, timing = llm.score_texts(model, tok, prompts, ids, args.batch, v2)
         threshold = float(rec["threshold"])
         pred = ["OFF" if s > threshold else "NOT" for s in scores]
         out = {
@@ -75,11 +84,18 @@ def main():
         }
         if v2:
             out["test_option_mass"] = llm._mass_summary(timing["log_mass"])
+        if v3:
+            out["answer_mass_threshold"] = args.answer_mass_threshold
+            out["max_answer_tokens"] = args.max_answer_tokens
+            out["answer_positions"] = llm._position_summary(timing["answer_positions"])
         with open(os.path.join(out_dir, stem + "_test_scores.json"), "w") as f:
             json.dump(out, f, indent=2)
         df = pd.DataFrame({"id": test.id, "score": scores, "pred": pred})
         if v2:
             df["log_option_mass"] = timing["log_mass"]
+        if v3:
+            df["answer_position"] = timing["answer_positions"]
+            df["answer_prefix"] = timing["answer_prefixes"]
         df.to_csv(os.path.join(out_dir, stem + "_test_scores.csv"), index=False)
         print(f"{args.model} {stem}: test pass {timing['seconds']:.0f}s "
               f"threshold={threshold:.4f}", flush=True)

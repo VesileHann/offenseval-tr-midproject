@@ -1,9 +1,11 @@
-# Paper and mid-project deck
+# Paper and project files
 
 - `Team10_Research_Article_Draft_final.docx`: final article in Word format.
 - `Team10_Research_Article_Draft_final.pdf`: final article PDF.
 - `Team10_Research_Article_Draft_final.typ`: Typst source using the IEEE two-column template.
 - `Team10_Research_Article_Draft_final_typst.pdf`: Typst/IEEE PDF.
+- `Team10_MidProject.pdf` / `.html`: archived mid-project presentation, kept for
+  the record; it is not the final project report.
 
 Rebuild the Typst PDF from this directory:
 
@@ -12,13 +14,14 @@ typst compile Team10_Research_Article_Draft_final.typ Team10_Research_Article_Dr
 ```
 
 The template uses TeX Gyre Termes and TeX Gyre Cursor. On Ubuntu, install them with `sudo apt install tex-gyre`.
-- `Team10_MidProject.pdf`: submission file (14 pages: 10 talk + 4 Project Card appendix).
-- `Team10_MidProject.html`: self-contained fixed-stage web deck (works offline after fonts cache).
 
-## Source
+The archived mid-project deck is a self-contained fixed-stage HTML file (works
+offline after fonts cache); the PDF is its print rendering.
 
-The deck is built from a separate `midproject/` project that sits beside this
-repository, not inside it. Its `frontend/` directory holds:
+## Archived deck source
+
+The archived deck was built from a separate `midproject/` project that sits
+beside this repository, not inside it. Its `frontend/` directory holds:
 
 - `content.mjs`: all slide copy and layouts; numbers are read from
   `midproject/results.json`, `finetune.json`, `zero_shot_diagnostics.json`,

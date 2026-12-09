@@ -1,10 +1,13 @@
 """Few-shot scoring and threshold calibration for open decoder LLMs.
 
 The model never writes a free answer. We read log P(A) - log P(B) at the first
-answer token, where A = saldırgan (offensive) and B = saldırgan değil.
+option-bearing token, where A = saldırgan (offensive) and B = saldırgan değil.
+The archived v2 scorer uses only the first token; the v3 scorer follows a short
+greedy prefix until the A/B options carry enough probability.
 """
 from __future__ import annotations
 
+import math
 import os
 import time
 import warnings
@@ -46,8 +49,8 @@ def make_prompt(tok, tweet: str, examples: list[dict], prefill: bool = False,
                 use_system: bool = False, instruction_language: str = "tr") -> str:
     """Build the chat prompt.
 
-    v1 (default, used for all mid-project results): "Cevap:" is the last line of
-    the user turn and the model's turn starts empty.
+    v1 (archived): "Cevap:" is the last line of the user turn and the model's
+    turn starts empty.
     v2 (prefill=True): the user turn ends with the tweet, and "Cevap:" is written
     at the start of the assistant turn, so the next token is the answer itself.
     order_seed shuffles the order of the examples (v1 keeps 4 OFF, then 4 NOT).
@@ -142,8 +145,9 @@ def load_model(key: str, token: str | None = None):
 
 def _output_head(model):
     """Return the language-model output head, including multimodal wrappers."""
-    head = model.get_output_embeddings()
-    if head is None:
+    getter = getattr(model, "get_output_embeddings", None)
+    head = getter() if getter is not None else None
+    if head is None and hasattr(model, "named_modules"):
         for name, module in model.named_modules():
             if name.endswith("lm_head") and hasattr(module, "weight"):
                 return module
@@ -174,6 +178,175 @@ def _fp32_option_logits(model, hidden, idx):
     if cap:
         logits = torch.tanh(logits / cap) * cap
     return logits
+
+
+def _forward_option_step(model, input_ids, attention_mask, ids, fp32: bool,
+                         head):
+    """Return option scores, option mass and full last-position logits.
+
+    The optional output-head hook avoids materialising the full vocabulary for
+    all prompt tokens; it slices the head input to the last position and lets
+    the model's own head compute only that row. ``full`` is always the model's
+    last-position logits, used both for the softmax normaliser and for choosing
+    the next prefix token in multi-token scoring.
+    """
+    import torch
+
+    all_ids = ids["A"] + ids["B"]
+    n_a = len(ids["A"])
+    captured = {}
+    handle = None
+    if fp32 and head is not None:
+        def _capture_and_slice(module, args):
+            if not args:
+                return None
+            hidden = args[0]
+            captured["hidden"] = hidden
+            if hidden.dim() == 3:
+                return (hidden[:, -1:, :],) + tuple(args[1:])
+            return None
+        handle = head.register_forward_pre_hook(_capture_and_slice)
+    try:
+        with torch.inference_mode():
+            out = model(input_ids=input_ids, attention_mask=attention_mask,
+                        output_hidden_states=fp32 and head is None)
+            logits = out.logits
+            if logits.dim() == 3:
+                full = logits[:, -1, :].float()
+            else:  # some test doubles and wrapped heads return [batch, vocab]
+                full = logits.float()
+    finally:
+        if handle is not None:
+            handle.remove()
+
+    hidden = captured.get("hidden")
+    if hidden is None and fp32:
+        states = getattr(out, "hidden_states", None)
+        hidden = states[-1] if states is not None else None
+    if hidden is not None:
+        if hidden.dim() == 2:
+            hidden = hidden[:, None, :]
+        hidden = hidden[:, -1, :]
+
+    opt = _fp32_option_logits(model, hidden, all_ids) if hidden is not None else None
+    fp32_fallback = False
+    fp32_check = None
+    if opt is None:
+        opt = full[:, all_ids]
+        fp32_fallback = fp32
+    else:
+        fp32_check = float((opt - full[:, all_ids]).abs().max().item())
+
+    logz = torch.logsumexp(full, dim=-1, keepdim=True)
+    log_mass = torch.logsumexp(opt - logz, dim=-1)
+    a = torch.logsumexp(opt[:, :n_a], dim=-1)
+    b = torch.logsumexp(opt[:, n_a:], dim=-1)
+    return (a - b).cpu().tolist(), log_mass.cpu().tolist(), full, fp32_check, fp32_fallback
+
+
+def score_texts_multi(model, tok, texts, ids, batch: int = 8,
+                      max_answer_tokens: int = 8,
+                      answer_mass_threshold: float = 0.5,
+                      fp32: bool = True):
+    """Score the first option-bearing token after up to K prefix tokens.
+
+    A model can put Markdown emphasis, punctuation or an answer cue before the
+    actual A/B token. At each step we compute the option mass at the current
+    last position. If it is below ``answer_mass_threshold``, we append the
+    model's most likely token and try again. The first step whose A/B mass is
+    at least the threshold, or whose most likely token is already A/B, supplies
+    the score. If no step qualifies, the step with the highest option mass is
+    used and the low mass remains visible in the result CSV.
+    """
+    import torch
+
+    if max_answer_tokens < 1:
+        raise ValueError("max_answer_tokens must be positive")
+    head = _output_head(model) if fp32 else None
+    option_set = set(ids["A"] + ids["B"])
+    out_scores = [0.0] * len(texts)
+    out_mass = [0.0] * len(texts)
+    out_pos = [0] * len(texts)
+    out_prefix = [""] * len(texts)
+    scored = [False] * len(texts)
+    fp32_check = None
+    fp32_fallback = False
+    n_tokens = 0
+    start = time.time()
+
+    for offset in range(0, len(texts), batch):
+        chunk = texts[offset:offset + batch]
+        enc = tok(chunk, return_tensors="pt", padding=True, truncation=True,
+                  max_length=2048, add_special_tokens=not fp32).to(model.device)
+        input_ids = enc["input_ids"]
+        attention_mask = enc["attention_mask"]
+        active = list(range(len(chunk)))
+        prefix_ids = {row: [] for row in active}
+        best = {}  # original row -> (option mass, score, step, prefix ids)
+        for step in range(max_answer_tokens):
+            if not active:
+                break
+            step_scores, step_mass, full, check, fallback = _forward_option_step(
+                model, input_ids, attention_mask, ids, fp32, head)
+            n_tokens += int(input_ids.numel())
+            fp32_fallback = fp32_fallback or fallback
+            if check is not None and (fp32_check is None or check > fp32_check):
+                fp32_check = check
+
+            done = []
+            for local, row in enumerate(active):
+                mass = float(step_mass[local])
+                score = float(step_scores[local])
+                top_id = int(full[local].argmax())
+                previous = best.get(row)
+                if previous is None or mass > previous[0]:
+                    best[row] = (mass, score, step, list(prefix_ids[row]))
+                # If the model's top token is already A/B, accept that position
+                # even when the combined option mass is below the global
+                # threshold; appending an option token and scoring again would
+                # condition on an answer that has already been emitted.
+                if mass >= answer_mass_threshold or top_id in option_set:
+                    out_scores[row] = score
+                    out_mass[row] = math.log(mass) if mass > 0 else -math.inf
+                    out_pos[row] = step
+                    out_prefix[row] = tok.decode(prefix_ids[row], skip_special_tokens=True).strip()
+                    scored[row] = True
+                    done.append(local)
+
+            if step == max_answer_tokens - 1:
+                break
+            keep = [local for local in range(len(active)) if local not in done]
+            if not keep:
+                break
+            next_ids = full.argmax(dim=-1)
+            input_ids = torch.cat([input_ids[keep], next_ids[keep, None]], dim=1)
+            attention_mask = torch.cat(
+                [attention_mask[keep],
+                 torch.ones((len(keep), 1), dtype=attention_mask.dtype, device=attention_mask.device)],
+                dim=1)
+            for local in keep:
+                prefix_ids[active[local]].append(int(next_ids[local]))
+            active = [active[local] for local in keep]
+
+        for row in range(len(chunk)):
+            if not scored[row] and row in best:
+                mass, score, step, prefix = best[row]
+                out_scores[row] = score
+                out_mass[row] = math.log(mass) if mass > 0 else -math.inf
+                out_pos[row] = step
+                out_prefix[row] = tok.decode(prefix, skip_special_tokens=True).strip()
+
+    return out_scores, {
+        "seconds": time.time() - start,
+        "tokens": n_tokens,
+        "log_mass": out_mass,
+        "answer_positions": out_pos,
+        "answer_prefixes": out_prefix,
+        "max_answer_tokens": max_answer_tokens,
+        "answer_mass_threshold": answer_mass_threshold,
+        "fp32_check_max_diff": fp32_check,
+        "fp32_fallback": fp32_fallback,
+    }
 
 
 def score_texts(model, tok, texts, ids, batch: int = 8, fp32: bool = False):
@@ -270,23 +443,32 @@ def _mass_summary(log_mass) -> dict:
             "share_below_0.5": float(np.mean(np.exp(m) < 0.5))}
 
 
+def _position_summary(positions) -> dict:
+    values, counts = np.unique(np.asarray(positions, dtype=int), return_counts=True)
+    return {str(int(v)): int(c) for v, c in zip(values, counts)}
+
+
 def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
         runs: int = 3, batch: int = 8, token: str | None = None, start_run: int = 1,
-        scoring: str = "v1", shuffle: bool = False, instruction_language: str = "tr"):
+        scoring: str = "v3", shuffle: bool = False, instruction_language: str = "tr",
+        max_answer_tokens: int = 8, answer_mass_threshold: float = 0.5):
     """Run zero-shot or few-shot calibration and write one JSON per run."""
     import json
 
-    if scoring not in ("v1", "v2"):
+    if scoring not in ("v1", "v2", "v3"):
         raise ValueError(f"unknown scoring version: {scoring}")
     if instruction_language not in ("tr", "en"):
         raise ValueError(f"unknown instruction language: {instruction_language}")
     os.makedirs(out_dir, exist_ok=True)
     model, tok, load_s = load_model(model_key, token)
-    v2 = scoring == "v2"
+    v3 = scoring == "v3"
+    v2 = scoring in ("v2", "v3")
     ids = option_ids(tok, variants=v2)
     answer_prefix = "Cevap:"
     # Qwen3 otherwise starts its answer with Markdown "**" and the option mass
-    # collapses; the system instruction keeps the first token on A/B.
+    # collapses; the system instruction keeps the first token on A/B. v3 can
+    # recover from that prefix, but keeping the scaffold makes v2 and v3
+    # comparable and follows the validated final prompt.
     use_system = v2 and model_key.startswith("qwen3")
     for k in range(start_run, runs + 1):
         seed = (4200 + k) if shuffle else None
@@ -300,14 +482,26 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
                            for t in cal.text]
             dev_prompts = [make_prompt(tok, t, examples, v2, seed, answer_prefix, use_system, instruction_language)
                            for t in dev.text]
-            cal_scores, cal_time = score_texts(model, tok, cal_prompts, ids, batch, v2)
+            if v3:
+                cal_scores, cal_time = score_texts_multi(
+                    model, tok, cal_prompts, ids, batch,
+                    max_answer_tokens=max_answer_tokens,
+                    answer_mass_threshold=answer_mass_threshold, fp32=True)
+            else:
+                cal_scores, cal_time = score_texts(model, tok, cal_prompts, ids, batch, v2)
             threshold, cal_f1 = best_threshold(cal.label, cal_scores)
         else:
             cal, cal_scores, cal_time, cal_f1 = None, [], {"seconds": 0, "tokens": 0, "log_mass": []}, None
             threshold = 0.0
             dev_prompts = [make_prompt(tok, t, [], v2, None, answer_prefix, use_system, instruction_language)
                            for t in dev.text]
-        dev_scores, dev_time = score_texts(model, tok, dev_prompts, ids, batch, v2)
+        if v3:
+            dev_scores, dev_time = score_texts_multi(
+                model, tok, dev_prompts, ids, batch,
+                max_answer_tokens=max_answer_tokens,
+                answer_mass_threshold=answer_mass_threshold, fp32=True)
+        else:
+            dev_scores, dev_time = score_texts(model, tok, dev_prompts, ids, batch, v2)
         pred = ["OFF" if s > threshold else "NOT" for s in dev_scores]
         f1 = macro_f1(dev.label, pred)
         import torch
@@ -330,9 +524,17 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
             },
             "dev_pred": dict(zip(dev.id, pred)),
         }
+        if v3:
+            result["answer_mass_threshold"] = answer_mass_threshold
+            result["max_answer_tokens"] = max_answer_tokens
+            result["dev_answer_positions"] = _position_summary(dev_time["answer_positions"])
+            if cal is not None:
+                result["cal_answer_positions"] = _position_summary(cal_time["answer_positions"])
         for name, timing in (("cal", cal_time), ("dev", dev_time)):
             if timing.get("fp32_check_max_diff") is not None:
                 result["timing"][f"{name}_fp32_check_max_diff"] = timing["fp32_check_max_diff"]
+            if v3 and timing.get("fp32_fallback"):
+                result["timing"][f"{name}_fp32_fallback"] = True
         if v2:
             result["dev_option_mass"] = _mass_summary(dev_time["log_mass"])
             if cal is not None:
@@ -353,10 +555,16 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
         dev_df = pd.DataFrame({"id": dev.id, "label": dev.label, "score": dev_scores, "pred": pred})
         if v2:
             dev_df["log_option_mass"] = dev_time["log_mass"]
+        if v3:
+            dev_df["answer_position"] = dev_time["answer_positions"]
+            dev_df["answer_prefix"] = dev_time["answer_prefixes"]
         dev_df.to_csv(stem + "_dev_scores.csv", index=False)
         if cal is not None:
             cal_df = pd.DataFrame({"id": cal.id, "label": cal.label, "score": cal_scores})
             if v2:
                 cal_df["log_option_mass"] = cal_time["log_mass"]
+            if v3:
+                cal_df["answer_position"] = cal_time["answer_positions"]
+                cal_df["answer_prefix"] = cal_time["answer_prefixes"]
             cal_df.to_csv(stem + "_cal_scores.csv", index=False)
         print(f"{model_key} {mode} run {k}: dev={f1:.4f} threshold={threshold:.3f}", flush=True)

@@ -40,8 +40,11 @@ subsets, the dev/test TF-IDF curves and the 60-error audit.
 export HF_TOKEN=...
 uv pip install -e ".[llm]"
 uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
+# Archived paper scorer:
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
 uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
+# Optional multi-token scorer:
+uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v3
 uv run python scripts/collect_results.py
 ```
 
@@ -54,7 +57,7 @@ Colab session therefore costs one run, not the experiment.
 uv pip install -e ".[finetune]"
 uv run python scripts/run_finetune.py --model berturk --sizes 250 2000 6000 30000 --threshold fixed
 uv run python scripts/run_finetune.py --model berturk --sizes 750 --threshold cv
-uv run python scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv
+uv run python scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold fixed
 uv run python scripts/collect_results.py
 ```
 
@@ -74,5 +77,7 @@ to three decimals. Add `--force` to recompute runs that already have a JSON;
 - Gemma-4-26B-A4B needs more than the 22 GB usable on an L4; it is included in
   the model registry for completeness but is not runnable on that device.
 - All calibrated models use three runs.
-- The test set was scored once for the deterministic baseline; method test runs
-  happen only after methods freeze.
+- The test set was scored once for the deterministic baseline; archived method
+  test runs were produced after the method freeze.
+- The archived paper numbers use v2. A v3 run is a separate method version and
+  must not be merged into the v2 summaries.

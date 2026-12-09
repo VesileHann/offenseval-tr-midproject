@@ -22,7 +22,9 @@ Frozen on 8 December 2026, before any method test label was read.
 `--scoring v2`: "Cevap:" starts the assistant turn; bare and space-prefixed
 answer tokens are both scored; the prompt has exactly one BOS; option logits are
 recomputed in fp32 from the output-head input; only the last position is scored.
-See `docs/METHOD.md`.
+This is the archived paper method. `--scoring v3` adds the optional multi-token
+prefix search described in `docs/METHOD.md`; it does not alter the archived v2
+numbers. See `docs/METHOD.md`.
 
 ## Test protocol
 

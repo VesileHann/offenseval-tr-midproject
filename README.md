@@ -3,17 +3,17 @@
 Team 10 · CSE 484 / CSE 654 Natural Language Processing · Fall 2026
 
 This repository contains the code, fixed data splits, saved predictions, error
-audit and reproduction scripts for our mid-project study on Turkish offensive
+audit, reproduction scripts and final paper for our project on Turkish offensive
 language identification.
 
 We ask whether fine-tuning BERTurk beats an open LLM that uses the same 750
 labels (8 as prompt examples and the other 742 to choose its decision
 threshold) on macro-F1 over the official OffensEval-TR 2020 test set.
 
-The project is at the final freeze. The baseline, the LLM arm without
-fine-tuning and the fine-tuning arm (BERTurk learning curve, Ablation A,
-Ablation B and the contamination check) are complete. The frozen-test method
-results are below; the mid-project dev table further down is kept for the record.
+The project is complete. The baseline, the LLM arm without fine-tuning and the
+fine-tuning arm (BERTurk learning curve, Ablation A, Ablation B and the
+contamination check) are complete. The frozen-test method
+results are below; the archived v1 dev table further down is kept for the record.
 
 ## Frozen-test method results
 
@@ -37,7 +37,7 @@ against **0.7773 ± 0.0050** for Turkish (difference −0.0002, 95% interval
 [−0.0089, +0.0083]; no measurable effect). On the first 100 test tweets, a
 zero-shot generation check found an A/B label for 100/100 after optional Markdown
 emphasis and no verbatim test tweet; agreement was 65/100 (Gemma-2-9B), 74/100
-(Qwen3-8B), 77/100 (Qwen3-14B) and 85/100 (Gemma-4-12B). See Sections 6.7–6.8 of
+(Qwen3-8B), 77/100 (Qwen3-14B) and 85/100 (Gemma-4-12B). See Sections 6.8–6.9 of
 the paper and `results/contamination/summary.json`.
 
 ## Key results (dev, 1,756 tweets)
@@ -59,7 +59,7 @@ Gemma-2-9B **0.777 ± 0.005**, Qwen3-8B **0.724 ± 0.007**, Qwen3-14B
 
 | System | 250 | 750 | 2,000 | 6,000 | 30,000 |
 |---|---:|---:|---:|---:|---:|
-| BERTurk | 0.680 ± 0.052 | **0.767 ± 0.014** | 0.793 ± 0.006 | 0.806 ± 0.004 | 0.832 ± 0.003 |
+| BERTurk | 0.680 ± 0.052 | **0.767 ± 0.015** | 0.793 ± 0.006 | 0.806 ± 0.004 | 0.832 ± 0.003 |
 | XLM-R-base (Ablation A) | — | 0.670 ± 0.025 | — | — | — |
 | TF-IDF + LR | 0.557 ± 0.020 | 0.613 ± 0.015 | 0.673 ± 0.009 | 0.727 ± 0.005 | 0.763 |
 
@@ -70,8 +70,8 @@ bootstrap over dev tweets, 95% CI [+0.080, +0.116]; both thresholded at 0.5).
 
 The frozen test baseline scores TF-IDF with 30,000 labels at **0.763** macro-F1
 (95% bootstrap CI [0.745, 0.779]); with 750 labels it reaches 0.620 ± 0.012.
-The deterministic baseline was scored once on test; method results stay on dev
-until the final freeze.
+The deterministic baseline was scored once on test; all method results are now
+frozen and reported above.
 
 ## Method
 
@@ -84,11 +84,13 @@ until the final freeze.
   The 750-label threshold is chosen by 5-fold out-of-fold predictions inside
   those 750 tweets; the learning-curve sizes keep P(OFF) ≥ 0.5.
 - **LLM arm:** 4-bit NF4 open decoders. Turkish instructions, 8 labelled examples
-  (4 offensive, 4 not), answer options A/B. The model does not generate: we read
-  `log P(A) − log P(B)` at the first answer token. The threshold maximises
-  macro-F1 on the other 742 labelled tweets and is applied once to dev. The v2
-  scoring fixes the assistant-turn answer prefix, letter-token variants, double
-  BOS and bf16 option logits; see `docs/METHOD.md`.
+  (4 offensive, 4 not), answer options A/B. The model does not write a free
+  answer: the archived v2 runs read `log P(A) − log P(B)` at the first answer
+  position. The v3 scorer can additionally follow up to eight prefix tokens
+  until the A/B mass reaches 0.5 or the top token is A/B, so a leading Markdown
+  or answer-cue token does not hide the answer. The threshold maximises macro-F1
+  on the other 742 labelled tweets and is applied once to dev. See
+  `docs/METHOD.md`.
 - **Protocol:** macro-F1; 10 BERTurk runs at 250/750/2,000 labels and 3 at
   6,000/30,000; 3 few-shot runs per model and 1 zero-shot run; paired bootstrap with
   10,000 resamples; a gap counts only if it is at least 0.02 and BERTurk wins on
@@ -143,7 +145,7 @@ results/
   timing_from_logs.json   GPU pass times parsed from run logs
 docs/                     method, results, error analysis, result schema,
                           reproducibility, Project Card, team, accessibility
-paper/                    final article (docx/pdf/typst), Team10_MidProject.pdf + HTML deck
+paper/                    final article (docx/pdf/typst); mid-project deck archived beside it
 tests/                    CPU-only unit tests
 ```
 
@@ -172,6 +174,7 @@ The official zip is downloaded automatically and checked against SHA-256
 ```bash
 export HF_TOKEN=...
 uv pip install -e ".[llm]"
+# The archived paper runs use v2. v3 adds multi-token answer search.
 uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
 uv run python scripts/run_llm.py --model gemma-2-9b --mode fewshot --runs 3 --batch 4 --scoring v2 --instruction-language en
 uv run python scripts/contamination_check.py --models gemma-2-9b qwen3-8b qwen3-14b gemma-4-12b --limit 100 --batch 4
@@ -193,7 +196,7 @@ experiment.
 uv pip install -e ".[finetune]"
 uv run python scripts/run_finetune.py --model berturk --sizes 250 2000 6000 30000 --threshold fixed
 uv run python scripts/run_finetune.py --model berturk --sizes 750 --threshold cv
-uv run python scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv
+uv run python scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold fixed
 uv run python scripts/collect_results.py
 ```
 
@@ -220,10 +223,11 @@ reproducible.
 
 ## Team
 
-Team 10: Vesile Han, Gürkan Göztepeli, Mert Uğur, Utku Gökçek.
-Task ownership will be finalized by the team before the final report.
+Team 10: Vesile Han, Gürkan Göztepeli, Mert Uğur, Utku Gökçek. The contribution
+split is recorded in `docs/TEAM.md`.
 
-AI disclosure: a coding assistant was used for code and analysis.
+AI disclosure: coding assistants were used, including Claude and
+an oh-my-pi harness running DeepSeek V4.1 Flash. They are tools, not authors.
 Every number in `results/summary.json` is generated by the scripts in this
 repository and was checked by the team.
 
@@ -234,6 +238,6 @@ repository and was checked by the team.
   title  = {Fine-tuning vs threshold-calibrated open LLMs for Turkish offensive language with 750 labels},
   author = {Han, Vesile and G{\"o}ztepeli, G{\"u}rkan and U{\u{g}}ur, Mert and G{\"o}k{\c{c}}ek, Utku},
   year   = {2026},
-  note   = {CSE 484 / CSE 654 mid-project, Team 10}
+  note   = {CSE 484 / CSE 654 project, Team 10}
 }
 ```

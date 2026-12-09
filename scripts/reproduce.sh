@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reproduce the mid-project numbers.
+# Reproduce the project numbers.
 #   bash scripts/reproduce.sh        # CPU: data, split, baselines, error audit
 #   bash scripts/reproduce.sh gpu    # + LLM and fine-tuning runs (needs HF_TOKEN and a GPU)
 set -euo pipefail
@@ -20,6 +20,8 @@ if [[ "${1:-}" == "gpu" ]]; then
     $PY scripts/run_llm.py --model "$model" --mode fewshot  --runs 3 --batch 6 --scoring v2
     $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8 --scoring v2
   done
+  # Archived paper scorer is v2. Use --scoring v3 for the optional multi-token
+  # extension; do not mix v2 and v3 runs in the same summary.
   $PY scripts/run_finetune.py --model berturk --sizes 250 2000 6000 30000 --threshold fixed
   $PY scripts/run_finetune.py --model berturk --sizes 750 --threshold cv
   $PY scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold fixed
@@ -29,7 +31,7 @@ if [[ "${1:-}" == "gpu" ]]; then
   # Contamination: exact generations for the first 100 test tweets, no labels.
   $PY scripts/contamination_check.py --models gemma-2-9b qwen3-8b qwen3-14b gemma-4-12b \
     --limit 100 --batch 4
-  for model in qwen3-8b gemma-2-9b; do
+  for model in qwen3-8b gemma-2-9b qwen3-14b gemma-4-12b; do
     $PY scripts/run_llm_test.py --model "$model" --mode fewshot --runs 1 2 3 \
       --batch 8 --scoring v2
   done

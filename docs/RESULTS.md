@@ -6,10 +6,11 @@ dev aggregates and `results/test_summary.json` holds the test macro-F1 and
 paired-bootstrap comparisons.
 
 The v1 LLM runs are archived and kept separate because they measured the wrong
-answer tokens. The final method uses v2 scoring (assistant-turn answer prefix,
+answer tokens. The archived paper uses v2 scoring (assistant-turn answer prefix,
 letter-token variants, one BOS, fp32 option logits), the Qwen3 system instruction
 when needed, and a 5-fold-CV threshold for BERTurk-750. All primary and
-scale-check test runs are complete.
+scale-check test runs are complete. v3 multi-token scoring is implemented as an
+optional extension; it is not used by the archived paper numbers.
 
 Token diagnostic on 10 Gemma-2-9B calibration prompts
 (`results/diagnostics/option_tokens_gemma-2-9b.json`):
@@ -60,6 +61,13 @@ method.
 | v2, no system | 0.37% | `Ġ**` 99.7% |
 | v2 + system | **100%** | `ĠB` 96.3% |
 
+**v3 multi-token extension.** `score_texts_multi` follows the model's greedy
+prefix for up to eight tokens and accepts the first position whose A/B option
+mass is at least 0.5 or whose top token is already A/B. This is the general fix
+for an answer that appears after Markdown or an answer cue. The archived test
+and paper numbers remain v2; a v3 rerun must be treated as a new method version
+rather than silently mixed into the v2 results.
+
 ## Frozen-test baseline
 
 | System | Test macro-F1 | Spread | OFF precision | OFF recall |
@@ -101,7 +109,10 @@ Gemma-2-9B, the other proposal LLM.
 above BERTurk, consistent with the primary Gemma result: the 750-label fine-tune
 is not the strongest system at this budget.
 
-## Dev: no-fine-tuning arm
+## Dev: no-fine-tuning arm (archived v1 scoring)
+
+The archived v1 table is kept for comparison only; the v2 dev means are in the
+table above and the frozen test results are authoritative.
 
 | System | Zero-shot | Run 1 | Run 2 | Run 3 | Mean ± sd | Δ calibration |
 |---|---:|---:|---:|---:|---:|---:|
@@ -161,10 +172,11 @@ Gemma-4-26B-A4B exceeds the 22 GB usable on an L4 and is not runnable there.
 - BERTurk at 750 labels matches TF-IDF at 30,000 (0.763). The curve flattens after
   2,000 labels, and run-to-run spread is largest at 250.
 
-## Remaining
+## Status
 
-Ablation B (English instructions) is the only planned analysis not rerun under
-v2. The frozen-test scoring, paired bootstrap and error analysis are complete.
+All primary analyses, Ablation A, Ablation B, the contamination check, frozen
+test scoring and the paired bootstrap are complete. v3 is implemented as an
+optional multi-token scorer; no archived result has been silently replaced.
 
 ## Ablation B: instruction language
 

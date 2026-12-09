@@ -37,11 +37,12 @@ bash scripts/reproduce.sh
 ```
 
 If you add LLM runs, use the existing protocol and write results in the standard
-layout (see `docs/RESULT_SCHEMA.md`):
+layout (see `docs/RESULT_SCHEMA.md`). The archived paper uses `--scoring v2`;
+new multi-token runs use `--scoring v3` and must not be mixed with v2:
 
 ```bash
 export HF_TOKEN=...
-uv run python scripts/run_llm.py --model <model> --mode fewshot --runs 3 --batch 6
+uv run python scripts/run_llm.py --model <model> --mode fewshot --runs 3 --batch 6 --scoring v3
 uv run python scripts/collect_results.py
 ```
 

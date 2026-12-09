@@ -214,7 +214,7 @@ def run(model_key: str, size: int, runs: list[int], train: pd.DataFrame, dev: pd
     """Train each run that has no saved JSON yet, so a lost session costs one run.
 
     threshold="cv" selects the decision threshold by cross-validation inside the
-    training subset; "fixed" keeps the mid-project 0.5 rule. The final model is
+    training subset; "fixed" keeps the 0.5 rule used by the learning-curve runs. The final model is
     always trained on the full subset, so only its threshold changes.
     reuse_scores=True requires an existing run and changes only its threshold.
     """

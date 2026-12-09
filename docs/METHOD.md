@@ -37,7 +37,8 @@ learning-curve sizes keep the fixed P(OFF) ≥ 0.5 rule unless
 
 The model never writes a free answer. The prompt contains Turkish instructions,
 8 labelled examples (4 offensive, 4 not) and answer options `A) saldırgan`,
-`B) saldırgan değil`. We read the logits at the first answer token and define
+`B) saldırgan değil`. The archived v2 runs read the logits at the first answer
+position and define
 
 ```
 score(tweet) = log P(A) − log P(B)
@@ -45,8 +46,9 @@ score(tweet) = log P(A) − log P(B)
 
 A tweet is labelled offensive when `score > threshold`. The threshold maximises
 macro-F1 on the 742 tweets of the same 750 that are not prompt examples. A
-zero-shot run uses no examples and threshold 0. This is v1 scoring; v2 is
-described below.
+zero-shot run uses no examples and threshold 0. v2 is the paper's frozen
+scorer. v3 is an optional extension that follows a short generated prefix
+before scoring A/B; it is described below.
 
 Both sides receive the same 750 labels. The only difference is how the labels
 are used: to update weights and choose a decision threshold (BERTurk) or to
@@ -81,8 +83,8 @@ bootstrap, but they do not decide the answer.
 - **Test-set luck:** paired bootstrap over the 3,528 test tweets, 10,000
   resamples. The gap is real only if the one-sided 95% lower bound is above zero
   and the observed gap is at least 0.02.
-- No setting is chosen on dev; dev is for code checks and mid-project numbers.
-  The test set opens only after methods are frozen.
+- No setting is chosen on dev; dev is for code checks and development-set
+  numbers. The test set opened only after methods were frozen.
 
 ## Scoring fix before the test run (v2, implemented 7 Dec 2026)
 
@@ -121,27 +123,42 @@ The model's top token under v2 is `▁B` at 0.89 on the first prompt.
 
 The threshold rule is unchanged: it still maximises macro-F1 on the 742
 calibration tweets. `--shuffle` additionally shuffles the order of the 8 examples
-(v1 always shows the 4 OFF examples first). v1 stays the default so the archived
-mid-project numbers remain reproducible.
+(v1 always shows the 4 OFF examples first). The archived paper numbers use v2;
+`--scoring v3` is the multi-token extension.
+
+### Multi-token scoring (v3)
+
+A model can emit Markdown emphasis, punctuation or an answer cue before the
+actual A/B token. v3 follows the model's own greedy prefix for up to eight
+tokens. At each position it recomputes the A/B option mass under the
+full-vocabulary softmax. The first position whose A/B mass is at least 0.5, or
+whose most likely token is already A/B, supplies `log P(A) − log P(B)`. If no
+position reaches 0.5 and the top token is never A/B, the position with the
+highest option mass is used and its low mass is written to the score CSV.
+The code is `score_texts_multi` in `src/offenseval_tr/llm.py`; the run and test
+CLIs expose `--max-answer-tokens` and `--answer-mass-threshold`.
 
 The BERTurk side gets the matching fairness fix: for the 750-label comparison its
 threshold is selected by 5-fold out-of-fold predictions on the same 750 tweets,
 not fixed at 0.5. The LLM never sees dev labels when choosing its threshold; the
 fine-tuned model no longer does either.
 
-Plan before opening the test set: (1) run `scripts/diagnose_option_tokens.py` for
-each model and check the option mass and BOS count; (2) rerun all four LLMs on dev
-with `--scoring v2` (3 few-shot runs + zero-shot, at least one shuffled run);
-(3) rerun BERTurk and XLM-R at 750 labels with `--threshold cv`; (4) freeze v2 if
-the option mass is no longer near zero, and report v1 and v2 side by side. This
-change is decided before the test set is opened and does not use test data.
+The pre-test protocol was completed in order: (1) run
+`scripts/diagnose_option_tokens.py` for each model and check the option mass and
+BOS count; (2) rerun the four LLMs on dev with `--scoring v2` (three few-shot
+runs plus zero-shot, with shuffled order where noted); (3) rerun BERTurk at 750
+labels with `--threshold cv`; (4) freeze v2 because the option mass was no
+longer near zero, and report v1 and v2 side by side. Test labels were untouched
+throughout.
 
 ## Freeze and test scoring (8 Dec 2026)
 
-The diagnostic above fixes the method before any test label is read: v2 scoring
-and the 5-fold out-of-fold BERTurk threshold are frozen. Test tweets are scored
-once with the saved dev prompts, examples and thresholds; no test label is used
-to choose a prompt, example, threshold or model.
+The diagnostic above fixes the archived method before any test label is read:
+v2 scoring and the 5-fold out-of-fold BERTurk threshold are frozen. (v3
+multi-token scoring was added later as an optional extension; it is not used by
+the archived paper numbers.) Test tweets were scored once with the saved dev
+prompts, examples and thresholds; no test label was used to choose a prompt,
+example, threshold or model.
 
 - LLM test: `scripts/run_llm_test.py` (same examples/order, saved threshold,
   v2 scoring) writes `*_test_scores.csv`.
