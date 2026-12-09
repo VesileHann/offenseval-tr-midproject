@@ -10,7 +10,7 @@ answer tokens. The archived paper uses v2 scoring (assistant-turn answer prefix,
 letter-token variants, one BOS, fp32 option logits), the Qwen3 system instruction
 when needed, and a 5-fold-CV threshold for BERTurk-750. All primary and
 scale-check test runs are complete. v3 multi-token scoring is implemented as an
-optional extension; it is not used by the archived paper numbers.
+optional extension; it does not replace the primary v2 results.
 
 Token diagnostic on 10 Gemma-2-9B calibration prompts
 (`results/diagnostics/option_tokens_gemma-2-9b.json`):

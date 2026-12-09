@@ -155,8 +155,8 @@ throughout.
 
 The diagnostic above fixes the archived method before any test label is read:
 v2 scoring and the 5-fold out-of-fold BERTurk threshold are frozen. (v3
-multi-token scoring was added later as an optional extension; it is not used by
-the archived paper numbers.) Test tweets were scored once with the saved dev
+multi-token scoring was added later as an optional extension; it does not
+replace the archived v2 results.) Test tweets were scored once with the saved dev
 prompts, examples and thresholds; no test label was used to choose a prompt,
 example, threshold or model.
 
