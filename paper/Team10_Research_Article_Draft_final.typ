@@ -13,9 +13,10 @@
   paper-size: "a4",
 )
 
-#set text(font: "Nimbus Roman")
 #set heading(numbering: none)
 #show figure.where(kind: table): set figure(numbering: "1")
+#show figure.where(kind: table): set text(size: 7.5pt)
+#show table.cell: set par(justify: false)
 
 = 1 Introduction
 
@@ -150,13 +151,13 @@ $ hat(y)_tau (x) = cases("OFF" & "if" s(x) > tau, "NOT" & "otherwise.") $ <eq:3>
 
 #text("Calibration. We choose the threshold that gives the highest macro-F1 on the 742 calibration tweets of the same run:")
 
-$ tau^* = op("arg max")_(tau in cal(T)) op("MacroF1")({(y_i, hat(y)_tau (x_i)) : i in D_cal}) $ <eq:4>
+$ tau^* = op("arg max")_(tau in cal(T)) \ op("MacroF1")({(y_i, hat(y)_tau (x_i)) : i in D_cal}) $ <eq:4>
 
 #text("The set of candidate thresholds 𝒯 contains the midpoints between consecutive sorted calibration scores, plus one value below the smallest and one above the largest score. Because macro-F1 can only change when the threshold passes a score, this search finds the best threshold exactly. The threshold is fixed before the development or test set is scored.")
 
 #text("Relation to earlier calibration methods. Contextual calibration [13] and similar methods divide each answer probability by an estimate πc of the model’s prior preference for answer c, and then renormalise. For two answers this gives")
 
-$ q_c(x) prop p_c(x)/pi_c => q_A(x) > q_B(x) <=> s(x) > log (pi_A/pi_B) $ <eq:5>
+$ q_c(x) prop p_c(x)/pi_c => q_A(x) > q_B(x) \ <=> s(x) > log (pi_A/pi_B) $ <eq:5>
 
 #text("In other words, for a binary task these methods also apply a threshold to s(x); they only estimate it differently, without labels. The same holds for methods that subtract a prior estimate instead of dividing by it, such as Batch Calibration [15]: with probabilities renormalised over the two options, both sides of the comparison are monotone functions of s(x). Our method estimates the threshold directly from labelled data and with the evaluation metric as the objective.")
 
@@ -293,7 +294,7 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 
 #figure(
   table(
-    columns: (16em, 4em, 7em, 22em),
+    columns: (12em, 4em, 12em, 18em),
     inset: 2pt,
     align: left,
     stroke: 0.4pt,
@@ -383,7 +384,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 #figure(
   table(
-    columns: (16em, 5em, 5em, 5em, 6em, 9em, 5em),
+    columns: (12em, 4.5em, 4.5em, 6em, 5.5em, 8em, 4.5em),
     inset: 2pt,
     align: left,
     stroke: 0.4pt,
@@ -446,7 +447,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 #figure(
   table(
-    columns: (12em, 4em, 5em, 5em, 5em, 5em, 5em),
+    columns: (6em, 7em, 7em, 7em, 7em, 7em, 7em),
     inset: 2pt,
     align: left,
     stroke: 0.4pt,
@@ -519,7 +520,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 #text("A BERTurk run and a Gemma-4-12B run have on average 112 errors in common, which is 44% of BERTurk's errors; for Qwen3-14B the number is 114 (44%). To judge whether this overlap is large or small, we compare it with the overlap expected if the two systems made independent errors on the same number of tweets:")
 
-#text(size: 8.5pt, $ E[|E_1 inter E_2|] = N dot (|E_1|/N) dot (|E_2|/N) = |E_1| |E_2| / N $) <eq:11>
+#text(size: 7.2pt, $ E[|E_1 inter E_2|] = N dot (|E_1|/N) dot (|E_2|/N) = |E_1| |E_2| / N $) <eq:11>
 
 #text("With N = 1,756, |E₁| = 259 and |E₂| = 232, the expected overlap is about 34 tweets (35 for Qwen3-14B). The observed overlap is more than three times larger, so the two kinds of model tend to fail on the same difficult tweets. At the same time, more than half of each system's errors are not made by the other system. This suggests that combining a fine-tuned encoder with a calibrated LLM could reduce the number of errors. A short qualitative comparison of the errors made by only one of the two systems is left for future work.")
 
@@ -656,6 +657,8 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 #text("English translation of the instruction: “Classify the following tweets as offensive (A) or not offensive (B). Examples:”. Cevap means “Answer”. The archived zero-shot prompt contains no examples. In v2, the score sums the probability of the bare and space-prefixed forms of A and B at the first answer position after the prefilled “Cevap:”; option logits are computed in 32-bit precision. The v1 score used only the bare letters at the end of the user turn (Section 6.4).")
 
+#pagebreak()
+
 = Appendix B: Hyperparameters
 
 #figure(
@@ -680,7 +683,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
   ),
   caption: text("Hyperparameters of the fine-tuned encoders and the LLMs."),
   kind: table,
-  placement: auto,
+  placement: bottom,
   scope: "parent",
 )
 

@@ -10,6 +10,8 @@ Rebuild the Typst PDF from this directory:
 ```bash
 typst compile Team10_Research_Article_Draft_final.typ Team10_Research_Article_Draft_final_typst.pdf
 ```
+
+The template uses TeX Gyre Termes and TeX Gyre Cursor. On Ubuntu, install them with `sudo apt install tex-gyre`.
 - `Team10_MidProject.pdf`: submission file (14 pages: 10 talk + 4 Project Card appendix).
 - `Team10_MidProject.html`: self-contained fixed-stage web deck (works offline after fonts cache).
 
