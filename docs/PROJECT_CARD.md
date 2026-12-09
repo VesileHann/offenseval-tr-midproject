@@ -151,13 +151,13 @@ Findings of EMNLP 2025: fine-tuned BERTurk (0.59 F1) beat LLaMA-3.3-70B with a f
 (0.53) on Turkish hate-span detection; one training set, span labels. We classify whole tweets,
 vary the label budget, and read probabilities so every answer is valid. (2) Karakaş & Şimşek,
 arXiv:2606.29614 (2026): zero-shot open LLMs vs fine-tuned BERTurk on Turkish review sentiment
-at one size. We add examples, threshold calibration and a label curve. **Ablation B:**
-Gemma-2-9B with English instructions, same examples and threshold method, 3 runs.
+at one size. We add examples, threshold calibration and a label curve. **Ablation B (done):**
+Gemma-2-9B with the English task instruction, same examples, order, `Cevap:` answer cue and threshold method, 3 runs. **Contamination check (done):** first 100 test tweets, zero-shot exact completions.
 
 ## 11. Plan and risk
 
 Done: BERTurk learning curve (36 runs) and Ablation A XLM-R (10 runs) on dev. 21–24 Nov:
-Ablation B English instructions. 25–27 Nov: zero-shot + contamination check. 28–30 Nov: freeze
+Ablation B English instructions (done). 25–27 Nov: zero-shot + contamination check (done). 28–30 Nov: freeze
 methods, test complete, final runs. 1–5 Dec: bootstrap, error analysis, paper. 8 Dec: final report.
 Owners to be confirmed.
 

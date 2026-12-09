@@ -3,7 +3,7 @@
 Every LLM run writes one JSON and one score CSV under
 `results/llm/<model>/`. The file name is `fewshot_run<k>.json` (v1),
 `fewshot_v2_run<k>.json` (v2), or the same with `_v1_shuf`/`_v2_shuf` for
-shuffled example order; zero-shot runs replace `fewshot` with `zeroshot`. Score
+shuffled example order, and `_v2_en` for the English-instruction ablation; zero-shot runs replace `fewshot` with `zeroshot`. Score
 files add `_dev_scores.csv` or `_cal_scores.csv`.
 
 ```json
@@ -17,6 +17,7 @@ files add `_dev_scores.csv` or `_cal_scores.csv`.
   "example_order_seed": null,
   "answer_prefix": "Cevap:",
   "use_system": true,
+  "instruction_language": "tr",
   "option_ids": {"A": [235274, 235258], "B": [235303]},
   "threshold": -4.125,
   "cal_macro_f1": 0.8030,
@@ -48,7 +49,8 @@ Rules:
   `example_order_seed` record the example-order condition. `answer_prefix` is
   the assistant text immediately before the option token and `use_system`
   records whether the Turkish system instruction was included (Qwen3 yes,
-  Gemma no).
+  Gemma no). `instruction_language` is `tr` or `en`; `en` is Ablation B and
+  appears in the filename as `_en`.
 - `threshold` is chosen on the 742 non-example labels for `fewshot`; it is 0
   for `zeroshot`.
 - `dev_macro_f1` is computed on all 1,756 dev tweets.
@@ -61,6 +63,14 @@ After the method freeze, `scripts/run_llm_test.py` writes
 `<stem>_test_scores.json` under the same model directory. These contain no test
 labels. `scripts/evaluate_test.py` writes `results/test_summary.json` with the
 test macro-F1, bootstrap intervals and the pre-registered paired comparisons.
+
+## Contamination check
+
+`results/contamination/<model>.json` contains `model`, `n`, `prompt`,
+`max_new_tokens`, `n_exact_ab`, `n_other`, `agreement`, `agreement_rate` and a
+`completions` list of `id`, `gold`, `completion` and `exact` for the
+first 100 test tweets. The source tweet text is deliberately not stored in the
+result file. The prompt never contains the gold label.
 
 ## Fine-tuning runs
 

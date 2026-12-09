@@ -51,6 +51,25 @@ Qwen3-8B (0.718) is the only LLM below it.
 - BERTurk-750 threshold: 5-fold out-of-fold threshold on the same 750 tweets.
 - Test labels were read only in `scripts/evaluate_test.py`.
 
+## Ablation B (dev, Gemma-2-9B)
+
+| Instruction language | Macro-F1 | OFF F1 | NOT F1 | Runs |
+|---|---:|---:|---:|---:|
+| Turkish | 0.7773 ± 0.0050 | 0.6430 | 0.9116 | 3 |
+| English | 0.7771 ± 0.0081 | 0.6403 | 0.9139 | 3 |
+
+Difference (English − Turkish): **−0.0002**, 95% interval **[−0.0089, +0.0083]**;
+includes zero. Only the instruction and its `Examples:` header change; examples,
+order, cue, calibration labels, threshold rule and v2 scoring are fixed.
+
+## Contamination check (first 100 test tweets)
+
+All four models returned an A/B label on 100/100 completions after optional
+Markdown emphasis; no completion contained the full test tweet. Agreement with
+the gold label: Gemma-2-9B 65/100, Qwen3-8B 74/100, Qwen3-14B 77/100,
+Gemma-4-12B 85/100. This is a qualitative check, not proof that pretraining data
+did not include OffensEval-TR.
+
 ## Claims that must change in the paper
 
 1. “BERTurk beats both proposal LLMs” → false against Gemma-2-9B.

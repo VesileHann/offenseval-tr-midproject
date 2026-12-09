@@ -1,0 +1,18 @@
+{
+  "n": 100,
+  "protocol": "first 100 test tweets, zero-shot v2 prompt, no labels/examples, greedy 8 tokens",
+  "exact_ab_after_optional_markdown": {
+    "gemma-2-9b": 100,
+    "gemma-4-12b": 100,
+    "qwen3-14b": 100,
+    "qwen3-8b": 100
+  },
+  "label_agreement": {
+    "gemma-2-9b": {"agree": 65, "rate": 0.65},
+    "gemma-4-12b": {"agree": 85, "rate": 0.85},
+    "qwen3-14b": {"agree": 77, "rate": 0.77},
+    "qwen3-8b": {"agree": 74, "rate": 0.74}
+  },
+  "full_test_tweet_reproduced": 0,
+  "caveat": "No verbatim copies does not prove absence from pretraining data."
+}

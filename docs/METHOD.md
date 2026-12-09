@@ -56,8 +56,14 @@ choose examples and a decision threshold (LLM).
 
 - **Ablation A (done on dev):** BERTurk vs multilingual XLM-R-base, 750 labels,
   10 runs each, to test whether Turkish-only pretraining explains BERTurk.
-- **Ablation B (planned):** Gemma-2-9B with English instructions, same examples
-  and threshold method, 3 runs, to test instruction-language sensitivity.
+- **Ablation B (done on dev):** Gemma-2-9B with the task instruction and its
+  `Examples:` header translated into English. The eight tweets, their order, the
+  `Cevap:` answer cue, the 742-label threshold method and v2 scoring are
+  unchanged, so the run isolates instruction language. 3 runs.
+- **Contamination check (done):** the first 100 test tweets are shown to each
+  LLM in a zero-shot v2 prompt with no labels. We generate 8 tokens greedily and
+  record the exact completion. This is a qualitative check, not proof of
+  contamination.
 - **Scale check (done, extra analysis):** Qwen3-8B/14B and Gemma-2-9B/Gemma-4-12B
   under the identical 8+742 protocol. This tests whether a stronger multilingual
   model closes the gap without fine-tuning.
