@@ -55,7 +55,8 @@ choose examples and a decision threshold (LLM).
 ## Controlled comparisons
 
 - **Ablation A (done on dev):** BERTurk vs multilingual XLM-R-base, 750 labels,
-  10 runs each, to test whether Turkish-only pretraining explains BERTurk.
+  10 runs each, both thresholded at 0.5 to isolate pretraining, to test whether
+  Turkish-only pretraining explains BERTurk.
 - **Ablation B (done on dev):** Gemma-2-9B with the task instruction and its
   `Examples:` header translated into English. The eight tweets, their order, the
   `Cevap:` answer cue, the 742-label threshold method and v2 scoring are

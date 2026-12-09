@@ -125,10 +125,10 @@ Thresholds chosen on 742 labels: Qwen3-8B 3.13/2.75/2.50; Gemma-2-9B
 | XLM-R-base (Ablation A) | 750 | 10 | 0.670 ± 0.025 | 0.629–0.697 | 0.43 |
 
 No run predicted a single class. **Ablation A** (same 10 subsets of 750, same
-seeds and settings; the 750-label decision threshold is selected by 5-fold
-out-of-fold predictions): BERTurk − XLM-R-base = +0.097; paired bootstrap over the
-1,756 dev tweets, 10,000 resamples, run-averaged: 95% CI [+0.079, +0.115],
-BERTurk wins on 100% of resamples. Training time per run on one L4: 35 s at 750
+seeds and training settings; both encoders use a fixed 0.5 threshold, so the
+comparison is threshold-matched): BERTurk − XLM-R-base = +0.097; paired bootstrap
+over the 1,756 dev tweets, 10,000 resamples, run-averaged: 95% CI
+[+0.080, +0.116], BERTurk wins on 100% of resamples. Training time per run on one L4: 35 s at 750
 labels, about 29 min at 30,000 (1,657–1,724 s; `timing.train_s`) because the three
 30,000-label runs shared one L4; alone a run takes about 11 min (7,500 updates at
 the 0.087 s/update measured at 750 labels).

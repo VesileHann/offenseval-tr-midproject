@@ -142,7 +142,7 @@ Turkish, a suffix-heavy language, on a noisy two-class task with 19.3% offensive
 (2) Schmitt & Schweter, SindBERT, arXiv:2510.21364 (2025): compare Turkish encoders on
 OffensEval-TR only with full training data, no LLMs and no small sizes. We add both. **Ablation
 A:** BERTurk vs multilingual XLM-R-base at 750 labels, 10 runs each; done on dev: +0.097, paired
-bootstrap 95% CI [+0.079, +0.115]. **Published comparison:** KUISAIL reports plain fine-tuned
+bootstrap 95% CI [+0.080, +0.116]. **Published comparison:** KUISAIL reports plain fine-tuned
 BERTurk at 0.816 on this test set; our 30,000-label runs score 0.832 ± 0.003 on dev; test is
 reported for the 750-label comparison, not the learning-curve sizes.
 

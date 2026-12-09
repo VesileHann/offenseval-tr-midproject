@@ -66,7 +66,7 @@ Gemma-2-9B **0.777 ± 0.005**, Qwen3-8B **0.724 ± 0.007**, Qwen3-14B
 10 runs at 250/750/2,000 labels, 3 at 6,000/30,000. At 750 labels BERTurk is
 above Qwen3-8B and Gemma-2-9B (the two LLMs named in the proposal) and below
 Qwen3-14B and Gemma-4-12B on dev. Ablation A: BERTurk − XLM-R = +0.097 (paired
-bootstrap over dev tweets, 95% CI [+0.079, +0.115]).
+bootstrap over dev tweets, 95% CI [+0.080, +0.116]; both thresholded at 0.5).
 
 The frozen test baseline scores TF-IDF with 30,000 labels at **0.763** macro-F1
 (95% bootstrap CI [0.745, 0.779]); with 750 labels it reaches 0.620 ± 0.012.
