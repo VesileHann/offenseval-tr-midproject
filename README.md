@@ -11,9 +11,9 @@ labels (8 as prompt examples and the other 742 to choose its decision
 threshold) on macro-F1 over the official OffensEval-TR 2020 test set.
 
 The project is at the final freeze. The baseline, the LLM arm without
-fine-tuning and the fine-tuning arm (BERTurk learning curve and Ablation A) are
-complete on dev. The frozen-test method results are being added below; the
-mid-project dev table further down is kept for the record.
+fine-tuning and the fine-tuning arm (BERTurk learning curve, Ablation A,
+Ablation B and the contamination check) are complete. The frozen-test method
+results are below; the mid-project dev table further down is kept for the record.
 
 ## Frozen-test method results
 
@@ -30,6 +30,15 @@ The pre-registered 0.02-gap rule **fails against Gemma-2-9B** (BERTurk − Gemma
 (BERTurk − Qwen = +0.044; lower +0.031). The formal answer is therefore **no**:
 BERTurk beats Qwen3-8B but not Gemma-2-9B. The extras also sit above BERTurk:
 Qwen3-14B 0.764 and Gemma-4-12B 0.793.
+
+Ablation B keeps the Turkish examples, order and answer cue but translates the
+task instruction into English: Gemma-2-9B scores **0.7771 ± 0.0081** on dev,
+against **0.7773 ± 0.0050** for Turkish (difference −0.0002, 95% interval
+[−0.0089, +0.0083]; no measurable effect). On the first 100 test tweets, a
+zero-shot generation check found an A/B label for 100/100 after optional Markdown
+emphasis and no verbatim test tweet; agreement was 65/100 (Gemma-2-9B), 74/100
+(Qwen3-8B), 77/100 (Qwen3-14B) and 85/100 (Gemma-4-12B). See Sections 6.7–6.8 of
+the paper and `results/contamination/summary.json`.
 
 ## Key results (dev, 1,756 tweets)
 
@@ -118,14 +127,16 @@ scripts/                  thin command-line entry points
   run_finetune.py         fine-tuning runs (learning curve, Ablation A)
   evaluate_test.py        frozen-test macro-F1 and paired bootstrap
   zero_shot_diagnostics.py zero-shot thresholds and score distributions
+  contamination_check.py  first-100 test-tweet generation check
   collect_results.py      aggregate results/summary.json
 results/
   baseline/               curves, ids, subsets, test predictions
   llm/<model>/            one JSON + score CSVs per run
   finetune/<model>/       one JSON + dev/test score CSV per run
   errors/                 dev errors and audit
-  diagnostics/            option-token diagnostics for the v1/v2 scoring check
-  figures/                deck figures
+  diagnostics/             option-token diagnostics for the v1/v2 scoring check
+  contamination/           first-100 test-tweet generation check
+  figures/                 deck figures
   summary.json            every number used in the report
   zero_shot_diagnostics.json why calibration helps some models more
   timing_tfidf.json       CPU fit and predict times
@@ -162,6 +173,8 @@ The official zip is downloaded automatically and checked against SHA-256
 export HF_TOKEN=...
 uv pip install -e ".[llm]"
 uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
+uv run python scripts/run_llm.py --model gemma-2-9b --mode fewshot --runs 3 --batch 4 --scoring v2 --instruction-language en
+uv run python scripts/contamination_check.py --models gemma-2-9b qwen3-8b qwen3-14b gemma-4-12b --limit 100 --batch 4
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
 uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
 uv run python scripts/run_llm_test.py --model gemma-4-12b --mode fewshot --runs 1 2 3 --batch 4 --scoring v2

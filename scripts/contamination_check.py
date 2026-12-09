@@ -18,7 +18,7 @@ import torch
 from offenseval_tr import data, llm
 
 
-LABEL = re.compile(r"^\s*([AB])\b")
+LABEL = re.compile(r"^\s*[*_`\"\'“‘]*\s*([AB])\b")
 
 
 def main() -> None:
@@ -62,7 +62,6 @@ def main() -> None:
                 exact = m.group(1) if m else None
                 rows.append({
                     "id": int(row.id),
-                    "text": row.text,
                     "gold": row.label,
                     "completion": completion.strip(),
                     "exact": exact,

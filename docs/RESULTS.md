@@ -165,3 +165,28 @@ Gemma-4-26B-A4B exceeds the 22 GB usable on an L4 and is not runnable there.
 
 Ablation B (English instructions) is the only planned analysis not rerun under
 v2. The frozen-test scoring, paired bootstrap and error analysis are complete.
+
+## Ablation B: instruction language
+
+The English-instruction run keeps the eight Turkish tweets, their order, the
+`Cevap:` answer cue, the 742 calibration labels, the threshold rule and v2
+scoring unchanged; only the task instruction and its `Examples:` header are
+translated. On dev, English instructions score **0.7771 ± 0.0081** macro-F1
+(OFF 0.6403, NOT 0.9139) over 3 runs, against **0.7773 ± 0.0050** for Turkish.
+The paired difference (English minus Turkish) is **−0.0002**, with a 95%
+interval **[−0.0089, +0.0083]**; the interval includes zero, so this ablation
+finds no measurable effect of instruction language. The row is in Table 3;
+per-run JSON and score files are `results/llm/gemma-2-9b/fewshot_v2_en_run*.json`;
+the summary is `results/ablation_b_summary.json`.
+
+## Contamination check
+
+We gave each LLM the first 100 test tweets in a zero-shot v2 prompt, with no
+labels or examples, and generated eight tokens greedily. After optional Markdown
+emphasis, all four models began with an A/B label on 100/100 tweets. Agreement
+with the gold label was 65/100 for Gemma-2-9B, 74/100 for Qwen3-8B, 77/100 for
+Qwen3-14B and 85/100 for Gemma-4-12B. No completion contained the full input
+tweet. This is a qualitative check: it shows that these models do not reproduce
+the test inputs verbatim, but it cannot prove that OffensEval-TR was absent from
+pretraining. Files: `results/contamination/*.json`; summary:
+`results/contamination/summary.json`.

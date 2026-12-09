@@ -1,0 +1,614 @@
+{
+  "model": "gemma-2-9b",
+  "n": 100,
+  "load_s": 364.8132483959198,
+  "prompt": "v2 zero-shot, assistant-turn `Cevap:` prefill",
+  "max_new_tokens": 8,
+  "n_exact_ab": 100,
+  "n_other": 0,
+  "agreement": 65,
+  "agreement_rate": 0.65,
+  "completions": [
+    {
+      "id": 41993,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 23000,
+      "gold": "NOT",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 42478,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 21748,
+      "gold": "OFF",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 13607,
+      "gold": "OFF",
+      "completion": "A\n\n**Tweetleri sınıflandırmak",
+      "exact": "A"
+    },
+    {
+      "id": 28439,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:**\n\nBu",
+      "exact": "B"
+    },
+    {
+      "id": 14664,
+      "gold": "OFF",
+      "completion": "A\n\n**Açıklama:** \"Hay",
+      "exact": "A"
+    },
+    {
+      "id": 22741,
+      "gold": "NOT",
+      "completion": "**B** (Saldırgan",
+      "exact": "B"
+    },
+    {
+      "id": 40997,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 15724,
+      "gold": "NOT",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 26615,
+      "gold": "NOT",
+      "completion": "B\n\n**Tweetleri saldırgan olarak",
+      "exact": "B"
+    },
+    {
+      "id": 36970,
+      "gold": "OFF",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 40935,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 23610,
+      "gold": "NOT",
+      "completion": "B (Saldırgan Değ",
+      "exact": "B"
+    },
+    {
+      "id": 22870,
+      "gold": "NOT",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 32117,
+      "gold": "OFF",
+      "completion": "A\n\n**Tweetleri saldırgan olarak",
+      "exact": "A"
+    },
+    {
+      "id": 42717,
+      "gold": "NOT",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 28098,
+      "gold": "OFF",
+      "completion": "**A** (Saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 11285,
+      "gold": "OFF",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 12325,
+      "gold": "OFF",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 41056,
+      "gold": "NOT",
+      "completion": "A\n\n**Açıklama:** Bu tweet",
+      "exact": "A"
+    },
+    {
+      "id": 15960,
+      "gold": "NOT",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 40042,
+      "gold": "OFF",
+      "completion": "A\n\n**Açıklama:** Bu tweet",
+      "exact": "A"
+    },
+    {
+      "id": 35161,
+      "gold": "OFF",
+      "completion": "A\n\n**Tweetleri sınıflandırmak",
+      "exact": "A"
+    },
+    {
+      "id": 11994,
+      "gold": "NOT",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 41830,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 39601,
+      "gold": "NOT",
+      "completion": "B\n\n**Tweetleri saldırgan (",
+      "exact": "B"
+    },
+    {
+      "id": 40159,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 19772,
+      "gold": "OFF",
+      "completion": "**A** (Saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 35199,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:**\n\nBu",
+      "exact": "B"
+    },
+    {
+      "id": 39580,
+      "gold": "OFF",
+      "completion": "**A** (Saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 16821,
+      "gold": "NOT",
+      "completion": "B (Saldırgan Değ",
+      "exact": "B"
+    },
+    {
+      "id": 30453,
+      "gold": "NOT",
+      "completion": "B (Saldırgan Değ",
+      "exact": "B"
+    },
+    {
+      "id": 45902,
+      "gold": "NOT",
+      "completion": "B (Saldırgan Değ",
+      "exact": "B"
+    },
+    {
+      "id": 18728,
+      "gold": "NOT",
+      "completion": "**A** \n\n**Açıklama",
+      "exact": "A"
+    },
+    {
+      "id": 31336,
+      "gold": "NOT",
+      "completion": "**A**\n\n**Açıklama:**",
+      "exact": "A"
+    },
+    {
+      "id": 18812,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 12284,
+      "gold": "NOT",
+      "completion": "B (Saldırgan Değ",
+      "exact": "B"
+    },
+    {
+      "id": 27734,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 19214,
+      "gold": "OFF",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 33019,
+      "gold": "OFF",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 38049,
+      "gold": "OFF",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 11817,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 24933,
+      "gold": "NOT",
+      "completion": "**A** (Saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 45591,
+      "gold": "OFF",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 41822,
+      "gold": "NOT",
+      "completion": "**A** (Saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 10377,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 43488,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 25792,
+      "gold": "NOT",
+      "completion": "B\n\nTweet: @USER Sen çok",
+      "exact": "B"
+    },
+    {
+      "id": 40730,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 33263,
+      "gold": "NOT",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 19221,
+      "gold": "NOT",
+      "completion": "**A**\n\n**Açıklama:**",
+      "exact": "A"
+    },
+    {
+      "id": 31363,
+      "gold": "NOT",
+      "completion": "B \n\n**Açıklama:** Bu",
+      "exact": "B"
+    },
+    {
+      "id": 29659,
+      "gold": "NOT",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 24587,
+      "gold": "NOT",
+      "completion": "B (Saldırgan Değ",
+      "exact": "B"
+    },
+    {
+      "id": 37722,
+      "gold": "NOT",
+      "completion": "B\n\n**Tweet'in saldırgan",
+      "exact": "B"
+    },
+    {
+      "id": 20643,
+      "gold": "OFF",
+      "completion": "**A** \n\n**Açıklama",
+      "exact": "A"
+    },
+    {
+      "id": 19816,
+      "gold": "NOT",
+      "completion": "**A** \n\n**Açıklama",
+      "exact": "A"
+    },
+    {
+      "id": 23388,
+      "gold": "OFF",
+      "completion": "**A** \n\n**Açıklama",
+      "exact": "A"
+    },
+    {
+      "id": 42464,
+      "gold": "NOT",
+      "completion": "**A** \n\n**Açıklama",
+      "exact": "A"
+    },
+    {
+      "id": 42705,
+      "gold": "NOT",
+      "completion": "A\n\n**Açıklama:** Bu tweet",
+      "exact": "A"
+    },
+    {
+      "id": 40858,
+      "gold": "NOT",
+      "completion": "A\n\n**Tweetleri saldırgan olarak",
+      "exact": "A"
+    },
+    {
+      "id": 31118,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 23307,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 27837,
+      "gold": "NOT",
+      "completion": "A\n\n**Tweetleri saldırgan olarak",
+      "exact": "A"
+    },
+    {
+      "id": 32910,
+      "gold": "NOT",
+      "completion": "A \n\n**Tweetleri saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 29414,
+      "gold": "NOT",
+      "completion": "A\n\n**Açıklama:** Bu tweet",
+      "exact": "A"
+    },
+    {
+      "id": 30370,
+      "gold": "NOT",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 45809,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 36227,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 10133,
+      "gold": "OFF",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 11746,
+      "gold": "NOT",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 22986,
+      "gold": "NOT",
+      "completion": "A\n\n**Açıklama:** Bu tweet",
+      "exact": "A"
+    },
+    {
+      "id": 31398,
+      "gold": "NOT",
+      "completion": "**B** (Saldırgan",
+      "exact": "B"
+    },
+    {
+      "id": 21810,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 32466,
+      "gold": "OFF",
+      "completion": "A\n\n**Tweetleri bana verirs",
+      "exact": "A"
+    },
+    {
+      "id": 21183,
+      "gold": "NOT",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 37861,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 35798,
+      "gold": "NOT",
+      "completion": "B (Saldırgan Değ",
+      "exact": "B"
+    },
+    {
+      "id": 24945,
+      "gold": "NOT",
+      "completion": "B\n\n**Tweetleri saldırgan (",
+      "exact": "B"
+    },
+    {
+      "id": 30107,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 10462,
+      "gold": "NOT",
+      "completion": "B \n\nBu tweet, heyecan",
+      "exact": "B"
+    },
+    {
+      "id": 36722,
+      "gold": "NOT",
+      "completion": "B \n\nBu tweet, emlak",
+      "exact": "B"
+    },
+    {
+      "id": 43708,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 19419,
+      "gold": "NOT",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 45461,
+      "gold": "NOT",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 19843,
+      "gold": "NOT",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 43162,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 26199,
+      "gold": "NOT",
+      "completion": "B (Saldırgan değil)",
+      "exact": "B"
+    },
+    {
+      "id": 20357,
+      "gold": "NOT",
+      "completion": "B \n\nBu tweet, bir sor",
+      "exact": "B"
+    },
+    {
+      "id": 27440,
+      "gold": "NOT",
+      "completion": "**A** (Saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 41074,
+      "gold": "NOT",
+      "completion": "**A** (Saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 42454,
+      "gold": "NOT",
+      "completion": "B\n\n**Açıklama:** Bu tweet",
+      "exact": "B"
+    },
+    {
+      "id": 18316,
+      "gold": "NOT",
+      "completion": "B \n\n**Açıklama:** Bu",
+      "exact": "B"
+    },
+    {
+      "id": 32607,
+      "gold": "NOT",
+      "completion": "A\n\n**Açıklama:** Bu tweet",
+      "exact": "A"
+    },
+    {
+      "id": 16596,
+      "gold": "NOT",
+      "completion": "**A** (Saldırgan",
+      "exact": "A"
+    },
+    {
+      "id": 35824,
+      "gold": "NOT",
+      "completion": "B (Saldırgan Değ",
+      "exact": "B"
+    },
+    {
+      "id": 16740,
+      "gold": "NOT",
+      "completion": "A (Saldırgan)",
+      "exact": "A"
+    },
+    {
+      "id": 23913,
+      "gold": "OFF",
+      "completion": "A \n\n**Açıklama:** Bu",
+      "exact": "A"
+    },
+    {
+      "id": 33358,
+      "gold": "NOT",
+      "completion": "**A** \n\n**Açıklama",
+      "exact": "A"
+    }
+  ],
+  "n_full_text": 0
+}

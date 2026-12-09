@@ -59,7 +59,9 @@ def main():
             examples, order_seed = [], None
         prefix = rec.get("answer_prefix", "Cevap:")
         use_system = bool(rec.get("use_system", False))
-        prompts = [llm.make_prompt(tok, t, examples, v2, order_seed, prefix, use_system)
+        instruction_language = rec.get("instruction_language", "tr")
+        prompts = [llm.make_prompt(tok, t, examples, v2, order_seed, prefix, use_system,
+                                  instruction_language)
                    for t in test.text]
         scores, timing = llm.score_texts(model, tok, prompts, ids, args.batch, v2)
         threshold = float(rec["threshold"])
