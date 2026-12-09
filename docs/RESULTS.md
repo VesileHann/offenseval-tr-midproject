@@ -135,12 +135,16 @@ the 0.087 s/update measured at 750 labels).
 
 ## Interpretation
 
-- Threshold calibration is what makes the smaller Qwen3 arm usable: Qwen3-8B is
-  worse than Gemma-2-9B zero-shot, then overtakes it after calibration.
-- Gemma-4-12B is the strongest no-fine-tuning system: 0.763 zero-shot and 0.790
-  calibrated, above the full-data TF-IDF baseline.
-- Tokenizer fertility does not explain the Qwen-8B advantage. On 500 dev tweets:
-  Qwen3 37.9, Gemma-2 32.5, Gemma-4 32.3 tokens/tweet. Gemma is more compact.
+- In the v1 diagnostic, Qwen3-8B was worse than Gemma-2-9B zero-shot and then
+  overtook it after calibration. Under v2, Gemma-2-9B (0.777) remains above
+  Qwen3-8B (0.724); the v1 zero-shot numbers are archived and are not used in the
+  final comparison.
+- Gemma-4-12B is the strongest no-fine-tuning system under v2: 0.777 dev and
+  0.793 test, above the full-data TF-IDF baseline. Its v1 zero-shot (0.763) and
+  calibrated (0.790) numbers are archived.
+- Tokenizer fertility does not explain the ranking. On 500 dev tweets: Qwen3 37.9,
+  Gemma-2 32.5, Gemma-4 32.3 tokens/tweet. Qwen3-8B is below Gemma-2-9B despite
+  its longer tokenization, so tokenization may affect speed but not the ordering.
 - Plausible remaining causes are pretraining language and score geometry; both
   are confounded with alignment. This is a hypothesis, not a controlled
   language-pretraining ablation.
