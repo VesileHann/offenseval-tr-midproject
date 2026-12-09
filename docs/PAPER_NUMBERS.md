@@ -70,7 +70,7 @@ order, cue, calibration labels, threshold rule and v2 scoring are fixed.
 | Model | Dev mean ± sd | Test mean |
 |---|---:|---:|
 | Qwen3-8B | 0.725 ± 0.007 (3 runs) | 0.719 ± 0.005 (3 runs) |
-| Gemma-2-9B | 0.776 ± 0.004 (3 runs) | 0.773 (first run) |
+| Gemma-2-9B | 0.776 ± 0.004 (3 runs) | 0.770 ± 0.005 (3 runs) |
 
 v3 follows up to eight prefix tokens; on the final prompts it selects position 0
 in almost all cases. It was introduced after the v2 test results and is reported

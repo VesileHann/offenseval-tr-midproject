@@ -67,7 +67,7 @@ mass is at least 0.5 or whose top token is already A/B. This is the general fix
 for an answer that appears after Markdown or an answer cue. On development, v3
 scores **0.725 ± 0.007** for Qwen3-8B and **0.776 ± 0.004** for Gemma-2-9B,
 close to v2 (0.724 and 0.777). A three-run v3 test pass for Qwen3-8B scores
-**0.719 ± 0.005**; the first Gemma-2-9B v3 test pass scores 0.773. These are
+**0.719 ± 0.005** and Gemma-2-9B scores **0.770 ± 0.005**. These are
 post-hoc checks; the pre-registered v2 result remains primary.
 
 ## Frozen-test baseline
