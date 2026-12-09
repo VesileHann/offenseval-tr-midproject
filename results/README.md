@@ -16,10 +16,12 @@
 | `diagnostics/` | Per-model option-token diagnostics: v1/v2 prompt, BOS count, top tokens and option mass |
 | `contamination/` | First-100 test-tweet generation check: exact completion, parsed A/B label, agreement and no verbatim copy |
 | `ablation_b_summary.json` | English-instruction ablation B on dev (3 runs) and its paired interval |
-| `test_summary.json` | Frozen-test macro-F1, bootstrap intervals and the pre-registered paired comparisons |
+| `test_summary.json` | Frozen-test v2 macro-F1, bootstrap intervals and the pre-registered paired comparisons |
+| `test_summary_v3.json` | v3 multi-token frozen-test summary; kept separate from v2 |
 | `zero_shot_diagnostics.json` | Zero-shot thresholds and score distributions: F1 at 0, best threshold, ROC-AUC |
 | `figures/` | Figures used in the deck |
 | `timing_tfidf.json`, `timing_from_logs.json` | CPU latency and per-pass GPU throughput |
+| `timing_berturk.json` | BERTurk inference speed on the 1,756-tweet dev set (L4, fp16, batch 16) |
 
 The test set was scored once for the deterministic TF-IDF baseline. The method
 test results are frozen and `test_summary.json` is authoritative. v3 multi-token

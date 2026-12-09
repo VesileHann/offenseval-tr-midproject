@@ -49,6 +49,8 @@ Qwen3-8B (0.718) is the only LLM below it.
   prefix tokens and is not used in the archived tables.
 - Qwen3 runs include the Turkish system instruction because otherwise Qwen3
   emits Markdown `**` and the option mass collapses to 0.37%.
+- BERTurk inference speed: 0.674 s per 1,000 dev tweets on the L4 (fp16, batch
+  16, max length 128; mean of three passes; `results/timing_berturk.json`).
 - BERTurk-750 threshold: 5-fold out-of-fold threshold on the same 750 tweets.
 - Test labels were read only in `scripts/evaluate_test.py`.
 

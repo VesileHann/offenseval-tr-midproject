@@ -5,6 +5,7 @@ Run only after every method has been frozen and its test scores have been writte
 The script reads test labels, but never feeds them back into a prompt, threshold
 or model-selection decision.
 """
+import argparse
 import glob
 import json
 import os
@@ -108,6 +109,12 @@ def _load_llm(model, prefix, ids):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scoring", choices=("v2", "v3"), default="v2",
+                    help="scoring version to evaluate; v3 writes test_summary_v3.json by default")
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+
     test, ids = _aligned_test()
     y = (test.label == "OFF").to_numpy()
     groups = {}
@@ -123,17 +130,23 @@ def main():
         group_runs["xlmr-base_750"] = [p for p, _ in xlmr]
         groups["xlmr-base_750"] = _summarize("xlmr-base_750", y, group_runs["xlmr-base_750"])
 
-    llm_specs = [
-        ("gemma-2-9b", "fewshot_v2", "gemma-2-9b_fewshot_v2"),
-        ("gemma-2-9b", "fewshot_v2_shuf", "gemma-2-9b_fewshot_v2_shuf"),
-        ("gemma-2-9b", "zeroshot_v2", "gemma-2-9b_zeroshot_v2"),
-        ("qwen3-8b", "fewshot_v2", "qwen3-8b_fewshot_v2"),
-        ("qwen3-8b", "zeroshot_v2", "qwen3-8b_zeroshot_v2"),
-        ("qwen3-14b", "fewshot_v2", "qwen3-14b_fewshot_v2"),
-        ("qwen3-14b", "zeroshot_v2", "qwen3-14b_zeroshot_v2"),
-        ("gemma-4-12b", "fewshot_v2", "gemma-4-12b_fewshot_v2"),
-        ("gemma-4-12b", "zeroshot_v2", "gemma-4-12b_zeroshot_v2"),
-    ]
+    if args.scoring == "v2":
+        llm_specs = [
+            ("gemma-2-9b", "fewshot_v2", "gemma-2-9b_fewshot_v2"),
+            ("gemma-2-9b", "fewshot_v2_shuf", "gemma-2-9b_fewshot_v2_shuf"),
+            ("gemma-2-9b", "zeroshot_v2", "gemma-2-9b_zeroshot_v2"),
+            ("qwen3-8b", "fewshot_v2", "qwen3-8b_fewshot_v2"),
+            ("qwen3-8b", "zeroshot_v2", "qwen3-8b_zeroshot_v2"),
+            ("qwen3-14b", "fewshot_v2", "qwen3-14b_fewshot_v2"),
+            ("qwen3-14b", "zeroshot_v2", "qwen3-14b_zeroshot_v2"),
+            ("gemma-4-12b", "fewshot_v2", "gemma-4-12b_fewshot_v2"),
+            ("gemma-4-12b", "zeroshot_v2", "gemma-4-12b_zeroshot_v2"),
+        ]
+    else:
+        llm_specs = [
+            (model, "fewshot_v3", f"{model}_fewshot_v3")
+            for model in ("gemma-2-9b", "qwen3-8b", "qwen3-14b", "gemma-4-12b")
+        ]
     for model, prefix, name in llm_specs:
         runs = _load_llm(model, prefix, ids)
         if runs:
@@ -153,8 +166,11 @@ def main():
             }
 
     out = {"n_test": len(test), "test_off": int(y.sum()), "groups": groups,
-           "comparisons": comparisons}
-    with open(f"{ROOT}/test_summary.json", "w") as f:
+           "comparisons": comparisons, "scoring": args.scoring}
+    out_path = args.out or (
+        f"{ROOT}/test_summary.json" if args.scoring == "v2"
+        else f"{ROOT}/test_summary_v3.json")
+    with open(out_path, "w") as f:
         json.dump(out, f, indent=2)
     for name, g in groups.items():
         print(f"{name:32s} {g['mean']:.4f} ± {g['sd']:.4f} "
@@ -162,7 +178,7 @@ def main():
     for name, c in comparisons.items():
         print(f"{name}: gap={c['gap']:+.4f} lower={c['one_sided_lower_95']:+.4f} "
               f"wins={c['win_rate']:.3f} rule={c['passes_rule']}")
-    print(f"wrote {ROOT}/test_summary.json")
+    print(f"wrote {out_path}")
 
 
 if __name__ == "__main__":

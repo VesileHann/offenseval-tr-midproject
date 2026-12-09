@@ -101,6 +101,7 @@ frozen and reported above.
 | System | Dev pass | Throughput | Peak VRAM |
 |---|---:|---:|---:|
 | TF-IDF, 750 / 30,000 | 0.57 s | ~3,100 tweets/s | CPU |
+| BERTurk, inference (fp16) | 1.18 s | ~1,484 tweets/s | — |
 | Qwen3-8B, few-shot | 355 s | 5.0 tweets/s | — |
 | Gemma-2-9B, few-shot | 430 s | 4.1 tweets/s | — |
 | Qwen3-14B, few-shot | 644 s | 2.7 tweets/s | — |
@@ -189,6 +190,23 @@ Models: `qwen3-8b`, `gemma-2-9b`, `qwen3-14b`, `gemma-4-12b`,
 `gemma-4-26b-a4b` (does not fit a 24 GB L4). A run writes one JSON plus its
 dev and calibration score CSVs, so a lost session costs one run, not the
 experiment.
+
+### Colab cleanup policy
+
+Name every Colab instance with the project prefix, for example
+`offenseval-tr-v3` or `offenseval-tr-speed`. Do not reuse names from other
+projects. **Stop the instance as soon as the job and its artifact download are
+finished**:
+
+```bash
+colab stop -s offenseval-tr-v3
+colab sessions                  # must not list the project session
+```
+
+`colab run` releases its VM automatically; `colab new` sessions must be stopped
+explicitly. An idle session burns compute units even when the notebook is not
+executing. Remove any uploaded token file before stopping, and never leave a
+remote GPU allocated overnight.
 
 ### Fine-tuning arm (GPU)
 

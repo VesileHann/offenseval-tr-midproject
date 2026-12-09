@@ -1,0 +1,15 @@
+{
+  "model": "berturk",
+  "hf_id": "dbmdz/bert-base-turkish-cased",
+  "task": "inference-only scoring of 1,756 dev tweets",
+  "device": "NVIDIA L4",
+  "precision": "fp16",
+  "batch": 16,
+  "max_length": 128,
+  "n_tweets": 1756,
+  "warmup_tweets": 64,
+  "repeats_s": [1.195436472, 1.177090178, 1.177392842],
+  "mean_seconds": 1.183306497,
+  "tweets_per_s": 1483.977316,
+  "seconds_per_1000": 0.673865
+}

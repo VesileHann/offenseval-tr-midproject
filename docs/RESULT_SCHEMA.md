@@ -69,8 +69,11 @@ Rules:
 After the method freeze, `scripts/run_llm_test.py` writes
 `<stem>_test_scores.csv` (`id,score,pred` plus `log_option_mass` for v2, and
 `answer_position`/`answer_prefix` for v3) and `<stem>_test_scores.json` under
-the same model directory. These contain no test labels. `scripts/evaluate_test.py` writes `results/test_summary.json` with the
-test macro-F1, bootstrap intervals and the pre-registered paired comparisons.
+the same model directory. These contain no test labels.
+`scripts/evaluate_test.py` writes `results/test_summary.json` with the test
+macro-F1, bootstrap intervals and the pre-registered paired comparisons. For
+v3, run `scripts/evaluate_test.py --scoring v3 --out results/test_summary_v3.json`;
+the v3 summary is kept separate from the archived v2 summary.
 
 ## Contamination check
 

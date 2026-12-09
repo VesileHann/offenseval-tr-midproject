@@ -162,9 +162,12 @@ the 0.087 s/update measured at 750 labels).
 
 ## Throughput
 
-See `README.md` and `results/timing_from_logs.json`. Few-shot scoring is 3–4×
-slower than zero-shot because each prompt repeats 8 examples (~600 tokens).
-Gemma-4-26B-A4B exceeds the 22 GB usable on an L4 and is not runnable there.
+See `README.md`, `results/timing_from_logs.json` and
+`results/timing_berturk.json`. BERTurk inference over the 1,756 dev tweets
+takes 1.18 s (about 1,484 tweets/s; fp16, batch 16, 128 tokens; L4), whereas
+few-shot LLM scoring is 3–4× slower than zero-shot because each prompt repeats
+8 examples (~600 tokens). Gemma-4-26B-A4B exceeds the 22 GB usable on an L4 and
+is not runnable there.
 
 - On frozen test, fine-tuned BERTurk (0.761) is above Qwen3-8B (0.718) but below
   Gemma-2-9B (0.771), Qwen3-14B (0.764) and Gemma-4-12B (0.793). The formal

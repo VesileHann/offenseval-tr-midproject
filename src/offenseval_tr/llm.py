@@ -280,7 +280,7 @@ def score_texts_multi(model, tok, texts, ids, batch: int = 8,
                   max_length=2048, add_special_tokens=not fp32).to(model.device)
         input_ids = enc["input_ids"]
         attention_mask = enc["attention_mask"]
-        active = list(range(len(chunk)))
+        active = list(range(offset, offset + len(chunk)))
         prefix_ids = {row: [] for row in active}
         best = {}  # original row -> (option mass, score, step, prefix ids)
         for step in range(max_answer_tokens):
@@ -328,7 +328,7 @@ def score_texts_multi(model, tok, texts, ids, batch: int = 8,
                 prefix_ids[active[local]].append(int(next_ids[local]))
             active = [active[local] for local in keep]
 
-        for row in range(len(chunk)):
+        for row in range(offset, offset + len(chunk)):
             if not scored[row] and row in best:
                 mass, score, step, prefix = best[row]
                 out_scores[row] = score

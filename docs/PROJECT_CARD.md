@@ -92,7 +92,9 @@ no early stopping; 36 runs (10 at 250/750/2,000, 3 at 6,000/30,000) plus 10 XLM-
 **One change vs baseline:** labels train weights vs choose prompt examples and a threshold.
 
 **Compute used:** about 2.5 L4-hours (9.4 Colab units) for 16 LLM passes and about 3 Colab
-units on L4 for the 46 fine-tuning runs.
+units on L4 for the 46 fine-tuning runs. Colab sessions use project-prefixed names
+(`offenseval-tr-*`) and are stopped immediately after their artifacts are downloaded; an idle
+session consumes compute units.
 
 ## 7. Evaluation protocol
 

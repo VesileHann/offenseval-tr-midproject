@@ -30,7 +30,7 @@ def main():
     loaded = data.load(args.zip)
     train, dev = data.make_splits(loaded["train"])
     llm.run(args.model, train, dev, os.path.join(args.out, args.model), args.mode,
-            runs, args.batch, token=os.environ.get("HF_TOKEN"),
+            args.runs, args.batch, token=os.environ.get("HF_TOKEN"),
             start_run=args.start_run, scoring=args.scoring, shuffle=args.shuffle,
             instruction_language=args.instruction_language,
             max_answer_tokens=args.max_answer_tokens,

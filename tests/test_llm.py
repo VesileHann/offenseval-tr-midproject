@@ -134,12 +134,12 @@ def test_multi_token_scoring_skips_markdown_prefix():
 
     for fp32 in (False, True):
         scores, timing = score_texts_multi(
-            ScoringModel(), ScoringTokenizer(), ["prompt"],
-            {"A": [10], "B": [11]}, batch=1, max_answer_tokens=3,
+            ScoringModel(), ScoringTokenizer(), ["prompt", "prompt2"],
+            {"A": [10], "B": [11]}, batch=2, max_answer_tokens=3,
             answer_mass_threshold=0.5, fp32=fp32)
 
-        assert timing["answer_positions"] == [1]
-        assert timing["answer_prefixes"] == ["**"]
-        assert math.isclose(scores[0], 2.0, abs_tol=1e-5)
-        assert timing["log_mass"][0] < 0
+        assert timing["answer_positions"] == [1, 1]
+        assert timing["answer_prefixes"] == ["**", "**"]
+        assert all(math.isclose(s, 2.0, abs_tol=1e-5) for s in scores)
+        assert all(m < 0 for m in timing["log_mass"])
         assert timing["fp32_fallback"] == fp32

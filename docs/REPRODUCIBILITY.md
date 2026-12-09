@@ -46,10 +46,26 @@ uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --
 # Optional multi-token scorer:
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v3
 uv run python scripts/collect_results.py
+uv run python scripts/evaluate_test.py --scoring v3 --out results/test_summary_v3.json
 ```
 
 Each run writes one JSON and one score CSV under `results/llm/<model>/`. A lost
 Colab session therefore costs one run, not the experiment.
+
+### Colab session policy
+
+Use project-prefixed session names (`offenseval-tr-v3`, `offenseval-tr-speed`;
+do not reuse another project's name). `colab run` tears its VM down after the
+script, but a session created with `colab new` must be stopped explicitly:
+
+```bash
+colab stop -s offenseval-tr-v3
+colab sessions          # verify no project session remains
+```
+
+Download artifacts and remove `/content/.hf_token` before stopping. Idle
+sessions consume compute units; never leave an instance allocated after the job
+or overnight.
 
 ## Fine-tuning reproduction
 
@@ -81,3 +97,6 @@ to three decimals. Add `--force` to recompute runs that already have a JSON;
   test runs were produced after the method freeze.
 - The archived paper numbers use v2. A v3 run is a separate method version and
   must not be merged into the v2 summaries.
+- BERTurk inference speed is measured on the same L4, fp16, batch 16 and
+  max-length 128, over the 1,756 development tweets after 64 warm-up tweets;
+  the three-pass mean is stored in `results/timing_berturk.json`.

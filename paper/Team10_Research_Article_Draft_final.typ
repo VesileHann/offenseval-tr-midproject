@@ -169,7 +169,7 @@ $ hat(y)_tau (x) = cases("OFF" & "if" s(x) > tau, "NOT" & "otherwise.") $ <eq:3>
 
 == 5.1 Implementation and cost
 
-#text("The main neural experiments run on one NVIDIA L4 GPU with 24 GB of memory, using Python 3.13, PyTorch 2.14 and Transformers 5.22. Ablation B ran on an A100 (40 GB), and the contamination check ran on a separate L4; the model, 4-bit weights and scoring code were unchanged. The TF-IDF baseline runs on a CPU. Table 2 lists the measured run times. The fine-tuned encoder is cheap to train with 750 labels (35 seconds per model; with 5-fold CV, six models per 750-label run), whereas the LLMs need no training but are slow at inference: they score only about 2.7 to 5.0 tweets per second, partly because every prompt contains about 600 tokens of examples.")
+#text("The main neural experiments run on one NVIDIA L4 GPU with 24 GB of memory, using Python 3.13, PyTorch 2.14 and Transformers 5.22. Ablation B ran on an A100 (40 GB), and the contamination check ran on a separate L4; the model, 4-bit weights and scoring code were unchanged. The TF-IDF baseline runs on a CPU. Table 2 lists the measured run times. The fine-tuned encoder is cheap to train with 750 labels (35 seconds per model; with 5-fold CV, six models per 750-label run) and fast at inference: a fp16 BERTurk pass over the 1,756 development tweets takes 1.18 seconds (about 1,484 tweets/s; batch 16, 128 tokens). The LLMs need no training but are slow at inference: they score only about 2.7 to 5.0 tweets per second, partly because every prompt contains about 600 tokens of examples.")
 
 #text("Compute budget and number of runs. Most experiments ran on one NVIDIA L4 GPU (24 GB) in a paid Google Colab Pro environment; Ablation B used an A100, and the contamination check ran on a separate L4. The 16 main LLM passes (4 models × 3 few-shot runs and 1 zero-shot run) used about 2.5 GPU-hours; Ablation B adds three 8-shot Gemma-2-9B passes and the contamination check 400 short generations, neither included in that figure. The 46 final fine-tuning models (36 BERTurk, 10 XLM-R-base) took 2.4 hours of measured training time in total (sum of the recorded run times; the three 30,000-label runs shared one GPU, which inflates their times); the 10 BERTurk-750 runs also trained 50 cross-validation fold models (about 0.5 hours), which are not counted in the 46. One 8-shot LLM run, which scores the 742 calibration tweets and the 1,756 development tweets, takes 8–15 minutes, and one BERTurk run with 30,000 labels takes about 11 minutes, compared with 35 seconds per model at 750 labels (six models per run with CV). We therefore used 10 runs where runs are cheap (BERTurk and XLM-R-base with up to 2,000 labels) and 3 runs for the LLMs and for BERTurk with 6,000 and 30,000 labels. This choice was made for compute reasons, and the decision rule in Section 5.3 takes the different numbers of runs into account by averaging over the runs of each system.")
 
@@ -180,16 +180,16 @@ $ hat(y)_tau (x) = cases("OFF" & "if" s(x) > tau, "NOT" & "otherwise.") $ <eq:3>
     inset: 2pt,
     align: left,
     stroke: 0.4pt,
-    table.header([#text("System")], [#text("Training or calibration")], [#text("Scoring speed (8-shot)")]),
+    table.header([#text("System")], [#text("Training or calibration")], [#text("Scoring speed")]),
     [#text("TF-IDF + LR (CPU)")], [#text("1.0 s (750 labels); 14.6 s (30,000)")], [#text("0.33 s per 1,000 tweets")],
-    [#text("BERTurk")], [#text("35 s per model (750); 5-fold CV adds 5 × 35 s; 29 min for 3 concurrent 30,000-label runs (≈11 min each)ᵃ")], [#text("—")],
+    [#text("BERTurk")], [#text("35 s per model (750); 5-fold CV adds 5 × 35 s; 29 min for 3 concurrent 30,000-label runs (≈11 min each)ᵃ")], [#text("0.67 s per 1,000 tweetsᵇ")],
     [#text("Qwen3-8B")], [#text("Scoring the 742 calibration tweets")], [#text("4.2–5.0 tweets/s")],
     [#text("Gemma-2-9B")], [#text("Scoring the 742 calibration tweets")], [#text("3.5–4.3 tweets/s")],
     [#text("Qwen3-14B")], [#text("Scoring the 742 calibration tweets")], [#text("2.7 tweets/s")],
     [#text("Gemma-4-12B")], [#text("Scoring the 742 calibration tweets")], [#text("2.7–3.3 tweets/s")],
   ),
   #v(2pt)
-  #text(size: 7pt, "Note. TF-IDF runs on a CPU; the main neural systems run on one NVIDIA L4 GPU; Ablation B ran on an A100. Scoring speed applies to LLM inference; BERTurk training time is in the middle column. Zero-shot LLM scoring is 3–4 times faster than 8-shot scoring. ᵃ Three runs shared the GPU; a single run is estimated at 11 minutes.")
+  #text(size: 7pt, "Note. TF-IDF runs on a CPU; the main neural systems run on one NVIDIA L4 GPU; Ablation B ran on an A100. LLM scoring speed applies to 8-shot inference; BERTurk speed is inference-only over the 1,756 development tweets (batch 16, 128 tokens, fp16, mean of three passes, about 1,484 tweets/s). BERTurk training time is in the middle column. Zero-shot LLM scoring is 3–4 times faster than 8-shot scoring. ᵃ Three runs shared the GPU; a single run is estimated at 11 minutes. ᵇ Mean of three measured passes; the measured seconds were 1.195, 1.177 and 1.177 for 1,756 tweets (0.674 s per 1,000).")
   ],
   caption: text("Measured training and scoring time of each system."),
   kind: table,
