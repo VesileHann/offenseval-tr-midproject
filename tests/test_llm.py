@@ -51,6 +51,24 @@ def test_v1_does_not_add_bos_itself():
     assert not prompt.startswith("<bos>")
 
 
+def test_english_instruction_keeps_the_rest_of_the_prompt():
+    prompt = make_prompt(FakeTokenizer(), "tweet", EXAMPLES, prefill=True,
+                         instruction_language="en")
+    assert "Classify the following tweets as offensive (A) or not offensive (B)." in prompt
+    assert "Aşağıdaki tweetleri" not in prompt
+    assert "Tweet: tweet" in prompt
+    assert prompt.endswith("<assistant>Cevap:")
+
+
+def test_unknown_instruction_language_is_rejected():
+    try:
+        make_prompt(FakeTokenizer(), "tweet", EXAMPLES, instruction_language="de")
+    except ValueError as exc:
+        assert "instruction language" in str(exc)
+    else:
+        raise AssertionError("expected ValueError")
+
+
 def test_system_instruction_is_optional():
     plain = make_prompt(FakeTokenizer(), "tweet", EXAMPLES, prefill=True)
     with_system = make_prompt(FakeTokenizer(), "tweet", EXAMPLES, prefill=True, use_system=True)

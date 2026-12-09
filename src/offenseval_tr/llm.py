@@ -26,6 +26,13 @@ INSTRUCTIONS = (
     "Örnekler:\n"
 )
 
+# Ablation B: English task instruction with the same Turkish tweets, example
+# order, Cevap answer cue and threshold method as the main prompt.
+INSTRUCTIONS_EN = (
+    "Classify the following tweets as offensive (A) or not offensive (B).\n"
+    "Examples:\n"
+)
+
 SYSTEM = (
     "Sen bir Türkçe tweet sınıflandırıcısısın. Her tweet için iki seçenekten birini seç: "
     "A) saldırgan, B) saldırgan değil. Saldırgan: bir kişiye, gruba veya kuruma yönelik hakaret, "
@@ -36,7 +43,7 @@ SYSTEM = (
 
 def make_prompt(tok, tweet: str, examples: list[dict], prefill: bool = False,
                 order_seed: int | None = None, answer_prefix: str = "Cevap:",
-                use_system: bool = False) -> str:
+                use_system: bool = False, instruction_language: str = "tr") -> str:
     """Build the chat prompt.
 
     v1 (default, used for all mid-project results): "Cevap:" is the last line of
@@ -45,11 +52,13 @@ def make_prompt(tok, tweet: str, examples: list[dict], prefill: bool = False,
     at the start of the assistant turn, so the next token is the answer itself.
     order_seed shuffles the order of the examples (v1 keeps 4 OFF, then 4 NOT).
     """
+    if instruction_language not in ("tr", "en"):
+        raise ValueError(f"unknown instruction language: {instruction_language}")
     examples = list(examples)
     if order_seed is not None:
         import random
         random.Random(order_seed).shuffle(examples)
-    parts = [INSTRUCTIONS]
+    parts = [INSTRUCTIONS_EN if instruction_language == "en" else INSTRUCTIONS]
     for ex in examples:
         answer = "A" if ex["label"] == "OFF" else "B"
         parts.append(f"Tweet: {ex['text']}\nCevap: {answer}\n")
@@ -263,12 +272,14 @@ def _mass_summary(log_mass) -> dict:
 
 def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
         runs: int = 3, batch: int = 8, token: str | None = None, start_run: int = 1,
-        scoring: str = "v1", shuffle: bool = False):
+        scoring: str = "v1", shuffle: bool = False, instruction_language: str = "tr"):
     """Run zero-shot or few-shot calibration and write one JSON per run."""
     import json
 
     if scoring not in ("v1", "v2"):
         raise ValueError(f"unknown scoring version: {scoring}")
+    if instruction_language not in ("tr", "en"):
+        raise ValueError(f"unknown instruction language: {instruction_language}")
     os.makedirs(out_dir, exist_ok=True)
     model, tok, load_s = load_model(model_key, token)
     v2 = scoring == "v2"
@@ -285,16 +296,16 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
             examples, ex_ids = select_examples(tr, k)
             cal = tr[~tr.id.isin(ex_ids)].reset_index(drop=True)
             assert len(cal) == 742
-            cal_prompts = [make_prompt(tok, t, examples, v2, seed, answer_prefix, use_system)
+            cal_prompts = [make_prompt(tok, t, examples, v2, seed, answer_prefix, use_system, instruction_language)
                            for t in cal.text]
-            dev_prompts = [make_prompt(tok, t, examples, v2, seed, answer_prefix, use_system)
+            dev_prompts = [make_prompt(tok, t, examples, v2, seed, answer_prefix, use_system, instruction_language)
                            for t in dev.text]
             cal_scores, cal_time = score_texts(model, tok, cal_prompts, ids, batch, v2)
             threshold, cal_f1 = best_threshold(cal.label, cal_scores)
         else:
             cal, cal_scores, cal_time, cal_f1 = None, [], {"seconds": 0, "tokens": 0, "log_mass": []}, None
             threshold = 0.0
-            dev_prompts = [make_prompt(tok, t, [], v2, None, answer_prefix, use_system)
+            dev_prompts = [make_prompt(tok, t, [], v2, None, answer_prefix, use_system, instruction_language)
                            for t in dev.text]
         dev_scores, dev_time = score_texts(model, tok, dev_prompts, ids, batch, v2)
         pred = ["OFF" if s > threshold else "NOT" for s in dev_scores]
@@ -305,7 +316,8 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
             "model": model_key, "mode": mode, "run": k, "n_dev": len(dev),
             "scoring": scoring, "shuffled_examples": shuffle,
             "example_order_seed": seed, "answer_prefix": answer_prefix,
-            "use_system": use_system, "option_ids": ids,
+            "use_system": use_system, "instruction_language": instruction_language,
+            "option_ids": ids,
             "threshold": threshold, "cal_macro_f1": cal_f1, "dev_macro_f1": f1,
             "timing": {
                 "load_s": load_s, "cal_s": cal_time["seconds"], "dev_s": dev_time["seconds"],
@@ -326,7 +338,14 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
             if cal is not None:
                 result["cal_option_mass"] = _mass_summary(cal_time["log_mass"])
         # out_dir already identifies the model; keep the schema's run names.
-        tag = "" if scoring == "v1" and not shuffle else f"_{scoring}{'_shuf' if shuffle else ''}"
+        tag_parts = []
+        if scoring != "v1":
+            tag_parts.append(scoring)
+        if shuffle:
+            tag_parts.append("shuf")
+        if instruction_language != "tr":
+            tag_parts.append(instruction_language)
+        tag = "_" + "_".join(tag_parts) if tag_parts else ""
         stem = os.path.join(out_dir, f"{mode}{tag}_run{k}")
         with open(stem + ".json", "w") as f:
             json.dump(result, f, indent=2)

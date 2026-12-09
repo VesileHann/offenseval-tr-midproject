@@ -18,6 +18,8 @@ def _llm_group_key(run: dict) -> str:
         key += f"_{run['scoring']}"
     if run.get("shuffled_examples", False):
         key += "_shuf"
+    if run.get("instruction_language", "tr") != "tr":
+        key += f"_{run['instruction_language']}"
     return key
 
 
