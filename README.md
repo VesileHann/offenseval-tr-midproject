@@ -143,7 +143,7 @@ results/
   timing_from_logs.json   GPU pass times parsed from run logs
 docs/                     method, results, error analysis, result schema,
                           reproducibility, Project Card, team, accessibility
-paper/                    final article (docx/pdf), Team10_MidProject.pdf + HTML deck
+paper/                    final article (docx/pdf/typst), Team10_MidProject.pdf + HTML deck
 tests/                    CPU-only unit tests
 ```
 
