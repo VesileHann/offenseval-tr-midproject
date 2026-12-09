@@ -227,7 +227,7 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 
 == 5.4 Use of the test set
 
-#text("We chose no hyperparameter, prompt or threshold on the development set; we used it only to check the implementation and to analyse the results. Before the methods were frozen, only the TF-IDF baseline was evaluated on the test set, as required by the course milestone. Each method is evaluated on the test set once, after the freeze. Section 6.1 and Sections 6.3–6.7 use the development set; Section 6.2 reports the frozen test results, and Section 6.8 uses the first 100 test tweets only for the contamination check.")
+#text("We chose no hyperparameter, prompt or threshold on the development set; we used it only to check the implementation and to analyse the results. Before the methods were frozen, only the TF-IDF baseline was evaluated on the test set, as required by the course milestone. Each method is evaluated on the test set once, after the freeze. Section 6.1 and Sections 6.3–6.8 use the development set; Section 6.2 reports the frozen test results, and Section 6.9 uses the first 100 test tweets only for the contamination check.")
 
 = 6 Results
 
@@ -245,7 +245,7 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     table.header([#text("System")], [#text("Runs")], [#text("OFF F1")], [#text("NOT F1")], [#text("Macro-F1 (mean ± SD)")]),
     [#text("Always NOT")], [#text("—")], [#text("0.000")], [#text("0.893")], [#text("0.447")],
     [#text("TF-IDF + LR")], [#text("10")], [#text("—")], [#text("—")], [#text("0.613 ± 0.015")],
-    [#text("XLM-R-base")], [#text("10")], [#text("0.458")], [#text("0.882")], [#text("0.670 ± 0.025")],
+    [#text("XLM-R-base (Ablation A)")], [#text("10")], [#text("0.458")], [#text("0.882")], [#text("0.670 ± 0.025")],
     [#text("BERTurk")], [#text("10")], [#text("0.625")], [#text("0.908")], [#text("0.767 ± 0.015")],
     table.cell(colspan: 5, align: left)[#text("Pre-specified LLMs (RQ1)")],
     [#text("Gemma-2-9B, calibrated")], [#text("3")], [#text("0.643")], [#text("0.912")], [#text("0.777 ± 0.005")],
@@ -256,7 +256,7 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     [#text("Gemma-2-9B, English (Ablation B)")], [#text("3")], [#text("0.640")], [#text("0.914")], [#text("0.777 ± 0.008")],
   ),
   #v(2pt)
-  #text(size: 7pt, "All values are means over runs; macro-F1 is mean ± SD. BERTurk-750 uses the 5-fold CV threshold; XLM-R-base and non-750 BERTurk budgets use 0.5. Each LLM run uses 8 of the 750 labels as prompt examples and the other 742 for calibration. Per-class F1 was not stored for the TF-IDF runs. The final row is Ablation B; all other LLM rows use the Turkish instruction.")
+  #text(size: 7pt, "All values are means over runs; macro-F1 is mean ± SD. BERTurk-750 uses the 5-fold CV threshold; XLM-R-base and non-750 BERTurk budgets use 0.5. Each LLM run uses 8 of the 750 labels as prompt examples and the other 742 for calibration. Per-class F1 was not stored for the TF-IDF runs. XLM-R-base is Ablation A; the final row is Ablation B; all other LLM rows use the Turkish instruction.")
   ],
   caption: text("Development results with 750 labels."),
   kind: table,
@@ -295,8 +295,6 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 #text("Archived zero-shot runs. The zero-shot runs were collected with the v1 procedure and were not rescored under v2. In the archived v1 scores, Gemma-4-12B reached 0.763 macro-F1 without labels; because this number is not comparable to the v2 results, we exclude it from the comparison and from the decision.")
 
 #text("Is the comparison fair to BERTurk? The LLMs use a threshold tuned on 742 labels, whereas BERTurk-750 uses a threshold chosen by 5-fold cross-validation inside its 750 training labels. Both thresholds are selected without development or test labels, so the 750-label comparison is threshold-matched. The mean CV threshold was 0.16 (median 0.09), and the out-of-fold macro-F1 used to choose it was 0.758. The final BERTurk model is still trained on all 750 labels; the CV folds only choose the decision boundary. For BERTurk with 2,000 or more labels we keep the original fixed 0.5 rule, so the learning curve does not tune its threshold. The earlier optimistic threshold analysis is therefore superseded.")
-
-#text("Effect of Turkish pretraining. With the same 10 subsets, BERTurk outperforms the multilingual XLM-R-base by 0.097 macro-F1 (Table 3: 0.767 vs. 0.670; paired bootstrap, 95% interval [+0.080, +0.116], BERTurk wins in 100% of samples). For this ablation both encoders use the fixed 0.5 threshold, so the comparison is threshold-matched; the main BERTurk-750 result uses the CV threshold. Most of the difference comes from the offensive class (BERTurk OFF F1 0.617 with fixed 0.5 vs. XLM-R 0.458; with CV BERTurk's OFF F1 is 0.625). Pretraining on Turkish text therefore helps considerably when labels are few.")
 
 == 6.2 Test results
 
@@ -488,13 +486,17 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 == 6.6 Variation across runs
 
-#text("Over the three few-shot runs, the SD of macro-F1 is 0.007 for Qwen3-8B, 0.005 for Gemma-2-9B, 0.006 for Qwen3-14B and 0.012 for Gemma-4-12B. The newer models are not uniformly more stable: Qwen3-14B and Gemma-2-9B have the smallest SDs, while Gemma-4-12B varies most. Because each run changes the label subset, the prompt examples and the threshold at the same time, we cannot say which of these causes the variation. We also checked whether the number of tokens per tweet could explain the differences between models. On 500 development tweets, the Qwen3 tokenizer produces 37.9 tokens per tweet, the Gemma-2 tokenizer 32.5 and the Gemma-4 tokenizer 32.3. Qwen3's longer tokenization makes scoring slower and may contribute to Qwen3-8B's lower macro-F1, but we do not isolate this effect. Ablation B is reported in Section 6.7.")
+#text("Over the three few-shot runs, the SD of macro-F1 is 0.007 for Qwen3-8B, 0.005 for Gemma-2-9B, 0.006 for Qwen3-14B and 0.012 for Gemma-4-12B. The newer models are not uniformly more stable: Qwen3-14B and Gemma-2-9B have the smallest SDs, while Gemma-4-12B varies most. Because each run changes the label subset, the prompt examples and the threshold at the same time, we cannot say which of these causes the variation. We also checked whether the number of tokens per tweet could explain the differences between models. On 500 development tweets, the Qwen3 tokenizer produces 37.9 tokens per tweet, the Gemma-2 tokenizer 32.5 and the Gemma-4 tokenizer 32.3. Qwen3's longer tokenization makes scoring slower and may contribute to Qwen3-8B's lower macro-F1, but we do not isolate this effect. Ablation B is reported in Section 6.8.")
 
-== 6.7 Ablation B: instruction language
+== 6.7 Ablation A: Turkish pretraining
+
+#text("With the same 10 subsets, BERTurk outperforms the multilingual XLM-R-base by 0.097 macro-F1 (Table 3: 0.767 vs. 0.670; paired bootstrap, 95% interval [+0.080, +0.116], BERTurk wins in 100% of samples). For this ablation both encoders use the fixed 0.5 threshold, so the comparison is threshold-matched; the main BERTurk-750 result uses the CV threshold. Most of the difference comes from the offensive class (BERTurk OFF F1 0.617 with fixed 0.5 vs. XLM-R 0.458; with CV BERTurk's OFF F1 is 0.625). Pretraining on Turkish text therefore helps considerably when labels are few.")
+
+== 6.8 Ablation B: instruction language
 
 #text("We repeated the Gemma-2-9B 8+742 run with the task instruction and its “Examples:” header in English. The eight Turkish tweets, their order, the “Cevap:” answer cue, the 742 calibration labels, the threshold method and the v2 scoring were unchanged. The three English-instruction runs score 0.777 ± 0.008 macro-F1 (OFF F1 0.640, NOT F1 0.914), compared with 0.777 ± 0.005 for the Turkish instruction (Table 3). The paired difference is −0.0002 [−0.0089, +0.0083] (English minus Turkish); the point estimate is 0.0002 lower. The interval includes zero. Because only the instruction was translated, this ablation isolates instruction language from the language of the answer cue, the examples and the threshold method.")
 
-== 6.8 Contamination check
+== 6.9 Contamination check
 
 #text("We gave each LLM the first 100 test tweets in a zero-shot v2 prompt, with no labels and no examples, and generated eight tokens greedily. We recorded the exact completion for each tweet. Gemma-2-9B returned an exact A/B answer for 100/100 tweets; 65/100 of those agreed with the gold label. Qwen3-8B returned 100/100 exact A/B answers; 74/100 agreed. Qwen3-14B returned 100/100 exact A/B answers; 77/100 agreed; Gemma-4-12B returned 100/100 exact A/B answers, with 85/100 agreeing. All four models returned an A/B label at the start of every completion, after optional Markdown emphasis; some completions continued with a short explanation. No completion contained the full input tweet. This is a qualitative check. It can show that the models do not reproduce the test inputs verbatim, but it cannot prove that they did not see OffensEval-TR during pretraining.")
 
@@ -568,7 +570,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 - #text("One task and one dataset. We study a single binary task in Turkish. Break-even points are lower for multi-class tasks [12] and may differ for other languages and domains.")
 
-- #text("Most analyses use the development set. Section 6.2 reports the frozen test results, and Section 6.8 uses the first 100 test tweets for the contamination check. The remaining analyses, including the learning curve, the break-even points, the calibration analysis and the error analysis, use the 1,756-tweet development set. The break-even analysis involves several tests without correction for multiple comparisons. The zero-shot runs were collected only under v1 and are not part of the final comparison.")
+- #text("Most analyses use the development set. Section 6.2 reports the frozen test results, and Section 6.9 uses the first 100 test tweets for the contamination check. The remaining analyses, including the learning curve, the break-even points, the calibration analysis and the error analysis, use the 1,756-tweet development set. The break-even analysis involves several tests without correction for multiple comparisons. The zero-shot runs were collected only under v1 and are not part of the final comparison.")
 
 - #text("Few runs for some systems. Because of our compute budget (Section 5.1), each LLM and BERTurk with 6,000 or 30,000 labels has only three runs, and each LLM run changes the label subset, the prompt examples and the threshold at the same time. The reported SDs for these systems are therefore imprecise, and the run-level part of the two-level bootstrap is coarse.")
 
@@ -582,7 +584,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 - #text("Threshold transfer. The threshold is chosen on 742 tweets from the training data. It may not work as well on data with a different share of offensive tweets.")
 
-- #text("Possible data contamination. We ran a generation-based check on the first 100 test tweets (Section 6.8). It found no verbatim test tweets, but it cannot prove that the models did not see OffensEval-TR during pretraining.")
+- #text("Possible data contamination. We ran a generation-based check on the first 100 test tweets (Section 6.9). It found no verbatim test tweets, but it cannot prove that the models did not see OffensEval-TR during pretraining.")
 
 - #text("Subjective labels. Whether a tweet is offensive is partly a matter of opinion. In our error analysis, 15% of the errors were wrong or ambiguous labels, and the analysis was done by a single annotator.")
 
