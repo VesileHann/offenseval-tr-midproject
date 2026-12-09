@@ -81,8 +81,9 @@
 #text("We use the official Turkish OffensEval 2020 release [2, 4]. Our scripts download the data and check it with a SHA-256 hash; we do not redistribute the full corpus. The official training set contains 31,756 tweets. We split it into 30,000 training tweets and 1,756 development tweets, stratified by label (random seed 42). The official test set contains 3,528 tweets and is kept separate until the end (Section 5.4). Table 1 shows the size and class distribution of each split. The training split contains 9 duplicate texts, and one test tweet also occurs in the training data; we keep all tweets as released.")
 
 #figure(
-  table(
-    columns: (1fr, 5em, 5em, 5em),
+  block(width: 100%)[
+  #table(
+    columns: (1.4fr, 1fr, 1fr, 1fr),
     inset: 2pt,
     align: left,
     stroke: 0.4pt,
@@ -91,13 +92,14 @@
     [#text("Development")], [#text("1,756")], [#text("339")], [#text("19.3")],
     [#text("Test (official)")], [#text("3,528")], [#text("716")], [#text("20.3")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "Note. OFF = offensive. Train and development are our stratified split of the official training set.")
+  ],
   caption: text("Size and class distribution of the OffensEval-TR 2020 splits."),
   kind: table,
   placement: top,
   scope: "parent",
 )
-
-#text("Note. OFF = offensive. Train and development are our stratified split of the official training set.")
 
 #text("The data is imbalanced: only about one tweet in five is offensive. A trivial classifier that always predicts NOT therefore reaches 81% accuracy, but it never finds an offensive tweet. For this reason we use macro-F1 as our metric (Section 5.2). The always-NOT classifier obtains a macro-F1 of 0.447 on the development set and 0.444 on the test set, which is a lower reference.")
 
@@ -151,13 +153,13 @@ $ hat(y)_tau (x) = cases("OFF" & "if" s(x) > tau, "NOT" & "otherwise.") $ <eq:3>
 
 #text("Calibration. We choose the threshold that gives the highest macro-F1 on the 742 calibration tweets of the same run:")
 
-$ tau^* = op("arg max")_(tau in cal(T)) \ op("MacroF1")({(y_i, hat(y)_tau (x_i)) : i in D_cal}) $ <eq:4>
+#text(size: 8pt, $ tau^* = op("arg max")_(tau in cal(T)) op("MacroF1")({(y_i, hat(y)_tau (x_i)) : i in D_cal}) $) <eq:4>
 
 #text("The set of candidate thresholds 𝒯 contains the midpoints between consecutive sorted calibration scores, plus one value below the smallest and one above the largest score. Because macro-F1 can only change when the threshold passes a score, this search finds the best threshold exactly. The threshold is fixed before the development or test set is scored.")
 
 #text("Relation to earlier calibration methods. Contextual calibration [13] and similar methods divide each answer probability by an estimate πc of the model’s prior preference for answer c, and then renormalise. For two answers this gives")
 
-$ q_c(x) prop p_c(x)/pi_c => q_A(x) > q_B(x) \ <=> s(x) > log (pi_A/pi_B) $ <eq:5>
+#text(size: 8pt, $ q_c(x) prop p_c(x)/pi_c => q_A(x) > q_B(x) <=> s(x) > log (pi_A/pi_B) $) <eq:5>
 
 #text("In other words, for a binary task these methods also apply a threshold to s(x); they only estimate it differently, without labels. The same holds for methods that subtract a prior estimate instead of dividing by it, such as Batch Calibration [15]: with probabilities renormalised over the two options, both sides of the comparison are monotone functions of s(x). Our method estimates the threshold directly from labelled data and with the evaluation metric as the objective.")
 
@@ -172,7 +174,8 @@ $ q_c(x) prop p_c(x)/pi_c => q_A(x) > q_B(x) \ <=> s(x) > log (pi_A/pi_B) $ <eq:
 #text("Compute budget and number of runs. Most experiments ran on one NVIDIA L4 GPU (24 GB) in a paid Google Colab Pro environment; Ablation B used an A100, and the contamination check ran on a separate L4. The 16 main LLM passes (4 models × 3 few-shot runs and 1 zero-shot run) used about 2.5 GPU-hours; Ablation B adds three 8-shot Gemma-2-9B passes and the contamination check 400 short generations, neither included in that figure. The 46 final fine-tuning models (36 BERTurk, 10 XLM-R-base) took 2.4 hours of measured training time in total (sum of the recorded run times; the three 30,000-label runs shared one GPU, which inflates their times); the 10 BERTurk-750 runs also trained 50 cross-validation fold models (about 0.5 hours), which are not counted in the 46. One 8-shot LLM run, which scores the 742 calibration tweets and the 1,756 development tweets, takes 8–15 minutes, and one BERTurk run with 30,000 labels takes about 11 minutes, compared with 35 seconds per model at 750 labels (six models per run with CV). We therefore used 10 runs where runs are cheap (BERTurk and XLM-R-base with up to 2,000 labels) and 3 runs for the LLMs and for BERTurk with 6,000 and 30,000 labels. This choice was made for compute reasons, and the decision rule in Section 5.3 takes the different numbers of runs into account by averaging over the runs of each system.")
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (1.5fr, 1.5fr, 1fr),
     inset: 2pt,
     align: left,
@@ -185,13 +188,14 @@ $ q_c(x) prop p_c(x)/pi_c => q_A(x) > q_B(x) \ <=> s(x) > log (pi_A/pi_B) $ <eq:
     [#text("Qwen3-14B")], [#text("Scoring the 742 calibration tweets")], [#text("2.7 tweets/s")],
     [#text("Gemma-4-12B")], [#text("Scoring the 742 calibration tweets")], [#text("2.7–3.3 tweets/s")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "Note. TF-IDF runs on a CPU; the main neural systems run on one NVIDIA L4 GPU; Ablation B ran on an A100. Scoring speed applies to LLM inference; BERTurk training time is in the middle column. Zero-shot LLM scoring is 3–4 times faster than 8-shot scoring. ᵃ Three runs shared the GPU; a single run is estimated at 11 minutes.")
+  ],
   caption: text("Measured training and scoring time of each system."),
   kind: table,
   placement: top,
   scope: "parent",
 )
-
-#text("Note. TF-IDF runs on a CPU; the main neural systems run on one NVIDIA L4 GPU; Ablation B ran on an A100. Scoring speed applies to LLM inference; BERTurk training time is in the middle column. Zero-shot LLM scoring is 3–4 times faster than 8-shot scoring. ᵃ Three runs shared the GPU; a single run is estimated at 11 minutes.")
 
 == 5.2 Metric
 
@@ -205,7 +209,7 @@ $ op("F1")_c = (2 op("TP")_c)/(2 op("TP")_c + op("FP")_c + op("FN")_c), \ quad o
 
 #text("Each system has several runs, and the evaluation set is a finite sample of tweets, so an observed difference between two systems could be due to chance. We therefore compare systems with a paired bootstrap test [28, 29]. For systems 1 and 2 with R₁ and R₂ runs, the observed gap is the difference between their average macro-F1 scores:")
 
-$ Delta = 1/R_1 sum_(r=1)^(R_1) op("MacroF1")(hat(y)_r^((1))) \ - 1/R_2 sum_(r=1)^(R_2) op("MacroF1")(hat(y)_r^((2))) $ <eq:7>
+#text(size: 8pt, $ Delta = 1/R_1 sum_(r=1)^(R_1) op("MacroF1")(hat(y)_r^((1))) - 1/R_2 sum_(r=1)^(R_2) op("MacroF1")(hat(y)_r^((2))) $) <eq:7>
 
 #text("We then draw B = 10,000 bootstrap samples. Each sample contains as many tweets as the evaluation set, drawn with replacement. On each sample we recompute the gap Δ⁽ᵇ⁾, scoring all runs of both systems on the same tweets. From these values we report a two-sided 95% interval (the 2.5th and 97.5th percentiles) and the proportion of samples in which system 1 wins.")
 
@@ -213,7 +217,7 @@ $ Delta = 1/R_1 sum_(r=1)^(R_1) op("MacroF1")(hat(y)_r^((1))) \ - 1/R_2 sum_(r=1
 
 #text("For RQ1, we fixed a decision rule before computing any result of our methods. BERTurk (10 runs) is judged better than an LLM (3 runs) only if the gap is large enough and unlikely to be due to chance:")
 
-$ "BERTurk is better" <=> Delta >= 0.02 and \ op("LB")_95 = Q_(0.05)(Delta^((1)), ..., Delta^((B))) > 0 $ <eq:8>
+#text(size: 8pt, $ "BERTurk is better" <=> Delta >= 0.02 and op("LB")_95 = Q_(0.05)(Delta^((1)), ..., Delta^((B))) > 0 $) <eq:8>
 
 #text("where Q₀.₀₅ is the 5th percentile of the bootstrap gaps, i.e., the one-sided 95% lower bound. The first condition ensures that the difference is large enough to matter in practice; the second ensures that it is not explained by the particular test tweets. On 11 November 2026, before the test set was used, we decided that this rule applies only to Qwen3-8B and Gemma-2-9B. We also use the same rule on the development set to define the break-even point, i.e., the smallest number of labels with which BERTurk outperforms a given LLM:")
 
@@ -232,7 +236,8 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 #text("The development results for all systems with 750 labels are in Table 3, and the paired bootstrap comparisons between BERTurk and each LLM are in Table 4.")
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (20em, 4em, 6em, 6em, 11em),
     inset: 2pt,
     align: left,
@@ -250,18 +255,20 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     [#text("Gemma-4-12B, calibrated")], [#text("3")], [#text("0.635")], [#text("0.919")], [#text("0.777 ± 0.012")],
     [#text("Gemma-2-9B, English (Ablation B)")], [#text("3")], [#text("0.640")], [#text("0.914")], [#text("0.777 ± 0.008")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "All values are means over runs; macro-F1 is mean ± SD. BERTurk-750 uses the 5-fold CV threshold; XLM-R-base and non-750 BERTurk budgets use 0.5. Each LLM run uses 8 of the 750 labels as prompt examples and the other 742 for calibration. Per-class F1 was not stored for the TF-IDF runs. The final row is Ablation B; all other LLM rows use the Turkish instruction.")
+  ],
   caption: text("Development results with 750 labels."),
   kind: table,
   placement: top,
   scope: "parent",
 )
 
-#text("All values are means over runs; macro-F1 is mean ± SD. BERTurk-750 uses the 5-fold CV threshold; XLM-R-base and non-750 BERTurk budgets use 0.5. Each LLM run uses 8 of the 750 labels as prompt examples and the other 742 for calibration. Per-class F1 was not stored for the TF-IDF runs. The final row is Ablation B; all other LLM rows use the Turkish instruction.")
-
 #text("BERTurk versus the two pre-specified LLMs. After the v2 correction, the two pre-specified LLMs behave differently. BERTurk's dev macro-F1 is 0.767 (SD 0.015), 0.042 above Qwen3-8B (0.724, SD 0.007) but 0.011 below Gemma-2-9B (0.777, SD 0.005). Table 4 shows that the paired gap is +0.042 for Qwen3-8B (one-sided lower bound +0.024; BERTurk wins in 100.0% of tweet-bootstrap samples) and −0.011 for Gemma-2-9B (lower bound −0.029; wins 17.4%). The two-level intervals also exclude zero only for Qwen3-8B. The corrected Gemma-2-9B is no longer the collapsed classifier of the v1 run: its OFF F1 is 0.643 and its NOT F1 is 0.912 (Table 3). Qwen3-8B has OFF F1 0.562, below BERTurk's 0.625. On the development set, therefore, BERTurk is clearly above Qwen3-8B but not above Gemma-2-9B; the pre-registered test comparison decides RQ1.")
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (16em, 4em, 9em, 10em, 5em),
     inset: 2pt,
     align: left,
@@ -274,13 +281,14 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     [#text("Qwen3-14B, calibrated")], [#text("−0.012")], [#text("[−0.034, +0.011]")], [#text("[−0.037, +0.015]")], [#text("15.6%")],
     [#text("Gemma-4-12B, calibrated")], [#text("−0.010")], [#text("[−0.032, +0.012]")], [#text("[−0.038, +0.018]")], [#text("17.0%")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "BERTurk uses 750 labels and 10 runs; each calibrated LLM uses the same 750 labels and 3 runs. 10,000 bootstrap samples. Gap Δ = BERTurk minus LLM, so a positive gap means that BERTurk is better. The first interval resamples tweets only; the second also resamples runs (Section 5.3). “BERTurk wins” is the share of one-level bootstrap samples in which BERTurk has the higher macro-F1.")
+  ],
   caption: text("Paired bootstrap comparison of BERTurk with each LLM on the development set."),
   kind: table,
   placement: top,
   scope: "parent",
 )
-
-#text("BERTurk uses 750 labels and 10 runs; each calibrated LLM uses the same 750 labels and 3 runs. 10,000 bootstrap samples. Gap Δ = BERTurk minus LLM, so a positive gap means that BERTurk is better. The first interval resamples tweets only; the second also resamples runs (Section 5.3). “BERTurk wins” is the share of one-level bootstrap samples in which BERTurk has the higher macro-F1.")
 
 #text("BERTurk versus the newer LLMs. Qwen3-14B (0.778, SD 0.006) is 0.011 above BERTurk on the development set, and Gemma-4-12B (0.777, SD 0.012) is 0.010 above it (Table 3). The one-level gaps are −0.012 and −0.010, with intervals [−0.034, +0.011] and [−0.032, +0.012]; the two-level intervals are [−0.037, +0.015] and [−0.038, +0.018]. All include zero, so neither newer LLM is clearly better than BERTurk on dev, although both point estimates are above it. Calibrated Gemma-4-12B (0.777) is above the TF-IDF baseline trained on all 30,000 labels (0.763).")
 
@@ -293,7 +301,8 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 == 6.2 Test results
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (12em, 4em, 12em, 18em),
     inset: 2pt,
     align: left,
@@ -310,13 +319,14 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     [#text("Qwen3-14B, calibrated")], [#text("750")], [#text("0.764 ± 0.007")], [#text("−0.003 [−0.016]; fails")],
     [#text("Gemma-4-12B, calibrated")], [#text("750")], [#text("0.793 ± 0.017")], [#text("−0.032 [−0.044]; fails")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "Gap = BERTurk − LLM. The one-sided 95% lower bound uses 10,000 paired tweet-bootstrap samples. The rule of Equation (8) applies only to the two pre-specified LLMs; the additional LLMs are exploratory. TF-IDF with 750 labels: mean ± SD over 10 subsets; with 30,000 labels: 95% bootstrap interval.")
+  ],
   caption: text("Results on the official test set."),
   kind: table,
   placement: top,
   scope: "parent",
 )
-
-#text("Gap = BERTurk − LLM. The one-sided 95% lower bound uses 10,000 paired tweet-bootstrap samples. The rule of Equation (8) applies only to the two pre-specified LLMs; the additional LLMs are exploratory. TF-IDF with 750 labels: mean ± SD over 10 subsets; with 30,000 labels: 95% bootstrap interval.")
 
 #text("On the frozen test set, BERTurk scores 0.761 (SD 0.012), Gemma-2-9B 0.771 (SD 0.007), Qwen3-8B 0.718 (SD 0.006), Qwen3-14B 0.764 (SD 0.007) and Gemma-4-12B 0.793 (SD 0.017) (Table 5). For RQ1, BERTurk is 0.044 above Qwen3-8B (one-sided lower bound +0.031) and therefore passes the decision rule, but it is 0.009 below Gemma-2-9B (lower bound −0.022) and fails. The formal answer is no: BERTurk does not beat both pre-specified LLMs. The newer LLMs keep their development-set direction: both Qwen3-14B (−0.003, lower −0.016) and Gemma-4-12B (−0.032, lower −0.044) are above BERTurk on test, and Gemma-4-12B is the strongest system (0.793). These extra comparisons are exploratory.")
 
@@ -331,7 +341,8 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 ) <fig:1>
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (12em, 7em, 7em, 7em, 7em, 7em),
     inset: 2pt,
     align: left,
@@ -342,16 +353,18 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     [#text("BERTurk")], [#text("0.680 ± 0.052")], [#text("0.767 ± 0.015")], [#text("0.793 ± 0.006")], [#text("0.806 ± 0.004")], [#text("0.832 ± 0.003ᵃ")],
     [#text("BERTurk OFF F1")], [#text("0.457")], [#text("0.625")], [#text("0.664")], [#text("0.680")], [#text("0.725")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "Macro-F1 is mean ± SD over runs; the last row gives BERTurk's mean F1 for the offensive class. BERTurk-750 uses the CV threshold; the other budgets use 0.5. ᵃ Same data with different seeds, so the SD only reflects training randomness. ᵇ One deterministic run (0.7634; its test score is 0.7626).")
+  ],
   caption: text("Development results of TF-IDF and BERTurk for each label budget."),
   kind: table,
   placement: top,
   scope: "parent",
 )
 
-#text("Macro-F1 is mean ± SD over runs; the last row gives BERTurk's mean F1 for the offensive class. BERTurk-750 uses the CV threshold; the other budgets use 0.5. ᵃ Same data with different seeds, so the SD only reflects training randomness. ᵇ One deterministic run (0.7634; its test score is 0.7626).")
-
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (8em, 18em, 18em),
     inset: 2pt,
     align: left,
@@ -362,13 +375,14 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     [#text("6,000")], [#text("+0.028 [+0.004, +0.052] †")], [#text("+0.029 [+0.007, +0.052] †")],
     [#text("30,000")], [#text("+0.054 [+0.029, +0.079] †")], [#text("+0.055 [+0.031, +0.079] †")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "Each cell gives the macro-F1 gap between BERTurk trained on the given number of labels and the calibrated LLM with 750 labels, with the two-sided 95% bootstrap interval in brackets. A positive gap means that BERTurk is better. † The gap meets both conditions of Equation (8), which uses the one-sided lower bound. The two-level intervals give the same decisions: at 2,000 labels neither model meets the 0.02 minimum, and at 6,000 labels both do. The 750 row uses the CV threshold; larger budgets use 0.5.")
+  ],
   caption: text("Break-even analysis on the development set."),
   kind: table,
   placement: top,
   scope: "parent",
 )
-
-#text("Each cell gives the macro-F1 gap between BERTurk trained on the given number of labels and the calibrated LLM with 750 labels, with the two-sided 95% bootstrap interval in brackets. A positive gap means that BERTurk is better. † The gap meets both conditions of Equation (8), which uses the one-sided lower bound. The two-level intervals give the same decisions: at 2,000 labels neither model meets the 0.02 minimum, and at 6,000 labels both do. The 750 row uses the CV threshold; larger budgets use 0.5.")
 
 #text("BERTurk improves with every increase in the number of labels, from 0.680 macro-F1 with 250 labels to 0.832 with 30,000. It also becomes more stable: in Table 6, its SD falls from 0.052 at 250 labels to 0.006 at 2,000 labels. Most of the improvement comes from the offensive class, whose F1 (last row of Table 6) rises from 0.457 to 0.725. BERTurk is always clearly better than TF-IDF; with only 750 labels it already matches TF-IDF trained on 30,000 labels (0.767 vs. 0.763).")
 
@@ -383,7 +397,8 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 #text("An AUC of 1 means that every offensive tweet receives a higher score than every non-offensive tweet; an AUC of 0.5 means that the scores are no better than chance.")
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (12em, 4.5em, 4.5em, 6em, 5.5em, 8em, 4.5em),
     inset: 2pt,
     align: left,
@@ -394,13 +409,14 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
     [#text("Qwen3-14B")], [#text("0.773")], [#text("0.778")], [#text("+0.005")], [#text("+4.71")], [#text("[3.06, 7.13]")], [#text("1.00")],
     [#text("Gemma-4-12B")], [#text("0.790")], [#text("0.777")], [#text("−0.013")], [#text("−0.66")], [#text("[−3.97, 5.20]")], [#text("0.98")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "v1 is the archived bare-token scoring; v2 is the final assistant-turn, multi-form, fp32 scoring. Macro-F1 means are over three runs. τ* is the calibrated threshold; thresholds use model-specific score scales and should not be compared across rows. Option mass is the mean over runs of the median P(A)+P(B) recorded on the development set, exponentiated from log-units.")
+  ],
   caption: text("Development effect of the scoring correction."),
   kind: table,
   placement: top,
   scope: "parent",
 )
-
-#text("v1 is the archived bare-token scoring; v2 is the final assistant-turn, multi-form, fp32 scoring. Macro-F1 means are over three runs. τ* is the calibrated threshold; thresholds use model-specific score scales and should not be compared across rows. Option mass is the mean over runs of the median P(A)+P(B) recorded on the development set, exponentiated from log-units.")
 
 #text("The correction matters most for Gemma-2-9B. In v1 its calibrated macro-F1 was 0.500; after the correction it is 0.777, an increase of 0.277 (Table 8). Qwen3-8B rises from 0.628 to 0.724 (+0.096), Qwen3-14B from 0.773 to 0.778 (+0.005), and Gemma-4-12B changes from 0.790 to 0.777 (−0.013). The v1 failure of Gemma-2-9B was therefore a measurement artefact, not a property of the model. The corrected scores also record the option mass: it is about 1.00 for the Qwen models and 0.98 for Gemma-4-12B, but 0.80 for Gemma-2-9B, so some probability remains outside the two scored surface forms for Gemma-2-9B even after the correction.")
 
@@ -421,7 +437,8 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 #text("An inspection of our scoring code identified four reasons for this behaviour. (1) The answer prefix “Cevap:” ended the user turn, and the chat template then opened the model's turn, so the first token that the model wanted to produce could be a formatting token, the word “Cevap” or a space-prefixed letter (“▁A”), not the bare letter “A” that we scored. (2) Only the bare letters were scored. (3) The tokenizer added its special tokens to a prompt that the chat template had already started with a beginning-of-sequence token, so Gemma models received this token twice. (4) The logits were produced in reduced precision, which limited the resolution of the score. The v2 procedure addresses all four: “Cevap:” is written at the start of the model's turn, both bare and space-prefixed letters are scored, special tokens are not added twice, and the option logits are computed in 32-bit precision. The total option mass is recorded. Under v2, Gemma-2-9B's dev macro-F1 rises from 0.500 to 0.777; Qwen3-8B from 0.628 to 0.724, Qwen3-14B from 0.773 to 0.778, and Gemma-4-12B from 0.790 to 0.777. The corrected procedure was fixed before the test set was used.")
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (14em, 4em, 7em, 7em, 5em, 5em),
     inset: 2pt,
     align: left,
@@ -433,20 +450,22 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
     [#text("Qwen3-14B")], [#text("1–3")], [#text("0.79–0.86")], [#text("0.85–0.86")], [#text("4.90–5.96")], [#text("170–188")],
     [#text("Gemma-4-12B")], [#text("1–3")], [#text("0.87–0.92")], [#text("0.88–0.90")], [#text("4.11–5.65")], [#text("179–203")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "These are the archived v1 scores; they motivated the correction and are not used in the final comparison. SD and distinct values are computed on the development set. For Qwen3 and Gemma-4, the range over runs 1–3 is shown. Scores of Gemma-2-9B run 1 were not stored.")
+  ],
   caption: text("v1 diagnostics of the 8-shot LLM scores s(x)."),
   kind: table,
   placement: top,
   scope: "parent",
 )
 
-#text("These are the archived v1 scores; they motivated the correction and are not used in the final comparison. SD and distinct values are computed on the development set. For Qwen3 and Gemma-4, the range over runs 1–3 is shown. Scores of Gemma-2-9B run 1 were not stored.")
-
 == 6.5 How many calibration labels are needed?
 
 #text("The LLMs use 742 labels to set a single number, the threshold. Because all v1 scores were stored, we can test how many of these labels are needed in that scoring. For each LLM run, we drew 500 stratified random subsets of the calibration set with 10 to 250 tweets, chose the threshold on each subset with Equation (4), and evaluated it on the development set. The results are in Table 10. This analysis was not rerun after the v2 correction and is therefore exploratory.")
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (8em, 6.5em, 6.5em, 6.5em, 6.5em, 6.5em, 6.5em),
     inset: 2pt,
     align: left,
@@ -456,13 +475,14 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
     [#text("Qwen3-14B")], [#text("0.732 ± 0.064")], [#text("0.747 ± 0.041")], [#text("0.758 ± 0.026")], [#text("0.765 ± 0.016")], [#text("0.771 ± 0.007")], [#text("0.773")],
     [#text("Gemma-4-12B")], [#text("0.749 ± 0.048")], [#text("0.763 ± 0.033")], [#text("0.774 ± 0.022")], [#text("0.779 ± 0.015")], [#text("0.786 ± 0.009")], [#text("0.790")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "Each cell gives the mean over the three runs and 500 random stratified subsets of the calibration set, ± the SD over subsets (averaged over runs). The 8 prompt examples are used in addition, so the total number of labels is 8 more than shown. Gemma-2-9B is omitted because of the v1 scoring problem. These values use the v1 scores and are not part of the final v2 comparison.")
+  ],
   caption: text("Pre-correction (v1) development macro-F1 of the calibrated LLMs as a function of the number of calibration labels."),
   kind: table,
   placement: top,
   scope: "parent",
 )
-
-#text("Each cell gives the mean over the three runs and 500 random stratified subsets of the calibration set, ± the SD over subsets (averaged over runs). The 8 prompt examples are used in addition, so the total number of labels is 8 more than shown. Gemma-2-9B is omitted because of the v1 scoring problem. These values use the v1 scores and are not part of the final v2 comparison.")
 
 #text("In the v1 analysis, most of the benefit of calibration was reached with very few labels. With 50 calibration labels (58 labels in total), Gemma-4-12B reached 0.774 macro-F1, which was already above BERTurk with 750 labels (0.767), and with 100 calibration labels it reached 0.779. Qwen3-14B reached 0.765 with 100 calibration labels. Beyond 250 labels, the gain was at most 0.004. With 10 labels the threshold was unstable (SD about 0.05–0.06), so a few dozen labels were needed for a reliable threshold. These results are computed on the development set and from subsets of a single calibration set per run; because they use the pre-correction scores, we treat them as exploratory and do not use them in the final comparison.")
 
@@ -485,7 +505,8 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 #text("To understand which tweets are hard to classify, we analysed the errors of the TF-IDF baseline trained on all 30,000 labels. This model makes 275 errors on the development set: 166 false positives (non-offensive tweets labelled OFF) and 109 false negatives (offensive tweets labelled NOT). We randomly selected 30 errors of each type (seed 42) and assigned each to a category. Table 11 shows the result.")
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (1fr, 1fr, 3em),
     inset: 2pt,
     align: left,
@@ -504,13 +525,14 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
     [#text("False negative")], [#text("Veiled threat or violence")], [#text("3")],
     [#text("False negative")], [#text("Criticism of institutions or sports clubs")], [#text("3")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "Note. A random sample of 30 false positives (NOT predicted as OFF) and 30 false negatives (OFF predicted as NOT); n = number of errors in each category.")
+  ],
   caption: text("Categories of audited development errors of TF-IDF + LR (30,000 labels)."),
   kind: table,
   placement: top,
   scope: "parent",
 )
-
-#text("Note. A random sample of 30 false positives (NOT predicted as OFF) and 30 false negatives (OFF predicted as NOT); n = number of errors in each category.")
 
 #text("Half of the audited false positives (15 of 30) are heated but not insulting statements about politics or religion (10) and sport (5). The baseline seems to react to conflict vocabulary and character patterns rather than to whether a person or group is insulted. Among the false negatives, the largest groups are insults without profanity (8 of 30), for example calling a group a “parasite species”, and swear words that are masked or abbreviated (5), which the n-gram features do not recognise. Finally, 9 of the 60 errors (15%) are wrong or genuinely ambiguous labels: 2 false positives and 7 false negatives. This suggests that the highest macro-F1 that can be reached on this data is clearly below 1.0. The analysis was carried out by a single annotator, so the counts should be seen as indicative.")
 
@@ -662,7 +684,8 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 = Appendix B: Hyperparameters
 
 #figure(
-  table(
+  block(width: 100%)[
+  #table(
     columns: (1.2fr, 1.6fr, 1.6fr),
     inset: 2pt,
     align: left,
@@ -681,11 +704,12 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
     [#text("Quantisation")], [#text("None")], [#text("4-bit NF4, double quantisation")],
     [#text("Prompt examples")], [#text("—")], [#text("8 (4 OFF, 4 NOT)")],
   ),
+  #v(2pt)
+  #text(size: 7pt, "Note. In the seed for the prompt examples, j = 0 for the offensive and j = 1 for the non-offensive examples.")
+  ],
   caption: text("Hyperparameters of the fine-tuned encoders and the LLMs."),
   kind: table,
   placement: none,
 )
-
-#text("Note. In the seed for the prompt examples, j = 0 for the offensive and j = 1 for the non-offensive examples.")
 
 ]
