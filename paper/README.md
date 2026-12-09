@@ -1,5 +1,7 @@
-# Mid-project deck
+# Paper and mid-project deck
 
+- `Team10_Research_Article_Draft_final.docx`: final 21-page article (also as PDF).
+- `Team10_Research_Article_Draft_final.pdf`: final article PDF.
 - `Team10_MidProject.pdf`: submission file (14 pages: 10 talk + 4 Project Card appendix).
 - `Team10_MidProject.html`: self-contained fixed-stage web deck (works offline after fonts cache).
 
