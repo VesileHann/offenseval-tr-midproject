@@ -65,6 +65,17 @@ Difference (English − Turkish): **−0.0002**, 95% interval **[−0.0089, +0.0
 includes zero. Only the instruction and its `Examples:` header change; examples,
 order, cue, calibration labels, threshold rule and v2 scoring are fixed.
 
+## v3 multi-token check (post-hoc)
+
+| Model | Dev mean ± sd | Test mean |
+|---|---:|---:|
+| Qwen3-8B | 0.725 ± 0.007 (3 runs) | 0.719 ± 0.005 (3 runs) |
+| Gemma-2-9B | 0.776 ± 0.004 (3 runs) | 0.773 (first run) |
+
+v3 follows up to eight prefix tokens; on the final prompts it selects position 0
+in almost all cases. It was introduced after the v2 test results and is reported
+as a robustness check, not as a replacement for the pre-registered v2 result.
+
 ## Contamination check (first 100 test tweets)
 
 All four models returned an A/B label on 100/100 completions after optional

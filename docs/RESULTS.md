@@ -64,9 +64,11 @@ method.
 **v3 multi-token extension.** `score_texts_multi` follows the model's greedy
 prefix for up to eight tokens and accepts the first position whose A/B option
 mass is at least 0.5 or whose top token is already A/B. This is the general fix
-for an answer that appears after Markdown or an answer cue. The archived test
-and paper numbers remain v2; a v3 rerun must be treated as a new method version
-rather than silently mixed into the v2 results.
+for an answer that appears after Markdown or an answer cue. On development, v3
+scores **0.725 ± 0.007** for Qwen3-8B and **0.776 ± 0.004** for Gemma-2-9B,
+close to v2 (0.724 and 0.777). A three-run v3 test pass for Qwen3-8B scores
+**0.719 ± 0.005**; the first Gemma-2-9B v3 test pass scores 0.773. These are
+post-hoc checks; the pre-registered v2 result remains primary.
 
 ## Frozen-test baseline
 
