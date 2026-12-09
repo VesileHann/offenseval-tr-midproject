@@ -447,7 +447,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 #figure(
   table(
-    columns: (6em, 7em, 7em, 7em, 7em, 7em, 7em),
+    columns: (8em, 6.5em, 6.5em, 6.5em, 6.5em, 6.5em, 6.5em),
     inset: 2pt,
     align: left,
     stroke: 0.4pt,
@@ -520,7 +520,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 #text("A BERTurk run and a Gemma-4-12B run have on average 112 errors in common, which is 44% of BERTurk's errors; for Qwen3-14B the number is 114 (44%). To judge whether this overlap is large or small, we compare it with the overlap expected if the two systems made independent errors on the same number of tweets:")
 
-#text(size: 7.2pt, $ E[|E_1 inter E_2|] = N dot (|E_1|/N) dot (|E_2|/N) = |E_1| |E_2| / N $) <eq:11>
+#text(size: 6.5pt, $ E[|E_1 inter E_2|] = N dot (|E_1|/N) dot (|E_2|/N) = |E_1| |E_2| / N $) <eq:11>
 
 #text("With N = 1,756, |E₁| = 259 and |E₂| = 232, the expected overlap is about 34 tweets (35 for Qwen3-14B). The observed overlap is more than three times larger, so the two kinds of model tend to fail on the same difficult tweets. At the same time, more than half of each system's errors are not made by the other system. This suggests that combining a fine-tuned encoder with a calibrated LLM could reduce the number of errors. A short qualitative comparison of the errors made by only one of the two systems is left for future work.")
 
@@ -657,7 +657,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
 
 #text("English translation of the instruction: “Classify the following tweets as offensive (A) or not offensive (B). Examples:”. Cevap means “Answer”. The archived zero-shot prompt contains no examples. In v2, the score sums the probability of the bare and space-prefixed forms of A and B at the first answer position after the prefilled “Cevap:”; option logits are computed in 32-bit precision. The v1 score used only the bare letters at the end of the user turn (Section 6.4).")
 
-#pagebreak()
+#page(columns: 1)[
 
 = Appendix B: Hyperparameters
 
@@ -683,9 +683,9 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
   ),
   caption: text("Hyperparameters of the fine-tuned encoders and the LLMs."),
   kind: table,
-  placement: bottom,
-  scope: "parent",
+  placement: none,
 )
 
 #text("Note. In the seed for the prompt examples, j = 0 for the offensive and j = 1 for the non-offensive examples.")
 
+]
