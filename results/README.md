@@ -10,8 +10,11 @@
 | `baseline/subsets.csv` | Shared training subsets, size × subset × id |
 | `errors/dev_errors.tsv` | All 275 dev errors |
 | `errors/audit.json` | 60-error audit: categories, counts, one example each |
-| `llm/<model>/` | One JSON plus dev and calibration score CSVs per run; the JSON has the threshold and F1, plus timing where the run recorded it |
-| `finetune/<model>/` | One JSON plus dev and test score CSVs per fine-tuning run (BERTurk, XLM-R-base) |
+| `llm/<model>/` | One JSON plus dev and calibration score CSVs per run; v2 files add a `_v2` tag and `log_option_mass`; the JSON has the threshold, scoring version and F1, plus timing where the run recorded it |
+| `llm/<model>/*_test_scores.csv` | Frozen-test scores and predictions, written after the method freeze; no test labels |
+| `finetune/<model>/` | One JSON plus dev and test score CSVs per fine-tuning run (BERTurk, XLM-R-base); 750-label CV runs add `_cv_oof.csv` and `threshold_method: "cv"` |
+| `diagnostics/` | Per-model option-token diagnostics: v1/v2 prompt, BOS count, top tokens and option mass |
+| `test_summary.json` | Frozen-test macro-F1, bootstrap intervals and the pre-registered paired comparisons |
 | `zero_shot_diagnostics.json` | Zero-shot thresholds and score distributions: F1 at 0, best threshold, ROC-AUC |
 | `figures/` | Figures used in the deck |
 | `timing_tfidf.json`, `timing_from_logs.json` | CPU latency and per-pass GPU throughput |

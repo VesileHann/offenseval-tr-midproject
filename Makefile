@@ -21,13 +21,36 @@ llm:
 	$(PY) scripts/run_llm.py --model gemma-2-9b --mode zeroshot --runs 1 --batch 8
 	$(PY) scripts/collect_results.py
 
+llm-v2:
+	for model in qwen3-8b gemma-2-9b qwen3-14b gemma-4-12b; do \
+		$(PY) scripts/diagnose_option_tokens.py --model $$model --n 20; \
+	done
+	$(PY) scripts/run_llm.py --model qwen3-8b   --mode fewshot  --runs 3 --batch 8 --scoring v2
+	$(PY) scripts/run_llm.py --model qwen3-8b   --mode zeroshot --runs 1 --batch 8 --scoring v2
+	$(PY) scripts/run_llm.py --model gemma-2-9b --mode fewshot  --runs 3 --batch 8 --scoring v2 --shuffle
+	$(PY) scripts/run_llm.py --model gemma-2-9b --mode zeroshot --runs 1 --batch 8 --scoring v2
+	$(PY) scripts/run_llm.py --model qwen3-14b  --mode fewshot  --runs 3 --batch 6 --scoring v2
+	$(PY) scripts/run_llm.py --model qwen3-14b  --mode zeroshot --runs 1 --batch 8 --scoring v2
+	$(PY) scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
+	$(PY) scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
+	$(PY) scripts/collect_results.py
+
 finetune:
-	$(PY) scripts/run_finetune.py --model berturk --sizes 250 750 2000 6000 30000
-	$(PY) scripts/run_finetune.py --model xlmr-base --sizes 750
+	$(PY) scripts/run_finetune.py --model berturk --sizes 250 2000 6000 30000 --threshold fixed
+	$(PY) scripts/run_finetune.py --model berturk --sizes 750 --threshold cv
+	$(PY) scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv
+	$(PY) scripts/collect_results.py
+
+finetune-cv:
+	$(PY) scripts/run_finetune.py --model berturk --sizes 750 --threshold cv --force
+	$(PY) scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv --force
 	$(PY) scripts/collect_results.py
 
 collect:
 	$(PY) scripts/collect_results.py
+
+test-eval:
+	$(PY) scripts/evaluate_test.py
 
 test:
 	uv run --extra dev python -m pytest -q

@@ -5,9 +5,11 @@
   "run": 10,
   "seed": 52,
   "n_dev": 1756,
-  "dev_macro_f1": 0.7563958183,
-  "dev_off_precision": 0.75,
-  "dev_off_recall": 0.4867256637,
+  "threshold": 0.028369557112455368,
+  "threshold_method": "cv",
+  "dev_macro_f1": 0.7728794312559326,
+  "dev_off_precision": 0.6745762711864407,
+  "dev_off_recall": 0.5870206489675516,
   "single_class": false,
   "steps": 400,
   "timing": {
@@ -18,5 +20,6 @@
     "python": "3.13.16",
     "torch": "2.14.1+cu130",
     "transformers": "5.22.1"
-  }
+  },
+  "cv_macro_f1": 0.7612341362341362
 }

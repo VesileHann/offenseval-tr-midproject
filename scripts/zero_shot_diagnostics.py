@@ -18,8 +18,11 @@ from offenseval_tr.metrics import best_threshold, macro_f1
 
 def main():
     out = {}
-    for path in sorted(glob.glob("results/llm/*/zeroshot_run1_dev_scores.csv")):
+    for path in sorted(glob.glob("results/llm/*/zeroshot*_dev_scores.csv")):
         model = path.split("/")[2]
+        name = os.path.basename(path)
+        if "v2" in name:
+            model = f"{model}_v2"
         d = pd.read_csv(path)
         y = d.label == "OFF"
         scores = d.score.to_numpy()

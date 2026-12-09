@@ -25,8 +25,13 @@ BERTurk (`dbmdz/bert-base-turkish-cased`) with a classification head. Tweets are
 cut to 128 tokens; batch 16; learning rate 2e-5 with 10% warm-up; class-weighted
 cross-entropy; 4 epochs or 400 updates, whichever is longer; no early stopping.
 A run that predicts one class is reported, not rerun. Run *k* trains on subset
-*k* with seed 42 + k; a tweet is OFF when P(OFF) ≥ 0.5. Code:
-`src/offenseval_tr/finetune.py`, `scripts/run_finetune.py`.
+*k* with seed 42 + k. For the 750-label comparison the decision threshold is
+chosen by stratified 5-fold cross-validation inside those 750 tweets: each fold
+model scores its held-out tweets, and the threshold maximises macro-F1 on the
+pooled out-of-fold scores. The final model is still trained on all 750. The
+learning-curve sizes keep the fixed P(OFF) ≥ 0.5 rule unless
+`--threshold cv` is passed. Code: `src/offenseval_tr/finetune.py`,
+`scripts/run_finetune.py`.
 
 ## LLM arm (implemented)
 
@@ -40,11 +45,12 @@ score(tweet) = log P(A) − log P(B)
 
 A tweet is labelled offensive when `score > threshold`. The threshold maximises
 macro-F1 on the 742 tweets of the same 750 that are not prompt examples. A
-zero-shot run uses no examples and threshold 0.
+zero-shot run uses no examples and threshold 0. This is v1 scoring; v2 is
+described below.
 
 Both sides receive the same 750 labels. The only difference is how the labels
-are used: to update weights (BERTurk) or to choose examples and a threshold
-(LLM).
+are used: to update weights and choose a decision threshold (BERTurk) or to
+choose examples and a decision threshold (LLM).
 
 ## Controlled comparisons
 
@@ -70,3 +76,73 @@ bootstrap, but they do not decide the answer.
   and the observed gap is at least 0.02.
 - No setting is chosen on dev; dev is for code checks and mid-project numbers.
   The test set opens only after methods are frozen.
+
+## Scoring fix before the test run (v2, implemented 7 Dec 2026)
+
+Dev diagnostics show that v1 scoring does not measure what we intended for
+Gemma-2-9B: its scores take only ~35 distinct values (SD 0.26–0.29 vs 4–6 for the
+newer models) and rank OFF below NOT on both the calibration and dev tweets
+(AUC 0.26–0.46). The causes are in the scoring code, not the model:
+
+1. "Cevap:" ends the *user* turn, so the first token the model wants in its own
+   turn may be a formatting token, "Cevap" or a space-prefixed "▁A", not the bare "A".
+2. Only the bare "A"/"B" tokens are scored.
+3. The tokenizer adds special tokens to a prompt that the chat template already
+   started with `<bos>`, giving Gemma models two `<bos>` tokens.
+4. Logits come out of the model in bf16, which limits the score resolution.
+
+The token diagnostic on the first 10 calibration prompts confirms the mechanism:
+v1 puts only 1.65% mass on the scored bare `A`/`B` tokens and has two `<bos>`
+tokens; v2 puts 0.27% on the bare letters but 77.5% on the `▁A`/`▁B` variants
+that the model actually emits, with one `<bos>` (`results/diagnostics/`).
+The model's top token under v2 is `▁B` at 0.89 on the first prompt.
+
+`--scoring v2` fixes all four:
+
+- "Cevap:" is written at the start of the assistant turn, so the next token is
+  the answer; the prompt keeps exactly one BOS when the tokenizer has one.
+- Qwen3 runs include the Turkish system instruction (the `SYSTEM` constant that
+  the v1 prompt defined but never used). Without it Qwen3 starts with Markdown
+  `**` and only 0.37% of the mass reaches the answer letters; with it the mass is
+  100%. Gemma-2 runs keep the user-only prompt that the diagnostic validated.
+- Bare and space-prefixed letters are scored together, deduplicating tokens that
+  the tokenizer maps to the same id.
+- Option logits are recomputed in fp32 from the final hidden state, with Gemma's
+  logit soft-capping; the first batch checks them against the model's own logits.
+- `log(P(A)+P(B))` under the full-vocabulary softmax is stored per calibration and
+  dev tweet, so a run whose options get almost no mass is visible.
+
+The threshold rule is unchanged: it still maximises macro-F1 on the 742
+calibration tweets. `--shuffle` additionally shuffles the order of the 8 examples
+(v1 always shows the 4 OFF examples first). v1 stays the default so the archived
+mid-project numbers remain reproducible.
+
+The BERTurk side gets the matching fairness fix: for the 750-label comparison its
+threshold is selected by 5-fold out-of-fold predictions on the same 750 tweets,
+not fixed at 0.5. The LLM never sees dev labels when choosing its threshold; the
+fine-tuned model no longer does either.
+
+Plan before opening the test set: (1) run `scripts/diagnose_option_tokens.py` for
+each model and check the option mass and BOS count; (2) rerun all four LLMs on dev
+with `--scoring v2` (3 few-shot runs + zero-shot, at least one shuffled run);
+(3) rerun BERTurk and XLM-R at 750 labels with `--threshold cv`; (4) freeze v2 if
+the option mass is no longer near zero, and report v1 and v2 side by side. This
+change is decided before the test set is opened and does not use test data.
+
+## Freeze and test scoring (8 Dec 2026)
+
+The diagnostic above fixes the method before any test label is read: v2 scoring
+and the 5-fold out-of-fold BERTurk threshold are frozen. Test tweets are scored
+once with the saved dev prompts, examples and thresholds; no test label is used
+to choose a prompt, example, threshold or model.
+
+- LLM test: `scripts/run_llm_test.py` (same examples/order, saved threshold,
+  v2 scoring) writes `*_test_scores.csv`.
+- Fine-tuned test: the saved final-model P(OFF) scores are thresholded with the
+  run's CV threshold.
+- Evaluation: `scripts/evaluate_test.py` computes macro-F1 and the pre-registered
+  paired bootstrap; the test labels are read only there.
+
+The test-set decision uses BERTurk (10 runs) against Gemma-2-9B and Qwen3-8B
+(3 runs each), as fixed on 11 Nov 2026. Qwen3-14B and Gemma-4-12B remain extra
+analysis.

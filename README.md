@@ -10,11 +10,33 @@ We ask whether fine-tuning BERTurk beats an open LLM that uses the same 750
 labels (8 as prompt examples and the other 742 to choose its decision
 threshold) on macro-F1 over the official OffensEval-TR 2020 test set.
 
-The project is mid-way. The baseline, the LLM arm without fine-tuning and the
-fine-tuning arm (BERTurk learning curve and Ablation A) are complete on dev.
-Test scores for the method arms wait for the final freeze.
+The project is at the final freeze. The baseline, the LLM arm without
+fine-tuning and the fine-tuning arm (BERTurk learning curve and Ablation A) are
+complete on dev. The frozen-test method results are being added below; the
+mid-project dev table further down is kept for the record.
+
+## Frozen-test method results
+
+| System | Test macro-F1 | Runs |
+|---|---:|---:|
+| BERTurk-750, 5-fold CV threshold | 0.761 ± 0.012 | 10 |
+| Gemma-2-9B, v2 few-shot | 0.771 ± 0.007 | 3 |
+| Qwen3-8B, v2 + system prompt | 0.718 ± 0.006 | 3 |
+| Qwen3-14B, v2 + system prompt | 0.764 ± 0.007 | 3 |
+| Gemma-4-12B, v2 | 0.793 ± 0.017 | 3 |
+
+The pre-registered 0.02-gap rule **fails against Gemma-2-9B** (BERTurk − Gemma =
+−0.009; one-sided 95% lower bound −0.022) and **passes against Qwen3-8B**
+(BERTurk − Qwen = +0.044; lower +0.031). The formal answer is therefore **no**:
+BERTurk beats Qwen3-8B but not Gemma-2-9B. The extras also sit above BERTurk:
+Qwen3-14B 0.764 and Gemma-4-12B 0.793.
 
 ## Key results (dev, 1,756 tweets)
+
+The table below is the archived v1 LLM scoring. The final v2 dev means are
+Gemma-2-9B **0.777 ± 0.005**, Qwen3-8B **0.724 ± 0.007**, Qwen3-14B
+**0.778 ± 0.006**, Gemma-4-12B **0.777 ± 0.012**, and BERTurk-750
+**0.767 ± 0.015**; the test table above is authoritative.
 
 | System | Zero-shot | Calibrated | Calibration Δ | Runs |
 |---|---:|---:|---:|---:|
@@ -35,7 +57,7 @@ Test scores for the method arms wait for the final freeze.
 10 runs at 250/750/2,000 labels, 3 at 6,000/30,000. At 750 labels BERTurk is
 above Qwen3-8B and Gemma-2-9B (the two LLMs named in the proposal) and below
 Qwen3-14B and Gemma-4-12B on dev. Ablation A: BERTurk − XLM-R = +0.097 (paired
-bootstrap over dev tweets, 95% CI [+0.080, +0.116]).
+bootstrap over dev tweets, 95% CI [+0.079, +0.115]).
 
 The frozen test baseline scores TF-IDF with 30,000 labels at **0.763** macro-F1
 (95% bootstrap CI [0.745, 0.779]); with 750 labels it reaches 0.620 ± 0.012.
@@ -50,10 +72,14 @@ until the final freeze.
 - **Fine-tuning arm:** BERTurk with a classification head; 128 tokens, batch 16,
   lr 2e-5 with 10% warm-up, class-weighted loss, 4 epochs or 400 updates
   (whichever is longer), no early stopping. Run *k* uses subset *k* and seed 42 + k.
+  The 750-label threshold is chosen by 5-fold out-of-fold predictions inside
+  those 750 tweets; the learning-curve sizes keep P(OFF) ≥ 0.5.
 - **LLM arm:** 4-bit NF4 open decoders. Turkish instructions, 8 labelled examples
   (4 offensive, 4 not), answer options A/B. The model does not generate: we read
   `log P(A) − log P(B)` at the first answer token. The threshold maximises
-  macro-F1 on the other 742 labelled tweets and is applied once to dev.
+  macro-F1 on the other 742 labelled tweets and is applied once to dev. The v2
+  scoring fixes the assistant-turn answer prefix, letter-token variants, double
+  BOS and bf16 option logits; see `docs/METHOD.md`.
 - **Protocol:** macro-F1; 10 BERTurk runs at 250/750/2,000 labels and 3 at
   6,000/30,000; 3 few-shot runs per model and 1 zero-shot run; paired bootstrap with
   10,000 resamples; a gap counts only if it is at least 0.02 and BERTurk wins on
@@ -88,7 +114,9 @@ scripts/                  thin command-line entry points
   run_test_baseline.py    frozen-test baseline with CI
   extract_errors.py       275 dev errors + reproducible 60-error audit
   run_llm.py              zero-shot / few-shot calibration
+  run_llm_test.py         frozen-test scoring with saved dev prompts/thresholds
   run_finetune.py         fine-tuning runs (learning curve, Ablation A)
+  evaluate_test.py        frozen-test macro-F1 and paired bootstrap
   zero_shot_diagnostics.py zero-shot thresholds and score distributions
   collect_results.py      aggregate results/summary.json
 results/
@@ -96,6 +124,7 @@ results/
   llm/<model>/            one JSON + score CSVs per run
   finetune/<model>/       one JSON + dev/test score CSV per run
   errors/                 dev errors and audit
+  diagnostics/            option-token diagnostics for the v1/v2 scoring check
   figures/                deck figures
   summary.json            every number used in the report
   zero_shot_diagnostics.json why calibration helps some models more
@@ -132,8 +161,11 @@ The official zip is downloaded automatically and checked against SHA-256
 ```bash
 export HF_TOKEN=...
 uv pip install -e ".[llm]"
-uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6
-uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8
+uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
+uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
+uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
+uv run python scripts/run_llm_test.py --model gemma-4-12b --mode fewshot --runs 1 2 3 --batch 4 --scoring v2
+uv run python scripts/evaluate_test.py
 uv run python scripts/collect_results.py
 ```
 
@@ -146,8 +178,9 @@ experiment.
 
 ```bash
 uv pip install -e ".[finetune]"
-uv run python scripts/run_finetune.py --model berturk --sizes 250 750 2000 6000 30000
-uv run python scripts/run_finetune.py --model xlmr-base --sizes 750
+uv run python scripts/run_finetune.py --model berturk --sizes 250 2000 6000 30000 --threshold fixed
+uv run python scripts/run_finetune.py --model berturk --sizes 750 --threshold cv
+uv run python scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv
 uv run python scripts/collect_results.py
 ```
 
