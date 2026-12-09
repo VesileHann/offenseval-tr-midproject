@@ -144,6 +144,7 @@ results/
   zero_shot_diagnostics.json why calibration helps some models more
   timing_tfidf.json       CPU fit and predict times
   timing_from_logs.json   GPU pass times parsed from run logs
+  timing_berturk.json     BERTurk inference speed on the dev set
 docs/                     method, results, error analysis, result schema,
                           reproducibility, Project Card, team, accessibility
 paper/                    final article (docx/pdf/typst); mid-project deck archived beside it

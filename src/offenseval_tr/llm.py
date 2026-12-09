@@ -228,7 +228,11 @@ def _forward_option_step(model, input_ids, attention_mask, ids, fp32: bool,
             hidden = hidden[:, None, :]
         hidden = hidden[:, -1, :]
 
-    opt = _fp32_option_logits(model, hidden, all_ids) if hidden is not None else None
+    if hidden is not None:
+        with torch.inference_mode():
+            opt = _fp32_option_logits(model, hidden, all_ids)
+    else:
+        opt = None
     fp32_fallback = False
     fp32_check = None
     if opt is None:
@@ -295,19 +299,20 @@ def score_texts_multi(model, tok, texts, ids, batch: int = 8,
 
             done = []
             for local, row in enumerate(active):
-                mass = float(step_mass[local])
+                log_mass = float(step_mass[local])
+                mass = math.exp(log_mass) if log_mass > -math.inf else 0.0
                 score = float(step_scores[local])
                 top_id = int(full[local].argmax())
                 previous = best.get(row)
-                if previous is None or mass > previous[0]:
-                    best[row] = (mass, score, step, list(prefix_ids[row]))
+                if previous is None or log_mass > previous[0]:
+                    best[row] = (log_mass, score, step, list(prefix_ids[row]))
                 # If the model's top token is already A/B, accept that position
                 # even when the combined option mass is below the global
                 # threshold; appending an option token and scoring again would
                 # condition on an answer that has already been emitted.
                 if mass >= answer_mass_threshold or top_id in option_set:
                     out_scores[row] = score
-                    out_mass[row] = math.log(mass) if mass > 0 else -math.inf
+                    out_mass[row] = log_mass
                     out_pos[row] = step
                     out_prefix[row] = tok.decode(prefix_ids[row], skip_special_tokens=True).strip()
                     scored[row] = True
@@ -330,9 +335,9 @@ def score_texts_multi(model, tok, texts, ids, batch: int = 8,
 
         for row in range(offset, offset + len(chunk)):
             if not scored[row] and row in best:
-                mass, score, step, prefix = best[row]
+                log_mass, score, step, prefix = best[row]
                 out_scores[row] = score
-                out_mass[row] = math.log(mass) if mass > 0 else -math.inf
+                out_mass[row] = log_mass
                 out_pos[row] = step
                 out_prefix[row] = tok.decode(prefix, skip_special_tokens=True).strip()
 
@@ -407,7 +412,11 @@ def score_texts(model, tok, texts, ids, batch: int = 8, fp32: bool = False):
                 if hidden.dim() == 2:
                     hidden = hidden[:, None, :]
                 hidden = hidden[:, -1, :]
-            opt = _fp32_option_logits(model, hidden, all_ids) if hidden is not None else None
+            if hidden is not None:
+                with torch.inference_mode():
+                    opt = _fp32_option_logits(model, hidden, all_ids)
+            else:
+                opt = None
             if opt is None:
                 opt = full[:, all_ids]
                 if i == 0:
