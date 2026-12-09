@@ -1,0 +1,17 @@
+{
+  "model": "gemma-4-12b",
+  "mode": "fewshot",
+  "run": 1,
+  "scoring": "v2",
+  "shuffled_examples": false,
+  "threshold": -3.9651050567626953,
+  "n_test": 3528,
+  "load_s": 97.27246332168579,
+  "test_s": 2995.333997964859,
+  "test_tokens": 1575700,
+  "gpu": "",
+  "test_option_mass": {
+    "median_log": -0.010710527654737234,
+    "share_below_0.5": 0.0
+  }
+}

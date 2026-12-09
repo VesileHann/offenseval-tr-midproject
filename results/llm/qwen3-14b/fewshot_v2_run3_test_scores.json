@@ -1,0 +1,17 @@
+{
+  "model": "qwen3-14b",
+  "mode": "fewshot",
+  "run": 3,
+  "scoring": "v2",
+  "shuffled_examples": false,
+  "threshold": 3.937053680419922,
+  "n_test": 3528,
+  "load_s": 121.28175950050354,
+  "test_s": 4930.155227661133,
+  "test_tokens": 2424056,
+  "gpu": "",
+  "test_option_mass": {
+    "median_log": -0.0016155242919921875,
+    "share_below_0.5": 0.0
+  }
+}

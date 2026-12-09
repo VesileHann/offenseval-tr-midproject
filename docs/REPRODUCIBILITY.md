@@ -9,8 +9,8 @@
 | Bootstrap | seed 42, 10,000 resamples |
 | Python | 3.13.16 on Colab; 3.14.8 local |
 | scikit-learn | 1.9.1 |
-| torch / transformers | 2.14.1 / 5.22.1 |
-| Quantization | 4-bit NF4, double quantization, bf16 compute |
+| torch / transformers | 2.14.1 / 5.22.1 (archived runs); 2.15.0 / 5.22.2 (local CV runs) |
+| Quantization | 4-bit NF4, double quantization; bf16 compute on Ampere+, fp16 on T4 (no native bf16) |
 
 ## One-command CPU reproduction
 
@@ -39,8 +39,9 @@ subsets, the dev/test TF-IDF curves and the 60-error audit.
 ```bash
 export HF_TOKEN=...
 uv pip install -e ".[llm]"
-uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6
-uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8
+uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
+uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
+uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
 uv run python scripts/collect_results.py
 ```
 
@@ -51,14 +52,16 @@ Colab session therefore costs one run, not the experiment.
 
 ```bash
 uv pip install -e ".[finetune]"
-uv run python scripts/run_finetune.py --model berturk --sizes 250 750 2000 6000 30000
-uv run python scripts/run_finetune.py --model xlmr-base --sizes 750
+uv run python scripts/run_finetune.py --model berturk --sizes 250 2000 6000 30000 --threshold fixed
+uv run python scripts/run_finetune.py --model berturk --sizes 750 --threshold cv
+uv run python scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv
 uv run python scripts/collect_results.py
 ```
 
 fp16 mixed precision on an NVIDIA L4 (Colab). Finished runs are skipped, so a
 lost session costs one run. Retraining a saved run gives the same dev macro-F1
-to three decimals.
+to three decimals. Add `--force` to recompute runs that already have a JSON;
+`make finetune-cv` does this for the 750-label CV-threshold update.
 
 ## Expected numbers
 

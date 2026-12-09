@@ -11,6 +11,16 @@ import pandas as pd
 from offenseval_tr.metrics import paired_bootstrap_runs
 
 
+def _llm_group_key(run: dict) -> str:
+    """Keep v1, v2 and shuffled-condition runs from being averaged together."""
+    key = f"{run['model']}_{run['mode']}"
+    if run.get("scoring", "v1") != "v1":
+        key += f"_{run['scoring']}"
+    if run.get("shuffled_examples", False):
+        key += "_shuf"
+    return key
+
+
 def main():
     root = "results"
     dev = json.load(open(f"{root}/baseline/dev_curve.json"))
@@ -34,8 +44,10 @@ def main():
     }
     groups = defaultdict(list)
     for path in sorted(glob.glob(f"{root}/llm/*/*.json")):
+        if path.endswith("_test_scores.json"):
+            continue
         run = json.load(open(path))
-        groups[f"{run['model']}_{run['mode']}"].append(run)
+        groups[_llm_group_key(run)].append(run)
     for key, runs in groups.items():
         values = [r["dev_macro_f1"] for r in runs]
         summary["llm"][key] = {
@@ -43,6 +55,8 @@ def main():
             "sd": float(np.std(values, ddof=1)) if len(values) > 1 else 0.0,
             "thresholds": [r["threshold"] for r in runs],
             "cal": [r["cal_macro_f1"] for r in runs],
+            "scoring": runs[0].get("scoring", "v1"),
+            "shuffled_examples": runs[0].get("shuffled_examples", False),
         }
     ft = defaultdict(list)
     for path in sorted(glob.glob(f"{root}/finetune/*/n*_run*.json")):

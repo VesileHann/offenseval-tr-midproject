@@ -1,0 +1,87 @@
+#!/usr/bin/env python
+"""Score the frozen test set with the prompts and threshold of saved dev runs.
+
+The dev JSON must exist first: it supplies the run's threshold, scoring version,
+example-order seed and (for few-shot) the same 8 examples. Test labels are not
+read here; use scripts/evaluate_test.py after the predictions are saved.
+"""
+import argparse
+import json
+import os
+
+import pandas as pd
+
+from offenseval_tr import data, llm
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True, choices=sorted(llm.MODEL_IDS))
+    ap.add_argument("--mode", default="fewshot", choices=("fewshot", "zeroshot"))
+    ap.add_argument("--runs", type=int, nargs="+", default=[1, 2, 3])
+    ap.add_argument("--scoring", default="v2", choices=("v1", "v2"))
+    ap.add_argument("--shuffle", action="store_true")
+    ap.add_argument("--batch", type=int, default=4)
+    ap.add_argument("--out", default="results/llm")
+    ap.add_argument("--zip", default="offenseval2020-turkish.zip")
+    args = ap.parse_args()
+
+    loaded = data.load(args.zip)
+    train, _dev = data.make_splits(loaded["train"])
+    test = loaded["test"]
+    out_dir = os.path.join(args.out, args.model)
+    tag = "" if args.scoring == "v1" and not args.shuffle else (
+        f"_{args.scoring}{'_shuf' if args.shuffle else ''}")
+    stems = [f"{args.mode}{tag}_run{k}" for k in args.runs]
+    records = {}
+    for stem in stems:
+        path = os.path.join(out_dir, stem + ".json")
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"dev run not found: {path}")
+        rec = json.load(open(path))
+        if rec.get("scoring", "v1") != args.scoring:
+            raise ValueError(f"{path} is {rec.get('scoring', 'v1')}, not {args.scoring}")
+        if bool(rec.get("shuffled_examples", False)) != args.shuffle:
+            raise ValueError(f"{path} has shuffled_examples={rec.get('shuffled_examples')}")
+        records[stem] = rec
+
+    model, tok, load_s = llm.load_model(args.model, os.environ.get("HF_TOKEN"))
+    v2 = args.scoring == "v2"
+    ids = llm.option_ids(tok, variants=v2)
+    os.makedirs(out_dir, exist_ok=True)
+    for k, stem in zip(args.runs, stems):
+        rec = records[stem]
+        if args.mode == "fewshot":
+            tr = data.subset(train, 750, k).reset_index(drop=True)
+            examples, _ex_ids = llm.select_examples(tr, k)
+            order_seed = rec.get("example_order_seed")
+        else:
+            examples, order_seed = [], None
+        prefix = rec.get("answer_prefix", "Cevap:")
+        use_system = bool(rec.get("use_system", False))
+        prompts = [llm.make_prompt(tok, t, examples, v2, order_seed, prefix, use_system)
+                   for t in test.text]
+        scores, timing = llm.score_texts(model, tok, prompts, ids, args.batch, v2)
+        threshold = float(rec["threshold"])
+        pred = ["OFF" if s > threshold else "NOT" for s in scores]
+        out = {
+            "model": args.model, "mode": args.mode, "run": k,
+            "scoring": args.scoring, "shuffled_examples": args.shuffle,
+            "threshold": threshold, "n_test": len(test),
+            "load_s": load_s, "test_s": timing["seconds"], "test_tokens": timing["tokens"],
+            "gpu": os.environ.get("GPU_NAME", ""),
+        }
+        if v2:
+            out["test_option_mass"] = llm._mass_summary(timing["log_mass"])
+        with open(os.path.join(out_dir, stem + "_test_scores.json"), "w") as f:
+            json.dump(out, f, indent=2)
+        df = pd.DataFrame({"id": test.id, "score": scores, "pred": pred})
+        if v2:
+            df["log_option_mass"] = timing["log_mass"]
+        df.to_csv(os.path.join(out_dir, stem + "_test_scores.csv"), index=False)
+        print(f"{args.model} {stem}: test pass {timing['seconds']:.0f}s "
+              f"threshold={threshold:.4f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

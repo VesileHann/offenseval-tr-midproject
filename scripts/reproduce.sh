@@ -13,15 +13,21 @@ $PY scripts/extract_errors.py
 if [[ "${1:-}" == "gpu" ]]; then
   : "${HF_TOKEN:?set HF_TOKEN to a Hugging Face token with access to the gated models}"
   for model in qwen3-8b gemma-2-9b; do
-    $PY scripts/run_llm.py --model "$model" --mode fewshot  --runs 3 --batch 8
-    $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8
+    $PY scripts/run_llm.py --model "$model" --mode fewshot  --runs 3 --batch 8 --scoring v2
+    $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8 --scoring v2
   done
   for model in qwen3-14b gemma-4-12b; do
-    $PY scripts/run_llm.py --model "$model" --mode fewshot  --runs 3 --batch 6
-    $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8
+    $PY scripts/run_llm.py --model "$model" --mode fewshot  --runs 3 --batch 6 --scoring v2
+    $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8 --scoring v2
   done
-  $PY scripts/run_finetune.py --model berturk --sizes 250 750 2000 6000 30000
-  $PY scripts/run_finetune.py --model xlmr-base --sizes 750
+  $PY scripts/run_finetune.py --model berturk --sizes 250 2000 6000 30000 --threshold fixed
+  $PY scripts/run_finetune.py --model berturk --sizes 750 --threshold cv
+  $PY scripts/run_finetune.py --model xlmr-base --sizes 750 --threshold cv
+  for model in qwen3-8b gemma-2-9b; do
+    $PY scripts/run_llm_test.py --model "$model" --mode fewshot --runs 1 2 3 \
+      --batch 8 --scoring v2
+  done
+  $PY scripts/evaluate_test.py
 fi
 
 $PY scripts/collect_results.py

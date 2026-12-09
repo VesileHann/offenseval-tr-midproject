@@ -1,8 +1,64 @@
 # Results
 
-All method results are on the 1,756-tweet dev set. The only test-set number is
-the deterministic baseline, scored once because the mid-project rubric asks for
-it. `results/summary.json` is the authoritative machine-readable table.
+Dev results are on the 1,756-tweet dev set; frozen-test method results are now
+reported alongside the deterministic baseline. `results/summary.json` holds the
+dev aggregates and `results/test_summary.json` holds the test macro-F1 and
+paired-bootstrap comparisons.
+
+The v1 LLM runs are archived and kept separate because they measured the wrong
+answer tokens. The final method uses v2 scoring (assistant-turn answer prefix,
+letter-token variants, one BOS, fp32 option logits), the Qwen3 system instruction
+when needed, and a 5-fold-CV threshold for BERTurk-750. All primary and
+scale-check test runs are complete.
+
+Token diagnostic on 10 Gemma-2-9B calibration prompts
+(`results/diagnostics/option_tokens_gemma-2-9b.json`):
+
+| Scoring | Scored option mass | Bare-letter mass | `<bos>` count |
+|---|---:|---:|---:|
+| v1 (bare `A`/`B`) | 1.65% | 1.65% | 2 |
+| v2 (`▁A`/`▁B` variants) | **77.5%** | 0.27% | 1 |
+
+The model emits the space-prefixed sentencepiece tokens (`▁A` id 586, `▁B` id
+599), not the bare letter ids (235280 / 235305). v1 therefore scored the wrong
+tokens; v2 fixes the measurement before any test run.
+
+On Gemma-2-9B few-shot run 1 the score geometry changes completely:
+
+| Scoring | Distinct dev scores | Score SD | ROC-AUC | Dev macro-F1 |
+|---|---:|---:|---:|---:|
+| v1 | ~35 | 0.26–0.29 | < 0.5 | 0.502 |
+| v2 | 1,756 / 1,756 | 3.62 | 0.889 | **0.783** |
+
+v2 mean score is +2.74 on OFF and −2.98 on NOT; the median option mass is 85.6%
+and only 1.5% of dev tweets are below 0.5. This is the scale the score was meant
+to have.
+
+Dev v2 rerun so far (calibration threshold chosen on 742 labels):
+
+| System | Run 1 | Run 2 | Run 3 | Mean ± sd | Thresholds |
+|---|---:|---:|---:|---:|---|
+| Gemma-2-9B | 0.783 | 0.776 | 0.773 | **0.777 ± 0.005** | 0.55 / 3.63 / 4.38 |
+| Qwen3-8B + system | 0.719 | 0.733 | 0.722 | **0.724 ± 0.007** | 2.39 / −0.96 / 6.06 |
+| Qwen3-14B + system | 0.782 | 0.772 | 0.782 | **0.778 ± 0.006** | 7.13 / 3.06 / 3.94 |
+| Gemma-4-12B | 0.790 | 0.775 | 0.767 | **0.777 ± 0.012** | −3.97 / 5.20 / −3.21 |
+
+The v1 Gemma row (0.500 ± 0.048) is not comparable; it scored the bare letter
+tokens. The v2 dev means are Gemma-2 0.777, Qwen3-8B 0.724, Qwen3-14B 0.778,
+Gemma-4 0.777, and BERTurk-750 0.767. All test runs are complete.
+
+Qwen3-8B exposed the same class of bug in its own formatting: without a system
+instruction, after `Cevap:` its top token is `Ġ**` at 99.7% and the option mass
+is 0.37%. Adding the existing Turkish system instruction moves 100% of the mass
+to `ĠA`/`ĠB` (`results/diagnostics/qwen3-8b_prefix_probe.json`). Qwen3 runs
+therefore include the system message; Gemma-2 uses the user-only v2 prompt that
+was already validated. This is a prompt-scaffold difference, disclosed in the
+method.
+
+| Qwen3-8B prompt | Option mass | Top token |
+|---|---:|---|
+| v2, no system | 0.37% | `Ġ**` 99.7% |
+| v2 + system | **100%** | `ĠB` 96.3% |
 
 ## Frozen-test baseline
 
@@ -14,6 +70,36 @@ it. `results/summary.json` is the authoritative machine-readable table.
 
 Test curve means at 250 / 750 / 2,000 / 6,000 / 30,000: 0.549 / 0.620 / 0.677 /
 0.727 / 0.763.
+
+## Frozen-test method results
+
+| System | Test macro-F1 | Spread | Runs |
+|---|---:|---|---:|
+| BERTurk-750, 5-fold CV threshold | **0.761** | sd 0.012, 95% CI [0.747, 0.775] | 10 |
+| Gemma-2-9B, v2 few-shot | **0.771** | sd 0.007, 95% CI [0.755, 0.786] | 3 |
+| Qwen3-8B, v2 + system prompt | **0.718** | sd 0.006, 95% CI [0.702, 0.734] | 3 |
+| Qwen3-14B, v2 + system prompt | **0.764** | sd 0.007, 95% CI [0.747, 0.781] | 3 |
+| Gemma-4-12B, v2 | **0.793** | sd 0.017, 95% CI [0.777, 0.808] | 3 |
+
+BERTurk's CV thresholds vary by seed (0.014–0.602); the archived final-model
+P(OFF) scores are unchanged, only the decision rule is calibrated.
+
+**Pre-registered comparison vs Gemma:** BERTurk − Gemma = **−0.009**, one-sided
+95% lower bound **−0.022**, BERTurk wins on 11.4% of bootstrap resamples. The
+0.02-gap rule **fails**.
+
+**Pre-registered comparison vs Qwen3-8B:** BERTurk − Qwen = **+0.044**, one-sided
+95% lower bound **+0.031**, BERTurk wins on 100% of bootstrap resamples. The
+0.02-gap rule **passes**.
+
+The formal answer is therefore **no**: BERTurk beats Qwen3-8B but does not beat
+Gemma-2-9B, the other proposal LLM.
+
+**Scale check (extra):** Qwen3-14B scores **0.764 ± 0.007** (BERTurk − Qwen3-14B =
+−0.003, lower −0.016, wins 0.376, fails) and Gemma-4-12B scores **0.793 ± 0.017**
+(BERTurk − Gemma-4 = −0.032, lower −0.044, wins 0.000, fails). Both extras are
+above BERTurk, consistent with the primary Gemma result: the 750-label fine-tune
+is not the strongest system at this budget.
 
 ## Dev: no-fine-tuning arm
 
@@ -32,15 +118,16 @@ Thresholds chosen on 742 labels: Qwen3-8B 3.13/2.75/2.50; Gemma-2-9B
 | System | Labels | Runs | Mean ± sd | Min–max | OFF recall |
 |---|---:|---:|---:|---:|---:|
 | BERTurk | 250 | 10 | 0.680 ± 0.052 | 0.585–0.746 | 0.38 |
-| BERTurk | 750 | 10 | **0.767 ± 0.014** | 0.739–0.790 | 0.57 |
+| BERTurk | 750 | 10 | **0.767 ± 0.015** | 0.744–0.793 | 0.64 |
 | BERTurk | 2,000 | 10 | 0.793 ± 0.006 | 0.784–0.800 | 0.65 |
 | BERTurk | 6,000 | 3 | 0.806 ± 0.004 | 0.802–0.810 | 0.62 |
 | BERTurk | 30,000 | 3 | 0.832 ± 0.003 | 0.829–0.834 | 0.68 |
 | XLM-R-base (Ablation A) | 750 | 10 | 0.670 ± 0.025 | 0.629–0.697 | 0.43 |
 
 No run predicted a single class. **Ablation A** (same 10 subsets of 750, same
-seeds and settings): BERTurk − XLM-R-base = +0.097; paired bootstrap over the
-1,756 dev tweets, 10,000 resamples, run-averaged: 95% CI [+0.080, +0.116],
+seeds and settings; the 750-label decision threshold is selected by 5-fold
+out-of-fold predictions): BERTurk − XLM-R-base = +0.097; paired bootstrap over the
+1,756 dev tweets, 10,000 resamples, run-averaged: 95% CI [+0.079, +0.115],
 BERTurk wins on 100% of resamples. Training time per run on one L4: 35 s at 750
 labels, about 29 min at 30,000 (1,657–1,724 s; `timing.train_s`) because the three
 30,000-label runs shared one L4; alone a run takes about 11 min (7,500 updates at
@@ -64,14 +151,13 @@ See `README.md` and `results/timing_from_logs.json`. Few-shot scoring is 3–4×
 slower than zero-shot because each prompt repeats 8 examples (~600 tokens).
 Gemma-4-26B-A4B exceeds the 22 GB usable on an L4 and is not runnable there.
 
-- At 750 labels, fine-tuned BERTurk (0.767) is above Qwen3-8B (0.628) and
-  Gemma-2-9B (0.500), the two LLMs named in the proposal, and below Qwen3-14B
-  (0.773) and Gemma-4-12B (0.790). These are dev numbers; the decision uses test.
+- On frozen test, fine-tuned BERTurk (0.761) is above Qwen3-8B (0.718) but below
+  Gemma-2-9B (0.771), Qwen3-14B (0.764) and Gemma-4-12B (0.793). The formal
+  “beats both proposal LLMs” rule fails; BERTurk beats only Qwen3-8B.
 - BERTurk at 750 labels matches TF-IDF at 30,000 (0.763). The curve flattens after
   2,000 labels, and run-to-run spread is largest at 250.
 
-## Pending
+## Remaining
 
-Ablation B (English instructions), then the method freeze and one scoring pass
-on the frozen test set with the pre-registered paired bootstrap. BERTurk and
-XLM-R test predictions are already saved in `results/finetune/*/*_test_scores.csv`.
+Ablation B (English instructions) is the only planned analysis not rerun under
+v2. The frozen-test scoring, paired bootstrap and error analysis are complete.

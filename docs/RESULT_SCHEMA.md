@@ -1,8 +1,10 @@
 # Result schema
 
 Every LLM run writes one JSON and one score CSV under
-`results/llm/<model>/`. The file name is `fewshot_run<k>.json` or
-`zeroshot_run<k>.json`; score files add `_dev_scores.csv` or `_cal_scores.csv`.
+`results/llm/<model>/`. The file name is `fewshot_run<k>.json` (v1),
+`fewshot_v2_run<k>.json` (v2), or the same with `_v1_shuf`/`_v2_shuf` for
+shuffled example order; zero-shot runs replace `fewshot` with `zeroshot`. Score
+files add `_dev_scores.csv` or `_cal_scores.csv`.
 
 ```json
 {
@@ -10,9 +12,17 @@ Every LLM run writes one JSON and one score CSV under
   "mode": "fewshot",
   "run": 3,
   "n_dev": 1756,
+  "scoring": "v2",
+  "shuffled_examples": false,
+  "example_order_seed": null,
+  "answer_prefix": "Cevap:",
+  "use_system": true,
+  "option_ids": {"A": [235274, 235258], "B": [235303]},
   "threshold": -4.125,
   "cal_macro_f1": 0.8030,
   "dev_macro_f1": 0.7905,
+  "cal_option_mass": {"median_log": -0.31, "share_below_0.5": 0.02},
+  "dev_option_mass": {"median_log": -0.28, "share_below_0.5": 0.01},
   "timing": {
     "load_s": 92.0,
     "cal_s": 227.1,
@@ -33,17 +43,33 @@ Rules:
 
 - `model` matches the directory name.
 - `mode` is `fewshot` or `zeroshot`.
+- `scoring` is `v1` (archived mid-project scoring) or `v2` (assistant-turn
+  prefix, letter variants, fp32 option logits). `shuffled_examples` and
+  `example_order_seed` record the example-order condition. `answer_prefix` is
+  the assistant text immediately before the option token and `use_system`
+  records whether the Turkish system instruction was included (Qwen3 yes,
+  Gemma no).
 - `threshold` is chosen on the 742 non-example labels for `fewshot`; it is 0
   for `zeroshot`.
 - `dev_macro_f1` is computed on all 1,756 dev tweets.
-- score CSV columns: `id,label,score,pred`.
+- v2 score CSV columns are `id,label,score,pred,log_option_mass`; v1 files keep
+  `id,label,score,pred`.
 - Do not edit `results/summary.json` by hand; run `scripts/collect_results.py`.
+
+After the method freeze, `scripts/run_llm_test.py` writes
+`<stem>_test_scores.csv` (`id,score,pred` plus `log_option_mass` for v2) and
+`<stem>_test_scores.json` under the same model directory. These contain no test
+labels. `scripts/evaluate_test.py` writes `results/test_summary.json` with the
+test macro-F1, bootstrap intervals and the pre-registered paired comparisons.
 
 ## Fine-tuning runs
 
 `results/finetune/<model>/n<size>_run<k>.json` with `model`, `hf_id`, `size`,
-`run`, `seed`, `n_dev`, `dev_macro_f1`, `dev_off_precision`, `dev_off_recall`,
-`single_class`, `steps`, `timing` and `versions`. Score files:
+`run`, `seed`, `n_dev`, `threshold`, `threshold_method` (`fixed` or `cv`),
+`dev_macro_f1`, `dev_off_precision`, `dev_off_recall`, `single_class`, `steps`,
+`timing` and `versions`. CV runs add `cv_macro_f1` (macro-F1 of the pooled
+out-of-fold predictions used to choose the threshold) and an
+`n<size>_run<k>_cv_oof.csv` file (`id,label,score`). Score files:
 `n<size>_run<k>_dev_scores.csv` (`id,label,score,pred`) and
 `n<size>_run<k>_test_scores.csv` (`id,score,pred`, no labels; scored only after
-the freeze). `score` is P(OFF); `pred` is OFF when `score ≥ 0.5`.
+the freeze). `score` is P(OFF); `pred` is OFF when `score ≥ threshold`.

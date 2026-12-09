@@ -5,7 +5,7 @@
 **Working title:** Fine-tuning BERTurk vs threshold-calibrated open LLMs for Turkish offensive
 language with 750 labels.
 
-Small Turkish platforms can label only a few hundred tweets. We ask whether fine-tuning BERTurk on 750 labelled OffensEval-TR tweets beats an open LLM that uses the same 750 labels as 8 prompt examples and 742 calibration tweets for its decision threshold. The TF-IDF + logistic-regression baseline scores 0.763 macro-F1 on the frozen 3,528-tweet test set, but 0.620 with 750 labels. The LLM arm scores each tweet as log P(A) − log P(B); the 742 labels set its threshold. On dev, calibration moves Qwen3-8B from 0.162 to 0.628 and Gemma-2-9B from 0.412 to 0.500; Qwen3-14B reaches 0.773 (zero-shot 0.171) and Gemma-4-12B 0.790 ± 0.007 (zero-shot 0.763). Fine-tuned BERTurk reaches 0.767 ± 0.014 on dev with 750 labels. **Gap:** the frozen-test comparison is pending; the final result uses the paired bootstrap. The final paper reports the paired bootstrap gap and the label count at which fine-tuning overtakes the LLM line.
+Small Turkish platforms can label only a few hundred tweets. We ask whether fine-tuning BERTurk on 750 labelled OffensEval-TR tweets beats an open LLM that uses the same 750 labels as 8 prompt examples and 742 calibration tweets for its decision threshold. The TF-IDF + logistic-regression baseline scores 0.763 macro-F1 on the frozen 3,528-tweet test set, but 0.620 with 750 labels. The LLM arm scores each tweet as log P(A) − log P(B); the 742 labels set its threshold. The final v2 scoring fixes the answer-token measurement. On dev v2, BERTurk reaches 0.767 ± 0.015; Gemma-2-9B 0.777 ± 0.005, Qwen3-8B 0.724 ± 0.007, Qwen3-14B 0.778 ± 0.006, Gemma-4-12B 0.777 ± 0.012. On frozen test, BERTurk scores 0.761 ± 0.012, Gemma-2-9B 0.771 ± 0.007, Qwen3-8B 0.718 ± 0.006, Qwen3-14B 0.764 ± 0.007, Gemma-4-12B 0.793 ± 0.017. **Result:** BERTurk beats Qwen3-8B (+0.044, one-sided lower +0.031) but not Gemma-2-9B (−0.009, lower −0.022); the pre-registered “beats both” rule fails. The formal answer is no.
 
 ## 2. Research question
 
@@ -26,8 +26,9 @@ separately, which does not alter the question.
 ## 3. Contributions
 
 - **C1.** At 750 labels, we test whether BERTurk’s mean test macro-F1 is at least 0.02 above each
-  LLM’s and whether a paired bootstrap rejects chance. Test pending. On dev, BERTurk (0.767) is above
-  Qwen3-8B (0.628) and Gemma-2-9B (0.500).
+  LLM’s and whether a paired bootstrap rejects chance. Test complete: BERTurk 0.761 vs Qwen3-8B
+  0.718 (gap +0.044, lower +0.031; passes) and vs Gemma-2-9B 0.771 (gap −0.009, lower −0.022;
+  fails). The formal answer is no.
 - **C2.** Choosing the threshold on the 742 non-example labels improves each LLM’s dev macro-F1
   over zero-shot by a measurable margin; we report the per-model delta and its run spread.
 - **C3.** The learning curve tests where fine-tuning overtakes the LLM line between 250 and
@@ -105,16 +106,13 @@ the mean gap is ≥0.02. Fixed before method results; dev is for code checks onl
 | Always NOT | 0.447 | 0.444 |
 | TF-IDF, 750 | 0.613 ± 0.015 | 0.620 ± 0.012 |
 | TF-IDF, 30,000 | 0.763 [0.739, 0.787] | 0.763 [0.745, 0.779] |
-| Qwen3-8B zero-shot | 0.162 | — |
-| Qwen3-8B calibrated | 0.628 ± 0.034 | — |
-| Gemma-2-9B zero-shot | 0.412 | — |
-| Gemma-2-9B calibrated | 0.500 ± 0.048 | — |
-| Qwen3-14B zero-shot | 0.171 | — |
-| Qwen3-14B calibrated | 0.773 ± 0.009 | — |
-| Gemma-4-12B zero-shot | 0.763 | — |
-| Gemma-4-12B calibrated | 0.790 ± 0.007 | — |
+| Qwen3-8B zero-shot | 0.679 | — |
+| Qwen3-8B calibrated (v2 + system) | 0.724 ± 0.007 | 0.718 ± 0.006 |
+| Gemma-2-9B calibrated (v2) | 0.777 ± 0.005 | 0.771 ± 0.007 |
+| Qwen3-14B calibrated (v2 + system) | 0.778 ± 0.006 | 0.764 ± 0.007 |
+| Gemma-4-12B calibrated (v2) | 0.777 ± 0.012 | 0.793 ± 0.017 |
 | BERTurk, 250 | 0.680 ± 0.052 | — |
-| BERTurk, 750 | 0.767 ± 0.014 | — |
+| BERTurk, 750 (CV threshold) | 0.767 ± 0.015 | 0.761 ± 0.012 |
 | BERTurk, 2,000 | 0.793 ± 0.006 | — |
 | BERTurk, 6,000 | 0.806 ± 0.004 | — |
 | BERTurk, 30,000 | 0.832 ± 0.003 | — |
@@ -144,9 +142,9 @@ Turkish, a suffix-heavy language, on a noisy two-class task with 19.3% offensive
 (2) Schmitt & Schweter, SindBERT, arXiv:2510.21364 (2025): compare Turkish encoders on
 OffensEval-TR only with full training data, no LLMs and no small sizes. We add both. **Ablation
 A:** BERTurk vs multilingual XLM-R-base at 750 labels, 10 runs each; done on dev: +0.097, paired
-bootstrap 95% CI [+0.080, +0.116]. **Published comparison:** KUISAIL reports plain fine-tuned
-BERTurk at 0.816 on this test set; our 30,000-label runs score 0.832 ± 0.003 on dev, test after
-the freeze.
+bootstrap 95% CI [+0.079, +0.115]. **Published comparison:** KUISAIL reports plain fine-tuned
+BERTurk at 0.816 on this test set; our 30,000-label runs score 0.832 ± 0.003 on dev; test is
+reported for the 750-label comparison, not the learning-curve sizes.
 
 **Gürkan Göztepeli (CSE 654), prompting side.** (1) Şeker, Uludoğan, Önal & Özgür, HATECAT-TR,
 Findings of EMNLP 2025: fine-tuned BERTurk (0.59 F1) beat LLaMA-3.3-70B with a few examples
@@ -160,7 +158,7 @@ Gemma-2-9B with English instructions, same examples and threshold method, 3 runs
 
 Done: BERTurk learning curve (36 runs) and Ablation A XLM-R (10 runs) on dev. 21–24 Nov:
 Ablation B English instructions. 25–27 Nov: zero-shot + contamination check. 28–30 Nov: freeze
-methods, open test, final runs. 1–5 Dec: bootstrap, error analysis, paper. 8 Dec: final report.
+methods, test complete, final runs. 1–5 Dec: bootstrap, error analysis, paper. 8 Dec: final report.
 Owners to be confirmed.
 
 **Biggest risk:** a 26B+ model may not fit the L4; Gemma-4-26B-A4B OOM’d at 22 GB, so we
