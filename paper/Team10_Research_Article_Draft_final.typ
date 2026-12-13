@@ -126,7 +126,7 @@
 
 $ w_c = N/(2 N_c), quad L(theta) = -1/abs(cal(B)) sum_(i in cal(B)) w_(y_i) log p_theta (y_i | x_i) $ <eq:1>
 
-#text("Here N is the number of training tweets, Nc is the number of tweets in class c, ℬ is a mini-batch, and pθ(y | x) is the probability that the model with parameters θ assigns to label y. With this weight, both classes contribute equally to the loss on average; for example, with 750 labels the offensive class receives about four times the weight of the non-offensive class.")
+#text("Here N is the number of training tweets, ")$N_c$#text(" is the number of tweets in class c, ℬ is a mini-batch, and ")$p_theta (y | x)$#text(" is the probability that the model with parameters θ assigns to label y. With this weight, both classes contribute equally to the loss on average; for example, with 750 labels the offensive class receives about four times the weight of the non-offensive class.")
 
 #text("We use the AdamW optimiser with a learning rate of 2 × 10⁻⁵ and a weight decay of 0.01, a batch size of 16, and a learning rate that increases linearly during the first 10% of the updates and then decreases linearly to zero. Each run trains for 4 epochs or 400 updates, whichever is larger. With small budgets, 4 epochs would mean very few updates, so the minimum of 400 updates makes sure that the model is trained long enough. We do not use early stopping, so the development set is never used to choose a model. For the 750-label condition, the decision threshold is selected by 5-fold cross-validation inside the 750 training tweets: five models are trained on four folds each and score the held-out fold, and the threshold that maximises macro-F1 on these out-of-fold scores is used. The final model is then trained on all 750 tweets, so the threshold is chosen without the development or test labels. For the other budgets, where the threshold was not part of the pre-specified comparison, a tweet is predicted as OFF when P(OFF) ≥ 0.5. Run k uses subset k and seed 42 + k. None of the runs collapsed to predicting only one class.")
 
@@ -156,9 +156,9 @@ $ tau^* = op("arg max", limits: #true)_(tau in cal(T)) op("MacroF1") ({(y_i, hat
 
 #text("The set of candidate thresholds 𝒯 contains the midpoints between consecutive sorted calibration scores, plus one value below the smallest and one above the largest score. Because macro-F1 can only change when the threshold passes a score, this search finds the best threshold exactly. The threshold is fixed before the development or test set is scored.")
 
-#text("Relation to earlier calibration methods. Contextual calibration [13] and similar methods divide each answer probability by an estimate πc of the model’s prior preference for answer c, and then renormalise. For two answers this gives")
+#text("Relation to earlier calibration methods. Contextual calibration [13] and similar methods divide each answer probability by an estimate ")$pi_c$#text(" of the model’s prior preference for answer c, and then renormalise. For two answers this gives")
 
-$ q_c (x) prop (p_c (x))/pi_c quad => quad q_A (x) > q_B (x) <=> s(x) > log pi_A/pi_B $ <eq:5>
+$ q_c (x) prop (p_c (x))/pi_c, \ q_A (x) > q_B (x) <=> s(x) > log pi_A/pi_B $ <eq:5>
 
 #text("In other words, for a binary task these methods also apply a threshold to s(x); they only estimate it differently, without labels. The same holds for methods that subtract a prior estimate instead of dividing by it, such as Batch Calibration [15]: with probabilities renormalised over the two options, both sides of the comparison are monotone functions of s(x). Our method estimates the threshold directly from labelled data and with the evaluation metric as the objective.")
 
@@ -203,7 +203,7 @@ $ q_c (x) prop (p_c (x))/pi_c quad => quad q_A (x) > q_B (x) <=> s(x) > log pi_A
 
 $ op("F1")_c = (2 op("TP")_c)/(2 op("TP")_c + op("FP")_c + op("FN")_c), \ quad op("MacroF1") = 1/2 (op("F1")_"OFF" + op("F1")_"NOT") $ <eq:6>
 
-#text("Here TPc, FPc and FNc are the numbers of true positives, false positives and false negatives for class c. Because both classes have the same weight, a classifier cannot obtain a high macro-F1 by ignoring the small OFF class. In addition to macro-F1, we report the F1 score of each class.")
+#text("Here ")$"TP"_c$#text(", ")$"FP"_c$#text(" and ")$"FN"_c$#text(" are the numbers of true positives, false positives and false negatives for class c. Because both classes have the same weight, a classifier cannot obtain a high macro-F1 by ignoring the small OFF class. In addition to macro-F1, we report the F1 score of each class.")
 
 == Statistical comparison and decision rule
 
