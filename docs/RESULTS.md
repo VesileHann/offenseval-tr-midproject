@@ -68,7 +68,7 @@ for an answer that appears after Markdown or an answer cue. On development, v3
 scores **0.725 ± 0.007** for Qwen3-8B and **0.776 ± 0.004** for Gemma-2-9B,
 close to v2 (0.724 and 0.777). A three-run v3 test pass for Qwen3-8B scores
 **0.719 ± 0.005** and Gemma-2-9B scores **0.770 ± 0.005**. The same v3 check on the two scale-check models gives **0.764 ± 0.006** for Qwen3-14B and **0.796 ± 0.018** for Gemma-4-12B on test (dev **0.778 ± 0.007** and **0.774 ± 0.014**). These are
-post-hoc checks; the pre-registered v2 result remains primary.
+post-hoc checks; the pre-specified v2 result remains primary.
 
 ## Frozen-test baseline
 
@@ -94,11 +94,11 @@ Test curve means at 250 / 750 / 2,000 / 6,000 / 30,000: 0.549 / 0.620 / 0.677 /
 BERTurk's CV thresholds vary by seed (0.014–0.602); the archived final-model
 P(OFF) scores are unchanged, only the decision rule is calibrated.
 
-**Pre-registered comparison vs Gemma:** BERTurk − Gemma = **−0.009**, one-sided
+**Pre-specified comparison vs Gemma:** BERTurk − Gemma = **−0.009**, one-sided
 95% lower bound **−0.022**, BERTurk wins on 11.4% of bootstrap resamples. The
 0.02-gap rule **fails**.
 
-**Pre-registered comparison vs Qwen3-8B:** BERTurk − Qwen = **+0.044**, one-sided
+**Pre-specified comparison vs Qwen3-8B:** BERTurk − Qwen = **+0.044**, one-sided
 95% lower bound **+0.031**, BERTurk wins on 100% of bootstrap resamples. The
 0.02-gap rule **passes**.
 

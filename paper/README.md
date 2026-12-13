@@ -1,9 +1,12 @@
 # Paper and project files
 
-- `Team10_Research_Article_Draft_final.docx`: final article in Word format.
-- `Team10_Research_Article_Draft_final.pdf`: final article PDF.
-- `Team10_Research_Article_Draft_final.typ`: Typst source using the IEEE two-column template.
-- `Team10_Research_Article_Draft_final_typst.pdf`: Typst/IEEE PDF.
+- `Team10_Research_Article_Draft_final.typ`: **final article**, Typst source using
+  the IEEE two-column template (`@preview/charged-ieee`).
+- `Team10_Research_Article_Draft_final_typst.pdf`: **final article PDF** built from
+  the Typst source. This is the submitted version.
+- `Team10_Research_Article_Draft_final.docx` / `Team10_Research_Article_Draft_final.pdf`:
+  earlier Word draft and its PDF, kept for the record; where they differ from
+  the Typst PDF, the Typst PDF is authoritative.
 - `Team10_MidProject.pdf` / `.html`: archived mid-project presentation, kept for
   the record; it is not the final project report.
 
