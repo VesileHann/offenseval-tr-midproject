@@ -14,8 +14,9 @@ archived as an optional extension; it does not replace the primary v2 results.
 The v3 run files are under `results/llm/<model>/fewshot_v3_run*` and the test
 summary is `results/test_summary_v3.json`.
 
-The v2 calibration and development score CSVs were not retained; each v2 run
-JSON still records its threshold, calibration F1 and development F1.
+The calibration score CSVs for the main v2 runs and most of their dev score CSVs
+were not retained; each v2 run JSON still records its threshold, calibration F1
+and development F1.
 
 Token diagnostic on 10 Gemma-2-9B calibration prompts
 (`results/diagnostics/option_tokens_gemma-2-9b.json`):
