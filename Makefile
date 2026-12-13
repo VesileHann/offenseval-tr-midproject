@@ -14,13 +14,12 @@ audit:
 	$(PY) scripts/extract_errors.py
 	$(PY) scripts/collect_results.py
 
-llm: llm-v3
+llm: llm-v2
 
+# v3 is an optional robustness check; zero-shot is archived under v1 only.
 llm-v3:
 	$(PY) scripts/run_llm.py --model qwen3-8b   --mode fewshot  --runs 3 --batch 8 --scoring v3
-	$(PY) scripts/run_llm.py --model qwen3-8b   --mode zeroshot --runs 1 --batch 8 --scoring v3
 	$(PY) scripts/run_llm.py --model gemma-2-9b --mode fewshot  --runs 3 --batch 8 --scoring v3
-	$(PY) scripts/run_llm.py --model gemma-2-9b --mode zeroshot --runs 1 --batch 8 --scoring v3
 	$(PY) scripts/run_llm.py --model qwen3-14b  --mode fewshot  --runs 3 --batch 6 --scoring v3
 	$(PY) scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v3
 	$(PY) scripts/collect_results.py
@@ -30,13 +29,13 @@ llm-v2:
 		$(PY) scripts/diagnose_option_tokens.py --model $$model --n 20; \
 	done
 	$(PY) scripts/run_llm.py --model qwen3-8b   --mode fewshot  --runs 3 --batch 8 --scoring v2
-	$(PY) scripts/run_llm.py --model qwen3-8b   --mode zeroshot --runs 1 --batch 8 --scoring v2
+	$(PY) scripts/run_llm.py --model qwen3-8b   --mode zeroshot --runs 1 --batch 8 --scoring v1
 	$(PY) scripts/run_llm.py --model gemma-2-9b --mode fewshot  --runs 3 --batch 8 --scoring v2 --shuffle
-	$(PY) scripts/run_llm.py --model gemma-2-9b --mode zeroshot --runs 1 --batch 8 --scoring v2
+	$(PY) scripts/run_llm.py --model gemma-2-9b --mode zeroshot --runs 1 --batch 8 --scoring v1
 	$(PY) scripts/run_llm.py --model qwen3-14b  --mode fewshot  --runs 3 --batch 6 --scoring v2
-	$(PY) scripts/run_llm.py --model qwen3-14b  --mode zeroshot --runs 1 --batch 8 --scoring v2
+	$(PY) scripts/run_llm.py --model qwen3-14b  --mode zeroshot --runs 1 --batch 8 --scoring v1
 	$(PY) scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
-	$(PY) scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
+	$(PY) scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v1
 	$(PY) scripts/collect_results.py
 
 finetune:

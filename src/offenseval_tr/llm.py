@@ -459,7 +459,7 @@ def _position_summary(positions) -> dict:
 
 def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
         runs: int = 3, batch: int = 8, token: str | None = None, start_run: int = 1,
-        scoring: str = "v3", shuffle: bool = False, instruction_language: str = "tr",
+        scoring: str = "v2", shuffle: bool = False, instruction_language: str = "tr",
         max_answer_tokens: int = 8, answer_mass_threshold: float = 0.5):
     """Run zero-shot or few-shot calibration and write one JSON per run."""
     import json

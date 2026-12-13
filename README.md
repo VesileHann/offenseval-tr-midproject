@@ -69,7 +69,7 @@ Gemma-2-9B **0.777 ± 0.005**, Qwen3-8B **0.724 ± 0.007**, Qwen3-14B
 | TF-IDF + LR | 0.557 ± 0.020 | 0.613 ± 0.015 | 0.673 ± 0.009 | 0.727 ± 0.005 | 0.763 |
 
 10 runs at 250/750/2,000 labels, 3 at 6,000/30,000. At 750 labels BERTurk is
-above Qwen3-8B and Gemma-2-9B (the two LLMs named in the proposal) and below
+above Qwen3-8B but below Gemma-2-9B (the two LLMs named in the proposal),
 Qwen3-14B and Gemma-4-12B on dev. Ablation A: BERTurk − XLM-R = +0.097 (paired
 bootstrap over dev tweets, 95% CI [+0.080, +0.116]; both thresholded at 0.5).
 
@@ -188,7 +188,7 @@ uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
 uv run python scripts/run_llm.py --model gemma-2-9b --mode fewshot --runs 3 --batch 4 --scoring v2 --instruction-language en
 uv run python scripts/contamination_check.py --models gemma-2-9b qwen3-8b qwen3-14b gemma-4-12b --limit 100 --batch 4
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
-uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
+uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v1
 uv run python scripts/run_llm_test.py --model gemma-4-12b --mode fewshot --runs 1 2 3 --batch 4 --scoring v2
 uv run python scripts/evaluate_test.py
 uv run python scripts/collect_results.py
