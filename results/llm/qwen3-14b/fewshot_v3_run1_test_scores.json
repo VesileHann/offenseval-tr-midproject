@@ -1,0 +1,22 @@
+{
+  "model": "qwen3-14b",
+  "mode": "fewshot",
+  "run": 1,
+  "scoring": "v3",
+  "shuffled_examples": false,
+  "threshold": 7.17719841003418,
+  "n_test": 3528,
+  "load_s": 13.295405149459839,
+  "test_s": 1514.572862148285,
+  "test_tokens": 2127704,
+  "gpu": "NVIDIA L4",
+  "test_option_mass": {
+    "median_log": 0.0014338938053697348,
+    "share_below_0.5": 0.0
+  },
+  "answer_mass_threshold": 0.5,
+  "max_answer_tokens": 8,
+  "answer_positions": {
+    "0": 3528
+  }
+}

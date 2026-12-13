@@ -1,0 +1,22 @@
+{
+  "model": "gemma-4-12b",
+  "mode": "fewshot",
+  "run": 3,
+  "scoring": "v3",
+  "shuffled_examples": false,
+  "threshold": -3.1958351135253906,
+  "n_test": 3528,
+  "load_s": 48.96246099472046,
+  "test_s": 1151.5509629249573,
+  "test_tokens": 1762684,
+  "gpu": "NVIDIA L4",
+  "test_option_mass": {
+    "median_log": -0.016837231814861298,
+    "share_below_0.5": 0.0
+  },
+  "answer_mass_threshold": 0.5,
+  "max_answer_tokens": 8,
+  "answer_positions": {
+    "0": 3528
+  }
+}

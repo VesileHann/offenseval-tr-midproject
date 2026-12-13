@@ -2,9 +2,9 @@
 
 Team 10 · CSE 484 / CSE 654 Natural Language Processing · Fall 2026
 
-This repository contains the code, fixed data splits, saved predictions, error
-audit, reproduction scripts and final paper for our project on Turkish offensive
-language identification.
+This repository contains the code, fixed data splits, frozen-test predictions,
+error audit, reproduction scripts and final paper for our project on Turkish
+offensive language identification.
 
 We ask whether fine-tuning BERTurk beats an open LLM that uses the same 750
 labels (8 as prompt examples and the other 742 to choose its decision
@@ -139,13 +139,15 @@ scripts/                  thin command-line entry points
   collect_results.py      aggregate results/summary.json
 results/
   baseline/               curves, ids, subsets, test predictions
-  llm/<model>/            one JSON + score CSVs per run
+  llm/<model>/            run JSON + frozen-test score CSV; v3 adds cal/dev CSVs where saved
   finetune/<model>/       one JSON + dev/test score CSV per run
   errors/                 dev errors and audit
   diagnostics/             option-token diagnostics for the v1/v2 scoring check
   contamination/           first-100 test-tweet generation check
   figures/                 deck figures
-  summary.json            every number used in the report
+  summary.json            every v2 number used in the report
+  test_summary.json       frozen-test v2 summary and paired comparisons
+  test_summary_v3.json    post-hoc v3 test summary
   zero_shot_diagnostics.json why calibration helps some models more
   timing_tfidf.json       CPU fit and predict times
   timing_from_logs.json   GPU pass times parsed from run logs
