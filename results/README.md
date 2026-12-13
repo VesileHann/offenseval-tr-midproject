@@ -17,7 +17,7 @@
 | `contamination/` | First-100 test-tweet generation check: exact completion, parsed A/B label, agreement and no verbatim copy |
 | `ablation_b_summary.json` | English-instruction ablation B on dev (3 runs) and its paired interval |
 | `test_summary.json` | Frozen-test v2 macro-F1, bootstrap intervals and the pre-specified paired comparisons |
-| `test_summary_v3.json` | v3 multi-token frozen-test summary, written by `scripts/evaluate_test.py --scoring v3`; post-hoc robustness check reported in the paper, kept separate from v2 |
+| `test_summary_v3.json` | v3 multi-token frozen-test summary, written by `scripts/evaluate_test.py --scoring v3`; post-hoc robustness check kept separate from the v2 results and not used in the paper |
 | `tau0_test_check.json` | Post-hoc: v2 LLM test macro-F1 at the default threshold τ = 0 vs. calibrated (`scripts/tau0_test_check.py`) |
 | `zero_shot_diagnostics.json` | Zero-shot thresholds and score distributions: F1 at 0, best threshold, ROC-AUC |
 | `figures/` | Figures used in the deck |
