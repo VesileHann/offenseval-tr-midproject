@@ -23,6 +23,11 @@ def _llm_group_key(run: dict) -> str:
     return key
 
 
+def _summary_run(run: dict) -> bool:
+    """v3 has its own summary; keep it out of results/summary.json."""
+    return run.get("scoring", "v1") != "v3"
+
+
 def main():
     root = "results"
     dev = json.load(open(f"{root}/baseline/dev_curve.json"))
@@ -49,6 +54,8 @@ def main():
         if path.endswith("_test_scores.json"):
             continue
         run = json.load(open(path))
+        if not _summary_run(run):
+            continue
         groups[_llm_group_key(run)].append(run)
     for key, runs in groups.items():
         values = [r["dev_macro_f1"] for r in runs]

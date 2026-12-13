@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Fine-tuning vs threshold-calibrated open LLMs for Turkish offensive language with 750 labels"
+title: "Same Labels, Different Uses: Fine-Tuning and Calibrated Prompting for Turkish Offensive Language"
 message: "If you use this code, please cite the repository and the project."
 type: software
 authors:

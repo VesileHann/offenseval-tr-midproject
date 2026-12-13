@@ -164,7 +164,7 @@ example, threshold or model.
   v2 scoring) writes `*_test_scores.csv`.
 - Fine-tuned test: the saved final-model P(OFF) scores are thresholded with the
   run's CV threshold.
-- Evaluation: `scripts/evaluate_test.py` computes macro-F1 and the pre-registered
+- Evaluation: `scripts/evaluate_test.py` computes macro-F1 and the pre-specified
   paired bootstrap; the test labels are read only there.
 
 The test-set decision uses BERTurk (10 runs) against Gemma-2-9B and Qwen3-8B

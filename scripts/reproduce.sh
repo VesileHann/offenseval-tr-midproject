@@ -14,11 +14,11 @@ if [[ "${1:-}" == "gpu" ]]; then
   : "${HF_TOKEN:?set HF_TOKEN to a Hugging Face token with access to the gated models}"
   for model in qwen3-8b gemma-2-9b; do
     $PY scripts/run_llm.py --model "$model" --mode fewshot  --runs 3 --batch 8 --scoring v2
-    $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8 --scoring v2
+    $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8 --scoring v1
   done
   for model in qwen3-14b gemma-4-12b; do
     $PY scripts/run_llm.py --model "$model" --mode fewshot  --runs 3 --batch 6 --scoring v2
-    $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8 --scoring v2
+    $PY scripts/run_llm.py --model "$model" --mode zeroshot --runs 1 --batch 8 --scoring v1
   done
   # Archived paper scorer is v2. Use --scoring v3 for the optional multi-token
   # extension; do not mix v2 and v3 runs in the same summary.

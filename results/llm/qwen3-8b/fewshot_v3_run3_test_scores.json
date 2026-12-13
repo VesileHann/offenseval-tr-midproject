@@ -1,0 +1,22 @@
+{
+  "model": "qwen3-8b",
+  "mode": "fewshot",
+  "run": 3,
+  "scoring": "v3",
+  "shuffled_examples": false,
+  "threshold": 7.18443489074707,
+  "n_test": 3528,
+  "load_s": 7.048214435577393,
+  "test_s": 967.8435685634613,
+  "test_tokens": 2424056,
+  "gpu": "",
+  "test_option_mass": {
+    "median_log": 0.0030150586972013116,
+    "share_below_0.5": 0.0
+  },
+  "answer_mass_threshold": 0.5,
+  "max_answer_tokens": 8,
+  "answer_positions": {
+    "0": 3528
+  }
+}
