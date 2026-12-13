@@ -1,7 +1,8 @@
 # Paper numbers (frozen test)
 
-Frozen after the method freeze. Numbers come from `results/test_summary.json`
-and `results/summary.json`; do not hand-edit either generated file.
+Frozen after the method freeze. Numbers come from `results/test_summary.json`,
+`results/test_summary_v3.json` and `results/summary.json`; do not hand-edit the
+generated files.
 
 ## Test macro-F1
 
@@ -77,6 +78,8 @@ order, cue, calibration labels, threshold rule and v2 scoring are fixed.
 v3 follows up to eight prefix tokens; on the final prompts it selects position 0
 in almost all cases. It was introduced after the v2 test results and is reported
 as a robustness check, not as a replacement for the pre-specified v2 result.
+Source: `results/llm/<model>/fewshot_v3_run{1,2,3}.json` for the development and
+calibration means; `results/test_summary_v3.json` for the test means.
 
 ## Contamination check (first 100 test tweets)
 

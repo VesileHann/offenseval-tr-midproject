@@ -16,7 +16,7 @@ Rebuild the Typst PDF from this directory:
 typst compile Team10_Research_Article_Draft_final.typ Team10_Research_Article_Draft_final_typst.pdf
 ```
 
-The template uses TeX Gyre Termes and TeX Gyre Cursor. On Ubuntu, install them with `sudo apt install tex-gyre`.
+The template uses TeX Gyre Termes and TeX Gyre Termes Math. On Ubuntu, install them with `sudo apt install tex-gyre`.
 
 The archived mid-project deck is a self-contained fixed-stage HTML file (works
 offline after fonts cache); the PDF is its print rendering.

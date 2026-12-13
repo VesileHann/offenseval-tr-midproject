@@ -606,7 +606,7 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
 
 #heading(level: 1, numbering: none)[Reproducibility Statement]
 
-#text("We release our code, the data split, the data hash, the label subsets, the saved scores and predictions, and scripts that run the main experiments and regenerate the summary tables from the saved predictions, at https://github.com/paysis/offenseval-tr-midproject. Appendix B lists all hyperparameters. Section V-A reports the compute used and explains the number of runs per system (10 for fine-tuning with up to 2,000 labels, 3 otherwise), which was limited by our compute budget; with more compute, the same scripts can be run with more seeds.")
+#text("We release our code, the data split, the data hash, the label subsets, the archived frozen-test scores and predictions, the v3 run files, and the run metadata (threshold, calibration and development F1, option mass), together with scripts that run the main experiments and regenerate the summary tables from the saved predictions, at https://github.com/paysis/offenseval-tr-midproject. Appendix B lists all hyperparameters. Section V-A reports the compute used and explains the number of runs per system (10 for fine-tuning with up to 2,000 labels, 3 otherwise), which was limited by our compute budget; with more compute, the same scripts can be run with more seeds.")
 
 #heading(level: 1, numbering: none)[References]
 

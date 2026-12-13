@@ -49,8 +49,10 @@ uv run python scripts/collect_results.py
 uv run python scripts/evaluate_test.py --scoring v3 --out results/test_summary_v3.json
 ```
 
-Each run writes one JSON and one score CSV under `results/llm/<model>/`. A lost
-Colab session therefore costs one run, not the experiment.
+Each run writes one JSON and its score CSVs under `results/llm/<model>/`. A lost
+Colab session therefore costs one run, not the experiment. The archived v3 runs
+are under `results/llm/<model>/fewshot_v3_run*`, and the v3 test summary is
+`results/test_summary_v3.json`.
 
 ### Colab session policy
 
