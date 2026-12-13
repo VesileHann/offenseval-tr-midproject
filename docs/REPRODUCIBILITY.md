@@ -42,7 +42,7 @@ uv pip install -e ".[llm]"
 uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
 # Archived paper scorer:
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
-uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
+uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v1
 # Optional multi-token scorer:
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v3
 uv run python scripts/collect_results.py

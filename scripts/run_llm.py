@@ -12,10 +12,10 @@ def main():
     ap.add_argument("--mode", default="fewshot", choices=("fewshot", "zeroshot"))
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--start-run", type=int, default=1)
-    ap.add_argument("--scoring", choices=["v1", "v2", "v3"], default="v3",
+    ap.add_argument("--scoring", choices=["v1", "v2", "v3"], default="v2",
                     help="v1 = archived first-user-turn scoring; v2 = assistant-turn prefix, "
-                         "A/' A' variants, fp32 option logits; v3 = v2 plus multi-token "
-                         "answer search")
+                         "A/' A' variants, fp32 option logits (default); v3 = v2 plus "
+                         "multi-token answer search")
     ap.add_argument("--max-answer-tokens", type=int, default=8,
                     help="v3: maximum prefix tokens before the A/B answer")
     ap.add_argument("--answer-mass-threshold", type=float, default=0.5,

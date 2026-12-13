@@ -19,7 +19,7 @@ def main():
     ap.add_argument("--model", required=True, choices=sorted(llm.MODEL_IDS))
     ap.add_argument("--mode", default="fewshot", choices=("fewshot", "zeroshot"))
     ap.add_argument("--runs", type=int, nargs="+", default=[1, 2, 3])
-    ap.add_argument("--scoring", default="v3", choices=("v1", "v2", "v3"))
+    ap.add_argument("--scoring", default="v2", choices=("v1", "v2", "v3"))
     ap.add_argument("--max-answer-tokens", type=int, default=8)
     ap.add_argument("--answer-mass-threshold", type=float, default=0.5)
     ap.add_argument("--shuffle", action="store_true")
