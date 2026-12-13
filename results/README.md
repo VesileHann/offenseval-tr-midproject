@@ -10,14 +10,14 @@
 | `baseline/subsets.csv` | Shared training subsets, size × subset × id |
 | `errors/dev_errors.tsv` | All 275 dev errors |
 | `errors/audit.json` | 60-error audit: categories, counts, one example each |
-| `llm/<model>/` | One JSON plus dev and calibration score CSVs per run; v2 files add a `_v2` tag and `log_option_mass`; the JSON has the threshold, scoring version and F1, plus timing where the run recorded it |
+| `llm/<model>/` | One JSON per run, plus dev and calibration score CSVs where uploaded (v2 calibration CSVs and most v2 dev CSVs are not committed yet); v2 files add a `_v2` tag and `log_option_mass`; the JSON has the threshold, scoring version and F1, plus timing where the run recorded it |
 | `llm/<model>/*_test_scores.csv` | Frozen-test scores and predictions, written after the method freeze; no test labels |
 | `finetune/<model>/` | One JSON plus dev and test score CSVs per fine-tuning run (BERTurk, XLM-R-base); 750-label CV runs add `_cv_oof.csv` and `threshold_method: "cv"` |
 | `diagnostics/` | Per-model option-token diagnostics: v1/v2 prompt, BOS count, top tokens and option mass |
 | `contamination/` | First-100 test-tweet generation check: exact completion, parsed A/B label, agreement and no verbatim copy |
 | `ablation_b_summary.json` | English-instruction ablation B on dev (3 runs) and its paired interval |
-| `test_summary.json` | Frozen-test v2 macro-F1, bootstrap intervals and the pre-registered paired comparisons |
-| `test_summary_v3.json` | v3 multi-token frozen-test summary; kept separate from v2 |
+| `test_summary.json` | Frozen-test v2 macro-F1, bootstrap intervals and the pre-specified paired comparisons |
+| `test_summary_v3.json` | v3 multi-token frozen-test summary, written by `scripts/evaluate_test.py --scoring v3`; post hoc, not used in the paper; not committed yet |
 | `zero_shot_diagnostics.json` | Zero-shot thresholds and score distributions: F1 at 0, best threshold, ROC-AUC |
 | `figures/` | Figures used in the deck |
 | `timing_tfidf.json`, `timing_from_logs.json` | CPU latency and per-pass GPU throughput |

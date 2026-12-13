@@ -16,7 +16,7 @@ and `results/summary.json`; do not hand-edit either generated file.
 
 ## Formal comparison
 
-Pre-registered rule: BERTurk’s mean must be at least 0.02 above the LLM’s mean
+Pre-specified rule: BERTurk’s mean must be at least 0.02 above the LLM’s mean
 and the one-sided 95% paired-bootstrap lower bound must be above zero.
 
 | Comparison | Gap | One-sided lower 95% | Win rate | Rule |
@@ -76,7 +76,7 @@ order, cue, calibration labels, threshold rule and v2 scoring are fixed.
 
 v3 follows up to eight prefix tokens; on the final prompts it selects position 0
 in almost all cases. It was introduced after the v2 test results and is reported
-as a robustness check, not as a replacement for the pre-registered v2 result.
+as a robustness check, not as a replacement for the pre-specified v2 result.
 
 ## Contamination check (first 100 test tweets)
 

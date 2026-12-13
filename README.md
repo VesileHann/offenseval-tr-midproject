@@ -25,7 +25,7 @@ results are below; the archived v1 dev table further down is kept for the record
 | Qwen3-14B, v2 + system prompt | 0.764 ± 0.007 | 3 |
 | Gemma-4-12B, v2 | 0.793 ± 0.017 | 3 |
 
-The pre-registered 0.02-gap rule **fails against Gemma-2-9B** (BERTurk − Gemma =
+The pre-specified 0.02-gap rule **fails against Gemma-2-9B** (BERTurk − Gemma =
 −0.009; one-sided 95% lower bound −0.022) and **passes against Qwen3-8B**
 (BERTurk − Qwen = +0.044; lower +0.031). The formal answer is therefore **no**:
 BERTurk beats Qwen3-8B but not Gemma-2-9B. The extras also sit above BERTurk:
@@ -37,15 +37,18 @@ against **0.7773 ± 0.0050** for Turkish (difference −0.0002, 95% interval
 [−0.0089, +0.0083]; no measurable effect). On the first 100 test tweets, a
 zero-shot generation check found an A/B label for 100/100 after optional Markdown
 emphasis and no verbatim test tweet; agreement was 65/100 (Gemma-2-9B), 74/100
-(Qwen3-8B), 77/100 (Qwen3-14B) and 85/100 (Gemma-4-12B). See Sections 6.8–6.9 of
+(Qwen3-8B), 77/100 (Qwen3-14B) and 85/100 (Gemma-4-12B). See Sections VI-H–VI-I of
 the paper and `results/contamination/summary.json`.
 
-## Key results (dev, 1,756 tweets)
+## Development results (dev, 1,756 tweets)
 
-The table below is the archived v1 LLM scoring. The final v2 dev means are
+Final v2 dev means are
 Gemma-2-9B **0.777 ± 0.005**, Qwen3-8B **0.724 ± 0.007**, Qwen3-14B
 **0.778 ± 0.006**, Gemma-4-12B **0.777 ± 0.012**, and BERTurk-750
 **0.767 ± 0.015**; the test table above is authoritative.
+
+<details>
+<summary>Archived v1 LLM scoring (superseded by v2; kept for the record)</summary>
 
 | System | Zero-shot | Calibrated | Calibration Δ | Runs |
 |---|---:|---:|---:|---:|
@@ -53,7 +56,9 @@ Gemma-2-9B **0.777 ± 0.005**, Qwen3-8B **0.724 ± 0.007**, Qwen3-14B
 | Qwen3-8B | 0.162 | 0.628 ± 0.034 | +0.466 | 3 |
 | Gemma-2-9B | 0.412 | 0.500 ± 0.048 | +0.088 | 3 |
 | Qwen3-14B | 0.171 | **0.773 ± 0.009** | +0.602 | 3 |
-| **Gemma-4-12B** | **0.763** | **0.790 ± 0.007** | +0.027 | 3 |
+| Gemma-4-12B | 0.763 | 0.790 ± 0.007 | +0.027 | 3 |
+
+</details>
 
 **Fine-tuning arm (dev):**
 
@@ -93,8 +98,8 @@ frozen and reported above.
   `docs/METHOD.md`.
 - **Protocol:** macro-F1; 10 BERTurk runs at 250/750/2,000 labels and 3 at
   6,000/30,000; 3 few-shot runs per model and 1 zero-shot run; paired bootstrap with
-  10,000 resamples; a gap counts only if it is at least 0.02 and BERTurk wins on
-  at least 95% of resamples.
+  10,000 resamples; BERTurk counts as better only if its mean gap is at least
+  0.02 and the one-sided 95% lower bound of the bootstrap gap is above 0.
 
 ## Throughput (one L4, 4-bit)
 
@@ -192,23 +197,6 @@ Models: `qwen3-8b`, `gemma-2-9b`, `qwen3-14b`, `gemma-4-12b`,
 dev and calibration score CSVs, so a lost session costs one run, not the
 experiment.
 
-### Colab cleanup policy
-
-Name every Colab instance with the project prefix, for example
-`offenseval-tr-v3` or `offenseval-tr-speed`. Do not reuse names from other
-projects. **Stop the instance as soon as the job and its artifact download are
-finished**:
-
-```bash
-colab stop -s offenseval-tr-v3
-colab sessions                  # must not list the project session
-```
-
-`colab run` releases its VM automatically; `colab new` sessions must be stopped
-explicitly. An idle session burns compute units even when the notebook is not
-executing. Remove any uploaded token file before stopping, and never leave a
-remote GPU allocated overnight.
-
 ### Fine-tuning arm (GPU)
 
 ```bash
@@ -223,7 +211,7 @@ One run at 750 labels takes about 35 s of training on an L4; one at 30,000
 took 1,657 to 1,724 s (about 29 minutes) because the three runs shared one
 L4. Alone, a run takes about 11 minutes (7,500 updates at the 0.087 s/update
 measured at 750 labels). Test predictions are saved in `*_test_scores.csv`
-but not scored.
+and scored by `scripts/evaluate_test.py` (see `results/test_summary.json`).
 
 ## Contributing
 
@@ -237,8 +225,8 @@ reproducible.
   Çöltekin, LREC 2020. Annotations are CC BY 2.0; the tweets remain subject
   to Twitter/X terms. The data is not redistributed here.
 - **Code:** MIT (see `LICENSE`).
-- **Model licences:** Qwen3 (Apache 2.0), Gemma 2/4 (Apache 2.0; Gemma 2 access
-  is gated on Hugging Face).
+- **Model licences:** Qwen3 (Apache 2.0), Gemma 2 (Gemma Terms of Use; access is gated
+  on Hugging Face), Gemma 4 (Apache 2.0).
 
 ## Team
 
@@ -254,7 +242,7 @@ repository and was checked by the team.
 
 ```bibtex
 @misc{team10_offensevaltr_2026,
-  title  = {Fine-tuning vs threshold-calibrated open LLMs for Turkish offensive language with 750 labels},
+  title  = {Same Labels, Different Uses: Fine-Tuning and Calibrated Prompting for Turkish Offensive Language},
   author = {Han, Vesile and G{\"o}ztepeli, G{\"u}rkan and U{\u{g}}ur, Mert and G{\"o}k{\c{c}}ek, Utku},
   year   = {2026},
   note   = {CSE 484 / CSE 654 project, Team 10}
