@@ -63,3 +63,20 @@ uv run python scripts/collect_results.py
 Agents must follow the same rules. In a PR description, include the exact
 commands run and their final output. Do not rewrite `main`, do not amend someone
 else's commits, and do not add generated files that the scripts can rebuild.
+
+## Colab cleanup policy
+
+Name every Colab instance with the project prefix, for example
+`offenseval-tr-v3` or `offenseval-tr-speed`. Do not reuse names from other
+projects. **Stop the instance as soon as the job and its artifact download are
+finished**:
+
+```bash
+colab stop -s offenseval-tr-v3
+colab sessions                  # must not list the project session
+```
+
+`colab run` releases its VM automatically; `colab new` sessions must be stopped
+explicitly. An idle session burns compute units even when the notebook is not
+executing. Remove any uploaded token file before stopping, and never leave a
+remote GPU allocated overnight.

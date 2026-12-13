@@ -13,8 +13,9 @@ Frozen on 8 December 2026, before any method test label was read.
   labels, `--scoring v2`, three few-shot runs each. Qwen3 runs include the
   Turkish system instruction because without it Qwen3 emits Markdown `**` and
   the option mass collapses to 0.37%; Gemma-2 uses the validated user-only
-  prompt. This scaffold difference is recorded in every run JSON
-  (`use_system`).
+  prompt. This scaffold difference is recorded in the run JSON as
+  `use_system`. The archived Gemma-2-9B v2 JSONs predate this field; a missing
+  `use_system` means the user-only prompt (no system message).
 - **Qwen3-14B / Gemma-4-12B** (extra analysis): same protocol, three runs.
 
 ## Frozen scoring
@@ -32,7 +33,7 @@ numbers. See `docs/METHOD.md`.
    seed and threshold. Test labels are not used.
 2. Apply the saved BERTurk CV threshold to the saved final-model P(OFF) scores.
 3. Run `scripts/evaluate_test.py` once. It reads test labels only for the final
-   macro-F1 and the pre-registered paired bootstrap (10,000 resamples).
+   macro-F1 and the pre-specified paired bootstrap (10,000 resamples).
 
 The formal rule is unchanged: BERTurk's mean over 10 runs must be at least 0.02
 above the LLM's mean over 3 runs and the one-sided 95% bootstrap lower bound must

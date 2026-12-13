@@ -1,0 +1,98 @@
+{
+  "gemma-2-9b": {
+    "runs": [
+      {
+        "file": "results/llm/gemma-2-9b/fewshot_v2_run1_test_scores.csv",
+        "macro_f1_tau0": 0.7686145173514938,
+        "macro_f1_calibrated": 0.7758899539570647,
+        "share_off_tau0": 0.26587301587301587
+      },
+      {
+        "file": "results/llm/gemma-2-9b/fewshot_v2_run2_test_scores.csv",
+        "macro_f1_tau0": 0.6621955788684901,
+        "macro_f1_calibrated": 0.773058516738204,
+        "share_off_tau0": 0.46201814058956914
+      },
+      {
+        "file": "results/llm/gemma-2-9b/fewshot_v2_run3_test_scores.csv",
+        "macro_f1_tau0": 0.6885197922001902,
+        "macro_f1_calibrated": 0.7629992802456276,
+        "share_off_tau0": 0.42403628117913833
+      }
+    ],
+    "mean_tau0": 0.7064432961400581,
+    "mean_calibrated": 0.7706492503136321
+  },
+  "qwen3-8b": {
+    "runs": [
+      {
+        "file": "results/llm/qwen3-8b/fewshot_v2_run1_test_scores.csv",
+        "macro_f1_tau0": 0.7018348581354952,
+        "macro_f1_calibrated": 0.7192091304786143,
+        "share_off_tau0": 0.32851473922902497
+      },
+      {
+        "file": "results/llm/qwen3-8b/fewshot_v2_run2_test_scores.csv",
+        "macro_f1_tau0": 0.7180380490096296,
+        "macro_f1_calibrated": 0.72220413322863,
+        "share_off_tau0": 0.15759637188208617
+      },
+      {
+        "file": "results/llm/qwen3-8b/fewshot_v2_run3_test_scores.csv",
+        "macro_f1_tau0": 0.6769725262110661,
+        "macro_f1_calibrated": 0.7114002145047535,
+        "share_off_tau0": 0.3764172335600907
+      }
+    ],
+    "mean_tau0": 0.698948477785397,
+    "mean_calibrated": 0.7176044927373327
+  },
+  "qwen3-14b": {
+    "runs": [
+      {
+        "file": "results/llm/qwen3-14b/fewshot_v2_run1_test_scores.csv",
+        "macro_f1_tau0": 0.7664202816955861,
+        "macro_f1_calibrated": 0.7646494777147443,
+        "share_off_tau0": 0.21825396825396826
+      },
+      {
+        "file": "results/llm/qwen3-14b/fewshot_v2_run2_test_scores.csv",
+        "macro_f1_tau0": 0.7710279260678465,
+        "macro_f1_calibrated": 0.7707197964924659,
+        "share_off_tau0": 0.21485260770975056
+      },
+      {
+        "file": "results/llm/qwen3-14b/fewshot_v2_run3_test_scores.csv",
+        "macro_f1_tau0": 0.7585097132859072,
+        "macro_f1_calibrated": 0.7566778900112233,
+        "share_off_tau0": 0.23100907029478457
+      }
+    ],
+    "mean_tau0": 0.7653193070164467,
+    "mean_calibrated": 0.7640157214061446
+  },
+  "gemma-4-12b": {
+    "runs": [
+      {
+        "file": "results/llm/gemma-4-12b/fewshot_v2_run1_test_scores.csv",
+        "macro_f1_tau0": 0.7879581021322843,
+        "macro_f1_calibrated": 0.7955100139729856,
+        "share_off_tau0": 0.14909297052154194
+      },
+      {
+        "file": "results/llm/gemma-4-12b/fewshot_v2_run2_test_scores.csv",
+        "macro_f1_tau0": 0.8024193548387097,
+        "macro_f1_calibrated": 0.8081188373065388,
+        "share_off_tau0": 0.21882086167800455
+      },
+      {
+        "file": "results/llm/gemma-4-12b/fewshot_v2_run3_test_scores.csv",
+        "macro_f1_tau0": 0.7642264197902138,
+        "macro_f1_calibrated": 0.7751147373788883,
+        "share_off_tau0": 0.1320861678004535
+      }
+    ],
+    "mean_tau0": 0.7848679589204025,
+    "mean_calibrated": 0.7929145295528043
+  }
+}

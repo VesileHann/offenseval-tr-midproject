@@ -9,8 +9,14 @@ The v1 LLM runs are archived and kept separate because they measured the wrong
 answer tokens. The archived paper uses v2 scoring (assistant-turn answer prefix,
 letter-token variants, one BOS, fp32 option logits), the Qwen3 system instruction
 when needed, and a 5-fold-CV threshold for BERTurk-750. All primary and
-scale-check test runs are complete. v3 multi-token scoring is implemented as an
-optional extension; it does not replace the primary v2 results.
+scale-check test runs are complete. v3 multi-token scoring is implemented and
+archived as an optional extension; it does not replace the primary v2 results.
+The v3 run files are under `results/llm/<model>/fewshot_v3_run*` and the test
+summary is `results/test_summary_v3.json`.
+
+The calibration score CSVs for the main v2 runs and most of their dev score CSVs
+were not retained; each v2 run JSON still records its threshold, calibration F1
+and development F1.
 
 Token diagnostic on 10 Gemma-2-9B calibration prompts
 (`results/diagnostics/option_tokens_gemma-2-9b.json`):
@@ -68,7 +74,10 @@ for an answer that appears after Markdown or an answer cue. On development, v3
 scores **0.725 ± 0.007** for Qwen3-8B and **0.776 ± 0.004** for Gemma-2-9B,
 close to v2 (0.724 and 0.777). A three-run v3 test pass for Qwen3-8B scores
 **0.719 ± 0.005** and Gemma-2-9B scores **0.770 ± 0.005**. The same v3 check on the two scale-check models gives **0.764 ± 0.006** for Qwen3-14B and **0.796 ± 0.018** for Gemma-4-12B on test (dev **0.778 ± 0.007** and **0.774 ± 0.014**). These are
-post-hoc checks; the pre-registered v2 result remains primary.
+post-hoc checks; the pre-specified v2 result remains primary, and the paper does
+not report the v3 numbers. The run files are
+`results/llm/<model>/fewshot_v3_run*`; the test summary is
+`results/test_summary_v3.json`.
 
 ## Frozen-test baseline
 
@@ -94,11 +103,11 @@ Test curve means at 250 / 750 / 2,000 / 6,000 / 30,000: 0.549 / 0.620 / 0.677 /
 BERTurk's CV thresholds vary by seed (0.014–0.602); the archived final-model
 P(OFF) scores are unchanged, only the decision rule is calibrated.
 
-**Pre-registered comparison vs Gemma:** BERTurk − Gemma = **−0.009**, one-sided
+**Pre-specified comparison vs Gemma:** BERTurk − Gemma = **−0.009**, one-sided
 95% lower bound **−0.022**, BERTurk wins on 11.4% of bootstrap resamples. The
 0.02-gap rule **fails**.
 
-**Pre-registered comparison vs Qwen3-8B:** BERTurk − Qwen = **+0.044**, one-sided
+**Pre-specified comparison vs Qwen3-8B:** BERTurk − Qwen = **+0.044**, one-sided
 95% lower bound **+0.031**, BERTurk wins on 100% of bootstrap resamples. The
 0.02-gap rule **passes**.
 
@@ -180,8 +189,9 @@ is not runnable there.
 ## Status
 
 All primary analyses, Ablation A, Ablation B, the contamination check, frozen
-test scoring and the paired bootstrap are complete. v3 is implemented as an
-optional multi-token scorer; no archived result has been silently replaced.
+test scoring and the paired bootstrap are complete. v3 is archived as an
+optional multi-token scorer (`results/test_summary_v3.json`); no archived result
+has been silently replaced.
 
 ## Ablation B: instruction language
 

@@ -1,0 +1,25 @@
+{
+  "model": "gemma-2-9b",
+  "mode": "fewshot",
+  "run": 3,
+  "scoring": "v3",
+  "shuffled_examples": false,
+  "threshold": 4.270379543304443,
+  "n_test": 3528,
+  "load_s": 8.39909553527832,
+  "test_s": 1036.9608058929443,
+  "test_tokens": 1989124,
+  "gpu": "NVIDIA L4",
+  "test_option_mass": {
+    "median_log": -0.2444119229912758,
+    "share_below_0.5": 0.03798185941043084
+  },
+  "answer_mass_threshold": 0.5,
+  "max_answer_tokens": 8,
+  "answer_positions": {
+    "0": 3475,
+    "1": 7,
+    "3": 45,
+    "7": 1
+  }
+}

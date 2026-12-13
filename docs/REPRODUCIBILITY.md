@@ -42,15 +42,17 @@ uv pip install -e ".[llm]"
 uv run python scripts/diagnose_option_tokens.py --model gemma-2-9b --n 20
 # Archived paper scorer:
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
-uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v2
+uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v1
 # Optional multi-token scorer:
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v3
 uv run python scripts/collect_results.py
 uv run python scripts/evaluate_test.py --scoring v3 --out results/test_summary_v3.json
 ```
 
-Each run writes one JSON and one score CSV under `results/llm/<model>/`. A lost
-Colab session therefore costs one run, not the experiment.
+Each run writes one JSON and its score CSVs under `results/llm/<model>/`. A lost
+Colab session therefore costs one run, not the experiment. The archived v3 runs
+are under `results/llm/<model>/fewshot_v3_run*`, and the v3 test summary is
+`results/test_summary_v3.json`.
 
 ### Colab session policy
 

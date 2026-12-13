@@ -18,3 +18,10 @@ def test_llm_groups_do_not_mix_scoring_or_shuffle():
     assert key({**base, "scoring": "v2"}) == "gemma-2-9b_fewshot_v2"
     assert key({**base, "scoring": "v2", "shuffled_examples": True}) == "gemma-2-9b_fewshot_v2_shuf"
     assert key({**base, "shuffled_examples": True}) == "gemma-2-9b_fewshot_shuf"
+
+
+def test_v3_runs_are_kept_out_of_summary():
+    include = _module()._summary_run
+    assert include({"scoring": "v1"})
+    assert include({"scoring": "v2"})
+    assert not include({"scoring": "v3"})
