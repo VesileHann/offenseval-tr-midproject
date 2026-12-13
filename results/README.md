@@ -18,6 +18,7 @@
 | `ablation_b_summary.json` | English-instruction ablation B on dev (3 runs) and its paired interval |
 | `test_summary.json` | Frozen-test v2 macro-F1, bootstrap intervals and the pre-specified paired comparisons |
 | `test_summary_v3.json` | v3 multi-token frozen-test summary, written by `scripts/evaluate_test.py --scoring v3`; post hoc, not used in the paper; not committed yet |
+| `tau0_test_check.json` | Post-hoc: v2 LLM test macro-F1 at the default threshold τ = 0 vs. calibrated (`scripts/tau0_test_check.py`) |
 | `zero_shot_diagnostics.json` | Zero-shot thresholds and score distributions: F1 at 0, best threshold, ROC-AUC |
 | `figures/` | Figures used in the deck |
 | `timing_tfidf.json`, `timing_from_logs.json` | CPU latency and per-pass GPU throughput |
