@@ -54,6 +54,18 @@ Qwen3-8B (0.718) is the only LLM below it.
 - BERTurk-750 threshold: 5-fold out-of-fold threshold on the same 750 tweets.
 - Test labels were read only in `scripts/evaluate_test.py`.
 
+## v2 calibration check (archived scores)
+
+| Model | Calibration AUC | Dev F1, τ = 0 | Dev F1, calibrated |
+|---|---:|---:|---:|
+| Gemma-2-9B | 0.867 | 0.704 | 0.777 |
+| Qwen3-8B | 0.832 | 0.699 | 0.724 |
+| Qwen3-14B | 0.874 | 0.774 | 0.778 |
+| Gemma-4-12B | 0.882 | 0.761 | 0.777 |
+
+AUC is on the 742 calibration tweets; dev F1 is the mean over three runs.
+Source: `results/llm/<model>/fewshot_v2_run*_{cal,dev}_scores.csv`.
+
 ## Ablation B (dev, Gemma-2-9B)
 
 | Instruction language | Macro-F1 | OFF F1 | NOT F1 | Runs |

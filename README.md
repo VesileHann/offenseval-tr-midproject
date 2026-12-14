@@ -139,7 +139,7 @@ scripts/                  thin command-line entry points
   collect_results.py      aggregate results/summary.json
 results/
   baseline/               curves, ids, subsets, test predictions
-  llm/<model>/            run JSON + frozen-test score CSV; v3 adds cal/dev CSVs where saved
+  llm/<model>/            run JSON + calibration/dev/test score CSVs; v3 where saved
   finetune/<model>/       one JSON + dev/test score CSV per run
   errors/                 dev errors and audit
   diagnostics/             option-token diagnostics for the v1/v2 scoring check
