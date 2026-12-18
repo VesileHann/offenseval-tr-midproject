@@ -24,12 +24,14 @@ results are below; the archived v1 dev table further down is kept for the record
 | Qwen3-8B, v2 + system prompt | 0.718 ± 0.006 | 3 |
 | Qwen3-14B, v2 + system prompt | 0.764 ± 0.007 | 3 |
 | Gemma-4-12B, v2 | 0.793 ± 0.017 | 3 |
+| Gemma-4-26B-A4B, v2 (NF4 expert packing) | 0.819 ± 0.009 | 3 |
 
 The pre-specified 0.02-gap rule **fails against Gemma-2-9B** (BERTurk − Gemma =
 −0.009; one-sided 95% lower bound −0.022) and **passes against Qwen3-8B**
 (BERTurk − Qwen = +0.044; lower +0.031). The formal answer is therefore **no**:
 BERTurk beats Qwen3-8B but not Gemma-2-9B. The extras also sit above BERTurk:
-Qwen3-14B 0.764 and Gemma-4-12B 0.793.
+Qwen3-14B 0.764, Gemma-4-12B 0.793 and the exploratory Gemma-4-26B-A4B
+0.819 (run with the NF4 MoE-expert packing hook).
 
 Ablation B keeps the Turkish examples, order and answer cue but translates the
 task instruction into English: Gemma-2-9B scores **0.7771 ± 0.0081** on dev,
@@ -37,15 +39,25 @@ against **0.7773 ± 0.0050** for Turkish (difference −0.0002, 95% interval
 [−0.0089, +0.0083]; no measurable effect). On the first 100 test tweets, a
 zero-shot generation check found an A/B label for 100/100 after optional Markdown
 emphasis and no verbatim test tweet; agreement was 65/100 (Gemma-2-9B), 74/100
-(Qwen3-8B), 77/100 (Qwen3-14B) and 85/100 (Gemma-4-12B). See Sections VI-H–VI-I of
+(Qwen3-8B), 77/100 (Qwen3-14B), 85/100 (Gemma-4-12B) and 85/100 (the exploratory
+Gemma-4-26B-A4B). See Sections VI-H–VI-J of
 the paper and `results/contamination/summary.json`.
+
+Ablation C (v3) replaces the single answer-position score with a short greedy
+multi-token prefix search and recalibrates the threshold. It stays close to v2
+and gives the same formal test decisions: dev 0.776/0.725/0.778/0.774 and test
+0.770/0.719/0.764/0.796 for Gemma-2-9B, Qwen3-8B, Qwen3-14B and Gemma-4-12B.
+For the exploratory Gemma-4-26B-A4B, every answer is at position 0, so v3 is
+identical to v2 (dev 0.825 ± 0.008, test 0.819 ± 0.009). See
+`results/test_summary_v3.json` and `docs/RESULTS.md`.
 
 ## Development results (dev, 1,756 tweets)
 
 Final v2 dev means are
 Gemma-2-9B **0.777 ± 0.005**, Qwen3-8B **0.724 ± 0.007**, Qwen3-14B
-**0.778 ± 0.006**, Gemma-4-12B **0.777 ± 0.012**, and BERTurk-750
-**0.767 ± 0.015**; the test table above is authoritative.
+**0.778 ± 0.006**, Gemma-4-12B **0.777 ± 0.012**, Gemma-4-26B-A4B
+**0.825 ± 0.008** (exploratory), and BERTurk-750 **0.767 ± 0.015**; the test
+table above is authoritative.
 
 <details>
 <summary>Archived v1 LLM scoring (superseded by v2; kept for the record)</summary>
@@ -91,9 +103,9 @@ frozen and reported above.
 - **LLM arm:** 4-bit NF4 open decoders. Turkish instructions, 8 labelled examples
   (4 offensive, 4 not), answer options A/B. The model does not write a free
   answer: the archived v2 runs read `log P(A) − log P(B)` at the first answer
-  position. The v3 scorer can additionally follow up to eight prefix tokens
-  until the A/B mass reaches 0.5 or the top token is A/B, so a leading Markdown
-  or answer-cue token does not hide the answer. The threshold maximises macro-F1
+  position. The v3 scoring ablation can additionally follow up to eight prefix
+  tokens until the A/B mass reaches 0.5 or the top token is A/B, so a leading
+  Markdown or answer-cue token does not hide the answer. The threshold maximises macro-F1
   on the other 742 labelled tweets and is applied once to dev. See
   `docs/METHOD.md`.
 - **Protocol:** macro-F1; 10 BERTurk runs at 250/750/2,000 labels and 3 at
@@ -111,11 +123,16 @@ frozen and reported above.
 | Gemma-2-9B, few-shot | 430 s | 4.1 tweets/s | — |
 | Qwen3-14B, few-shot | 644 s | 2.7 tweets/s | — |
 | Gemma-4-12B, few-shot | 579 s | 3.0 tweets/s | — |
+| Gemma-4-26B-A4B, few-shot (NF4 experts) | 460 s | 3.8 tweets/s | 20.6 GB |
 | Qwen3-14B, zero-shot | 180 s | 9.8 tweets/s | 10.7 GB |
 
 Few-shot scoring is 3 to 4 times slower than zero-shot because each prompt
-repeats eight examples (~600 tokens). Gemma-4-26B-A4B exceeds 22 GB on an L4
-and is not runnable on that device.
+repeats eight examples (~600 tokens). Gemma-4-26B-A4B needs roughly 48 GB of GPU
+memory with the stock bitsandbytes loader because its custom MoE expert
+parameters are not quantized by bitsandbytes. The `moe_quant.py` hook packs
+those experts in NF4 blocks, so the 26B model now loads on an L4 (about 20 GB
+peak VRAM at batch 16, about 140 s to load); it is archived as an additional
+exploratory model.
 
 ## Repository layout
 
@@ -125,6 +142,7 @@ src/offenseval_tr/        importable package
   metrics.py              macro-F1, bootstrap CI, paired bootstrap, threshold
   baselines.py            majority and TF-IDF + logistic regression
   llm.py                  prompt construction, 4-bit scoring, calibration
+  moe_quant.py            NF4 packing of Gemma-4-26B-A4B MoE expert weights for L4
   finetune.py             BERTurk / XLM-R fine-tuning on the shared subsets
 scripts/                  thin command-line entry points
   run_baseline.py         dev curve and saved split/subsets
@@ -147,7 +165,7 @@ results/
   figures/                 deck figures
   summary.json            every v2 number used in the report
   test_summary.json       frozen-test v2 summary and paired comparisons
-  test_summary_v3.json    post-hoc v3 test summary
+  test_summary_v3.json    Ablation C (v3) test summary
   zero_shot_diagnostics.json why calibration helps some models more
   timing_tfidf.json       CPU fit and predict times
   timing_from_logs.json   GPU pass times parsed from run logs
@@ -190,12 +208,14 @@ uv run python scripts/contamination_check.py --models gemma-2-9b qwen3-8b qwen3-
 uv run python scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
 uv run python scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v1
 uv run python scripts/run_llm_test.py --model gemma-4-12b --mode fewshot --runs 1 2 3 --batch 4 --scoring v2
+uv run python scripts/run_llm.py --model gemma-4-26b-a4b --mode fewshot --runs 3 --batch 16 --scoring v2
+uv run python scripts/run_llm_test.py --model gemma-4-26b-a4b --mode fewshot --runs 1 2 3 --batch 16 --scoring v2
 uv run python scripts/evaluate_test.py
 uv run python scripts/collect_results.py
 ```
 
 Models: `qwen3-8b`, `gemma-2-9b`, `qwen3-14b`, `gemma-4-12b`,
-`gemma-4-26b-a4b` (does not fit a 24 GB L4). A run writes one JSON plus its
+`gemma-4-26b-a4b` (uses the NF4 MoE-expert hook and fits an L4 at batch 16). A run writes one JSON plus its
 dev and calibration score CSVs, so a lost session costs one run, not the
 experiment.
 

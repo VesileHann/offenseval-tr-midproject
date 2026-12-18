@@ -9,10 +9,11 @@ The v1 LLM runs are archived and kept separate because they measured the wrong
 answer tokens. The archived paper uses v2 scoring (assistant-turn answer prefix,
 letter-token variants, one BOS, fp32 option logits), the Qwen3 system instruction
 when needed, and a 5-fold-CV threshold for BERTurk-750. All primary and
-scale-check test runs are complete. v3 multi-token scoring is implemented and
-archived as an optional extension; it does not replace the primary v2 results.
-The v3 run files are under `results/llm/<model>/fewshot_v3_run*` and the test
-summary is `results/test_summary_v3.json`.
+scale-check test runs are complete, including the exploratory Gemma-4-26B-A4B
+runs with NF4-packed MoE experts. v3 multi-token scoring is implemented and
+archived as the scoring ablation (Ablation C); it does not replace the primary v2
+results. The v3 run files are under `results/llm/<model>/fewshot_v3_run*` and the
+test summary is `results/test_summary_v3.json`.
 
 The v2 calibration, development and frozen-test score files are archived under
 `results/llm/<model>/`; each run JSON also records the threshold and F1 values.
@@ -48,10 +49,12 @@ Dev v2 rerun so far (calibration threshold chosen on 742 labels):
 | Qwen3-8B + system | 0.719 | 0.733 | 0.722 | **0.724 ± 0.007** | 2.39 / −0.96 / 6.06 |
 | Qwen3-14B + system | 0.782 | 0.772 | 0.782 | **0.778 ± 0.006** | 7.13 / 3.06 / 3.94 |
 | Gemma-4-12B | 0.790 | 0.775 | 0.767 | **0.777 ± 0.012** | −3.97 / 5.20 / −3.21 |
+| Gemma-4-26B-A4B (NF4 experts, exploratory) | 0.832 | 0.828 | 0.816 | **0.825 ± 0.008** | 4.98 / −2.05 / 4.94 |
 
 The v1 Gemma row (0.500 ± 0.048) is not comparable; it scored the bare letter
 tokens. The v2 dev means are Gemma-2 0.777, Qwen3-8B 0.724, Qwen3-14B 0.778,
-Gemma-4 0.777, and BERTurk-750 0.767. All test runs are complete.
+Gemma-4-12B 0.777, Gemma-4-26B-A4B 0.825 (exploratory), and BERTurk-750 0.767.
+All test runs are complete.
 
 Qwen3-8B exposed the same class of bug in its own formatting: without a system
 instruction, after `Cevap:` its top token is `Ġ**` at 99.7% and the option mass
@@ -66,15 +69,17 @@ method.
 | v2, no system | 0.37% | `Ġ**` 99.7% |
 | v2 + system | **100%** | `ĠB` 96.3% |
 
-**v3 multi-token extension.** `score_texts_multi` follows the model's greedy
-prefix for up to eight tokens and accepts the first position whose A/B option
-mass is at least 0.5 or whose top token is already A/B. This is the general fix
-for an answer that appears after Markdown or an answer cue. On development, v3
-scores **0.725 ± 0.007** for Qwen3-8B and **0.776 ± 0.004** for Gemma-2-9B,
-close to v2 (0.724 and 0.777). A three-run v3 test pass for Qwen3-8B scores
-**0.719 ± 0.005** and Gemma-2-9B scores **0.770 ± 0.005**. The same v3 check on the two scale-check models gives **0.764 ± 0.006** for Qwen3-14B and **0.796 ± 0.018** for Gemma-4-12B on test (dev **0.778 ± 0.007** and **0.774 ± 0.014**). These are
-post-hoc checks; the pre-specified v2 result remains primary, and the paper does
-not report the v3 numbers. The run files are
+**v3 multi-token scoring (Ablation C).** `score_texts_multi` follows the
+model's greedy prefix for up to eight tokens and accepts the first position
+whose A/B option mass is at least 0.5 or whose top token is already A/B. This is
+the general fix for an answer that appears after Markdown or an answer cue. On
+development, v3 scores **0.725 ± 0.007** for Qwen3-8B and **0.776 ± 0.004** for
+Gemma-2-9B, close to v2 (0.724 and 0.777). A three-run v3 test pass for Qwen3-8B
+scores **0.719 ± 0.005** and Gemma-2-9B scores **0.770 ± 0.005**. The same v3
+ablation on the two scale-check models gives **0.764 ± 0.006** for Qwen3-14B and
+**0.796 ± 0.018** for Gemma-4-12B on test (dev **0.778 ± 0.008** and
+**0.774 ± 0.014**). The pre-specified v2 result remains primary; the v3 ablation
+is reported separately in the paper and below. The run files are
 `results/llm/<model>/fewshot_v3_run*`; the test summary is
 `results/test_summary_v3.json`.
 
@@ -98,6 +103,7 @@ Test curve means at 250 / 750 / 2,000 / 6,000 / 30,000: 0.549 / 0.620 / 0.677 /
 | Qwen3-8B, v2 + system prompt | **0.718** | sd 0.006, 95% CI [0.702, 0.734] | 3 |
 | Qwen3-14B, v2 + system prompt | **0.764** | sd 0.007, 95% CI [0.747, 0.781] | 3 |
 | Gemma-4-12B, v2 | **0.793** | sd 0.017, 95% CI [0.777, 0.808] | 3 |
+| Gemma-4-26B-A4B, v2 (NF4 expert packing, exploratory) | **0.819** | sd 0.009, 95% CI [0.805, 0.833] | 3 |
 
 BERTurk's CV thresholds vary by seed (0.014–0.602); the archived final-model
 P(OFF) scores are unchanged, only the decision rule is calibrated.
@@ -115,9 +121,11 @@ Gemma-2-9B, the other proposal LLM.
 
 **Scale check (extra):** Qwen3-14B scores **0.764 ± 0.007** (BERTurk − Qwen3-14B =
 −0.003, lower −0.016, wins 0.376, fails) and Gemma-4-12B scores **0.793 ± 0.017**
-(BERTurk − Gemma-4 = −0.032, lower −0.044, wins 0.000, fails). Both extras are
-above BERTurk, consistent with the primary Gemma result: the 750-label fine-tune
-is not the strongest system at this budget.
+(BERTurk − Gemma-4 = −0.032, lower −0.044, wins 0.000, fails). The exploratory
+Gemma-4-26B-A4B, run with NF4 packing of its MoE expert tensors, scores
+**0.819 ± 0.009** (BERTurk − 26B = −0.0575, lower −0.0687, wins 0.000, fails).
+All three extras are above BERTurk, consistent with the primary Gemma result:
+the 750-label fine-tune is not the strongest system at this budget.
 
 ## Dev: no-fine-tuning arm (archived v1 scoring)
 
@@ -160,9 +168,11 @@ the 0.087 s/update measured at 750 labels).
   overtook it after calibration. Under v2, Gemma-2-9B (0.777) remains above
   Qwen3-8B (0.724); the v1 zero-shot numbers are archived and are not used in the
   final comparison.
-- Gemma-4-12B is the strongest no-fine-tuning system under v2: 0.777 dev and
-  0.793 test, above the full-data TF-IDF baseline. Its v1 zero-shot (0.763) and
-  calibrated (0.790) numbers are archived.
+- Gemma-4-12B is the strongest of the four original-scale no-fine-tuning systems
+  under v2: 0.777 dev and 0.793 test, above the full-data TF-IDF baseline. Its
+  v1 zero-shot (0.763) and calibrated (0.790) numbers are archived. The
+  exploratory Gemma-4-26B-A4B (NF4 MoE-expert packing) is higher still: 0.825
+  dev and 0.819 test.
 - Tokenizer fertility does not explain the ranking. On 500 dev tweets: Qwen3 37.9,
   Gemma-2 32.5, Gemma-4 32.3 tokens/tweet. Qwen3-8B is below Gemma-2-9B despite
   its longer tokenization, so tokenization may affect speed but not the ordering.
@@ -176,8 +186,11 @@ See `README.md`, `results/timing_from_logs.json` and
 `results/timing_berturk.json`. BERTurk inference over the 1,756 dev tweets
 takes 1.18 s (about 1,484 tweets/s; fp16, batch 16, 128 tokens; L4), whereas
 few-shot LLM scoring is 3–4× slower than zero-shot because each prompt repeats
-8 examples (~600 tokens). Gemma-4-26B-A4B exceeds the 22 GB usable on an L4 and
-is not runnable there.
+8 examples (~600 tokens). Gemma-4-26B-A4B needs roughly 48 GB of GPU memory with
+the stock bitsandbytes loader because its MoE expert parameters are not
+quantized by bitsandbytes. The `moe_quant.py` hook packs those experts in NF4
+blocks; on an L4 it loads in about 140 s, peaks at about 20.6 GB VRAM at batch
+16 and scores a dev pass in about 460 s (3.8 tweets/s).
 
 - On frozen test, fine-tuned BERTurk (0.761) is above Qwen3-8B (0.718) but below
   Gemma-2-9B (0.771), Qwen3-14B (0.764) and Gemma-4-12B (0.793). The formal
@@ -187,10 +200,9 @@ is not runnable there.
 
 ## Status
 
-All primary analyses, Ablation A, Ablation B, the contamination check, frozen
-test scoring and the paired bootstrap are complete. v3 is archived as an
-optional multi-token scorer (`results/test_summary_v3.json`); no archived result
-has been silently replaced.
+All primary analyses, Ablation A, Ablation B, Ablation C (v3 multi-token
+scoring), the contamination check, frozen test scoring and the paired bootstrap
+are complete. No archived result has been silently replaced.
 
 ## Ablation B: instruction language
 
@@ -205,14 +217,41 @@ finds no measurable effect of instruction language. The row is in Table 3;
 per-run JSON and score files are `results/llm/gemma-2-9b/fewshot_v2_en_run*.json`;
 the summary is `results/ablation_b_summary.json`.
 
+## Ablation C: multi-token answer search (v3)
+
+The v3 scorer follows the model's greedy prefix for up to eight tokens and
+accepts the first position whose A/B option mass reaches 0.5, or whose top token
+is already A/B. The threshold is recalibrated on the same 742 calibration tweets
+for each run. On the four original models, the answer is at position 0 for 1,756/1,756
+dev tweets on Qwen3-8B, Qwen3-14B and Gemma-4-12B; Gemma-2-9B uses a later
+position on only a handful of tweets (up to 24 of 1,756 in run 3). The
+exploratory Gemma-4-26B-A4B also answers at position 0 on all dev and test
+tweets in all runs, so its v3 scores and predictions are identical to v2. The
+results stay close to v2:
+
+| System | v2 dev | v3 dev | v2 test | v3 test |
+|---|---:|---:|---:|---:|
+| Gemma-2-9B | 0.777 ± 0.005 | 0.776 ± 0.004 | 0.771 ± 0.007 | 0.770 ± 0.005 |
+| Qwen3-8B | 0.724 ± 0.007 | 0.725 ± 0.007 | 0.718 ± 0.006 | 0.719 ± 0.005 |
+| Qwen3-14B | 0.778 ± 0.006 | 0.778 ± 0.008 | 0.764 ± 0.007 | 0.764 ± 0.006 |
+| Gemma-4-12B | 0.777 ± 0.012 | 0.774 ± 0.014 | 0.793 ± 0.017 | 0.796 ± 0.018 |
+| Gemma-4-26B-A4B (exploratory) | 0.825 ± 0.008 | 0.825 ± 0.008 | 0.819 ± 0.009 | 0.819 ± 0.009 |
+
+The paired test comparisons under v3 give the same decisions as v2: BERTurk
+passes only against Qwen3-8B (gap +0.043, one-sided lower bound +0.030) and
+fails against Gemma-2-9B (−0.008, −0.021), Qwen3-14B (−0.003, −0.016) and
+Gemma-4-12B (−0.035, −0.047). The v3 run files are
+`results/llm/<model>/fewshot_v3_run*`; the test summary is
+`results/test_summary_v3.json`.
+
 ## Contamination check
 
 We gave each LLM the first 100 test tweets in a zero-shot v2 prompt, with no
 labels or examples, and generated eight tokens greedily. After optional Markdown
-emphasis, all four models began with an A/B label on 100/100 tweets. Agreement
+emphasis, all five models began with an A/B label on 100/100 tweets. Agreement
 with the gold label was 65/100 for Gemma-2-9B, 74/100 for Qwen3-8B, 77/100 for
-Qwen3-14B and 85/100 for Gemma-4-12B. No completion contained the full input
-tweet. This is a qualitative check: it shows that these models do not reproduce
-the test inputs verbatim, but it cannot prove that OffensEval-TR was absent from
-pretraining. Files: `results/contamination/*.json`; summary:
-`results/contamination/summary.json`.
+Qwen3-14B, 85/100 for Gemma-4-12B and 85/100 for the exploratory Gemma-4-26B-A4B.
+No completion contained the full input tweet. This is a qualitative check: it
+shows that these models do not reproduce the test inputs verbatim, but it cannot
+prove that OffensEval-TR was absent from pretraining. Files:
+`results/contamination/*.json`; summary: `results/contamination/summary.json`.
