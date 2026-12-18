@@ -1,0 +1,9 @@
+main.artifact.svg
+image_analysis.csv
+output/*
+!output/slides.pdf
+!output/OffensEval-TR.pptx
+# Local theme previews from the slide toolkit
+demo.typ
+theme.md
+theme_design_spec.md

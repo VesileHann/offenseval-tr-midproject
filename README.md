@@ -12,6 +12,8 @@ Each LLM uses eight examples and 742 calibration tweets.
 
 [Revised article](paper/Team10_Research_Article_Draft_final_typst.pdf) · [Methods](docs/METHOD.md) · [Reproduction](docs/REPRODUCIBILITY.md)
 
+[Final presentation (PDF)](presentation/output/slides.pdf) · [PowerPoint with notes](presentation/output/OffensEval-TR.pptx)
+
 ## Frozen-test method results
 
 | System | Test macro-F1 | Runs |
