@@ -200,9 +200,9 @@ def save_run(out_dir: str, rec: dict, dev: pd.DataFrame, p_dev, test: pd.DataFra
     name = f"n{rec['size']}_run{rec['run']}"
     threshold = rec["threshold"]
     os.makedirs(out_dir, exist_ok=True)
-    pd.DataFrame({"id": dev.id, "label": dev.label, "score": np.round(p_dev, 6),
+    pd.DataFrame({"id": dev.id, "label": dev.label, "score": p_dev,
                   "pred": np.where(p_dev >= threshold, "OFF", "NOT")}).to_csv(f"{out_dir}/{name}_dev_scores.csv", index=False)
-    pd.DataFrame({"id": test.id, "score": np.round(p_test, 6),
+    pd.DataFrame({"id": test.id, "score": p_test,
                   "pred": np.where(p_test >= threshold, "OFF", "NOT")}).to_csv(f"{out_dir}/{name}_test_scores.csv", index=False)
     with open(f"{out_dir}/{name}.json", "w") as f:
         json.dump(rec, f, indent=2)

@@ -2,8 +2,8 @@
 """Score the frozen test set with the prompts and threshold of saved dev runs.
 
 The dev JSON must exist first: it supplies the run's threshold, scoring version,
-example-order seed and (for few-shot) the same 8 examples. Test labels are not
-read here; use scripts/evaluate_test.py after the predictions are saved.
+example-order seed and (for few-shot) the same 8 examples. The shared loader joins test labels, but scoring uses only IDs and texts.
+Use scripts/evaluate_test.py after the predictions are saved.
 """
 import argparse
 import json
@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--out", default="results/llm")
     ap.add_argument("--zip", default="offenseval2020-turkish.zip")
     args = ap.parse_args()
+    import torch
 
     loaded = data.load(args.zip)
     train, _dev = data.make_splits(loaded["train"])
@@ -36,7 +37,7 @@ def main():
         f"_{args.scoring}{'_shuf' if args.shuffle else ''}")
     stems = [f"{args.mode}{tag}_run{k}" for k in args.runs]
     records = {}
-    for stem in stems:
+    for run_id, stem in zip(args.runs, stems):
         path = os.path.join(out_dir, stem + ".json")
         if not os.path.exists(path):
             raise FileNotFoundError(f"dev run not found: {path}")
@@ -45,6 +46,11 @@ def main():
             raise ValueError(f"{path} is {rec.get('scoring', 'v1')}, not {args.scoring}")
         if bool(rec.get("shuffled_examples", False)) != args.shuffle:
             raise ValueError(f"{path} has shuffled_examples={rec.get('shuffled_examples')}")
+        if rec["model"] != args.model or rec["run"] != run_id:
+            raise ValueError(f"{path}: model or run mismatch")
+        if args.scoring == "v3" and (args.max_answer_tokens != rec["max_answer_tokens"]
+                                     or args.answer_mass_threshold != rec["answer_mass_threshold"]):
+            raise ValueError(f"{path}: use the same search settings as calibration")
         records[stem] = rec
 
     model, tok, load_s = llm.load_model(args.model, os.environ.get("HF_TOKEN"))
@@ -80,7 +86,10 @@ def main():
             "scoring": args.scoring, "shuffled_examples": args.shuffle,
             "threshold": threshold, "n_test": len(test),
             "load_s": load_s, "test_s": timing["seconds"], "test_tokens": timing["tokens"],
-            "gpu": os.environ.get("GPU_NAME", ""),
+            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+            "batch": args.batch, "instruction_language": instruction_language,
+            "use_system": use_system, "example_order_seed": order_seed,
+            "torch": torch.__version__,
         }
         if v2:
             out["test_option_mass"] = llm._mass_summary(timing["log_mass"])
@@ -95,6 +104,7 @@ def main():
             df["log_option_mass"] = timing["log_mass"]
         if v3:
             df["answer_position"] = timing["answer_positions"]
+            df["initial_score"] = timing["initial_scores"]
             df["answer_prefix"] = timing["answer_prefixes"]
         df.to_csv(os.path.join(out_dir, stem + "_test_scores.csv"), index=False)
         print(f"{args.model} {stem}: test pass {timing['seconds']:.0f}s "

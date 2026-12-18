@@ -77,7 +77,7 @@ development, v3 scores **0.725 ± 0.007** for Qwen3-8B and **0.776 ± 0.004** fo
 Gemma-2-9B, close to v2 (0.724 and 0.777). A three-run v3 test pass for Qwen3-8B
 scores **0.719 ± 0.005** and Gemma-2-9B scores **0.770 ± 0.005**. The same v3
 ablation on the two scale-check models gives **0.764 ± 0.006** for Qwen3-14B and
-**0.796 ± 0.018** for Gemma-4-12B on test (dev **0.778 ± 0.008** and
+**0.796 ± 0.018** for Gemma-4-12B on test (dev **0.778 ± 0.007** and
 **0.774 ± 0.014**). The pre-specified v2 result remains primary; the v3 ablation
 is reported separately in the paper and below. The run files are
 `results/llm/<model>/fewshot_v3_run*`; the test summary is
@@ -182,11 +182,9 @@ the 0.087 s/update measured at 750 labels).
 
 ## Throughput
 
-See `README.md`, `results/timing_from_logs.json` and
+See `README.md`, `results/paper_analysis.json` and
 `results/timing_berturk.json`. BERTurk inference over the 1,756 dev tweets
-takes 1.18 s (about 1,484 tweets/s; fp16, batch 16, 128 tokens; L4), whereas
-few-shot LLM scoring is 3–4× slower than zero-shot because each prompt repeats
-8 examples (~600 tokens). Gemma-4-26B-A4B needs roughly 48 GB of GPU memory with
+takes 1.18 s (about 1,484 tweets/s; fp16, batch 16, 128 tokens; L4), and the four primary v2 LLMs score 0.66–1.72 tweets/s on T4 GPUs. Gemma-4-26B-A4B needs roughly 48 GB of GPU memory with
 the stock bitsandbytes loader because its MoE expert parameters are not
 quantized by bitsandbytes. The `moe_quant.py` hook packs those experts in NF4
 blocks; on an L4 it loads in about 140 s, peaks at about 20.6 GB VRAM at batch
@@ -204,7 +202,7 @@ All primary analyses, Ablation A, Ablation B, Ablation C (v3 multi-token
 scoring), the contamination check, frozen test scoring and the paired bootstrap
 are complete. No archived result has been silently replaced.
 
-## Ablation B: instruction language
+## Archived Ablation B: instruction language
 
 The English-instruction run keeps the eight Turkish tweets, their order, the
 `Cevap:` answer cue, the 742 calibration labels, the threshold rule and v2
@@ -212,14 +210,13 @@ scoring unchanged; only the task instruction and its `Examples:` header are
 translated. On dev, English instructions score **0.7771 ± 0.0081** macro-F1
 (OFF 0.6403, NOT 0.9139) over 3 runs, against **0.7773 ± 0.0050** for Turkish.
 The paired difference (English minus Turkish) is **−0.0002**, with a 95%
-interval **[−0.0089, +0.0083]**; the interval includes zero, so this ablation
-finds no measurable effect of instruction language. The row is in Table 3;
+interval **[−0.0089, +0.0083]**; the interval includes zero. The Turkish T4/FP16 and English A100/BF16 runs also differ in batch size. The row is in Table 3;
 per-run JSON and score files are `results/llm/gemma-2-9b/fewshot_v2_en_run*.json`;
 the summary is `results/ablation_b_summary.json`.
 
 ## Ablation C: multi-token answer search (v3)
 
-The v3 scorer follows the model's greedy prefix for up to eight tokens and
+For the original four models, calibration and development changed from T4/FP16 to L4/BF16. Even at position zero scores can change. The v3 scorer follows the model's greedy prefix for up to eight tokens and
 accepts the first position whose A/B option mass reaches 0.5, or whose top token
 is already A/B. The threshold is recalibrated on the same 742 calibration tweets
 for each run. On the four original models, the answer is at position 0 for 1,756/1,756
@@ -233,7 +230,7 @@ results stay close to v2:
 |---|---:|---:|---:|---:|
 | Gemma-2-9B | 0.777 ± 0.005 | 0.776 ± 0.004 | 0.771 ± 0.007 | 0.770 ± 0.005 |
 | Qwen3-8B | 0.724 ± 0.007 | 0.725 ± 0.007 | 0.718 ± 0.006 | 0.719 ± 0.005 |
-| Qwen3-14B | 0.778 ± 0.006 | 0.778 ± 0.008 | 0.764 ± 0.007 | 0.764 ± 0.006 |
+| Qwen3-14B | 0.778 ± 0.006 | 0.778 ± 0.007 | 0.764 ± 0.007 | 0.764 ± 0.006 |
 | Gemma-4-12B | 0.777 ± 0.012 | 0.774 ± 0.014 | 0.793 ± 0.017 | 0.796 ± 0.018 |
 | Gemma-4-26B-A4B (exploratory) | 0.825 ± 0.008 | 0.825 ± 0.008 | 0.819 ± 0.009 | 0.819 ± 0.009 |
 
@@ -255,3 +252,13 @@ No completion contained the full input tweet. This is a qualitative check: it
 shows that these models do not reproduce the test inputs verbatim, but it cannot
 prove that OffensEval-TR was absent from pretraining. Files:
 `results/contamination/*.json`; summary: `results/contamination/summary.json`.
+
+## Matched development follow-up
+
+The matched Gemma-2-9B follow-up used one L4, BF16 and batch 8 for all six
+development runs. With first-position scoring, English averaged 0.7775 and
+Turkish 0.7764. The paired gap was +0.0011 (95% interval −0.0074 to +0.0097).
+Within the same forward passes, prefix search changed one Turkish prediction
+and four English predictions out of 5,268 per language after recalibration.
+The original frozen comparison is unchanged.
+See [the matched summary](../results/matched/summary.json).

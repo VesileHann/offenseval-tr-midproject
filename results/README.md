@@ -21,7 +21,9 @@
 | `tau0_test_check.json` | Post-hoc: v2 LLM test macro-F1 at the default threshold τ = 0 vs. calibrated (`scripts/tau0_test_check.py`) |
 | `zero_shot_diagnostics.json` | Zero-shot thresholds and score distributions: F1 at 0, best threshold, ROC-AUC |
 | `figures/` | Figures used in the deck |
-| `timing_tfidf.json`, `timing_from_logs.json` | CPU latency and per-pass GPU throughput |
+| `timing_tfidf.json`, `timing_from_logs.json` | CPU latency and historical GPU timing (superseded for v2) |
+| `matched/` | Six Gemma-2-9B L4 development runs with paired score columns, runtime and bootstrap summary |
+| `paper_analysis.json` | Secondary intervals, calibration curves, speed ranges, matched gaps and error overlap |
 | `timing_berturk.json` | BERTurk inference speed on the 1,756-tweet dev set (L4, fp16, batch 16) |
 
 The test set was scored once for the deterministic TF-IDF baseline. The method

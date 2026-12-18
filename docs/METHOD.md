@@ -4,7 +4,7 @@
 
 With only 750 labelled tweets, does fine-tuning BERTurk give a higher macro-F1
 on the official OffensEval-TR 2020 test set (3,528 tweets) than prompting an open
-LLM (Gemma-2-9B-it or Qwen3-8B) that uses the same 750 tweets: 8 as prompt
+LLM (Gemma-2-9B-it or Qwen3-8B) that uses 750 tweets per run, with 8 as prompt
 examples and the other 742 to choose a decision threshold?
 
 **Falsification rule (fixed before method results).** The answer is “no” if,
@@ -50,24 +50,22 @@ zero-shot run uses no examples and threshold 0. v2 is the paper's frozen
 scorer. v3 is the scoring ablation (Ablation C): it adds a short greedy prefix
 search before scoring A/B; it is described below.
 
-Both sides receive the same 750 labels. The only difference is how the labels
-are used: to update weights and choose a decision threshold (BERTurk) or to
+The first three subsets are shared. BERTurk has seven additional subsets. Each run uses 750 labels to update weights and choose a decision threshold (BERTurk) or to
 choose examples and a decision threshold (LLM).
 
-## Controlled comparisons
+## Secondary comparisons
 
 - **Ablation A (done on dev):** BERTurk vs multilingual XLM-R-base, 750 labels,
-  10 runs each, both thresholded at 0.5 to isolate pretraining, to test whether
-  Turkish-only pretraining explains BERTurk.
+  10 runs each, both thresholded at 0.5. Vocabulary, pretraining and architecture differ.
 - **Ablation B (done on dev):** Gemma-2-9B with the task instruction and its
   `Examples:` header translated into English. The eight tweets, their order, the
   `Cevap:` answer cue, the 742-label threshold method and v2 scoring are
-  unchanged, so the run isolates instruction language. 3 runs.
+  unchanged. The archived English runs used A100/BF16, the Turkish runs T4/FP16.
 - **Ablation C (done): multi-token answer search (v3).** Every few-shot model is
   rerun with the v3 scorer, which follows up to eight greedy prefix tokens until
   the A/B option mass reaches 0.5 or the top token is itself A/B, and recalibrates
-  the threshold on the same 742 labels. 3 runs per model on dev and frozen test.
-- **Contamination check (done):** the first 100 test tweets are shown to each
+  the threshold on the same 742 labels. 3 runs per model on dev and frozen test. The original four models changed from T4 to L4 for development and calibration.
+- **Output-format diagnostic:** the first 100 test tweets are shown to each
   LLM in a zero-shot v2 prompt with no labels. We generate 8 tokens greedily and
   record the exact completion. This is a qualitative check, not proof of
   contamination.
@@ -204,3 +202,13 @@ example, threshold or model.
 The test-set decision uses BERTurk (10 runs) against Gemma-2-9B and Qwen3-8B
 (3 runs each), as fixed on 11 Nov 2026. Qwen3-14B and Gemma-4-12B remain extra
 analysis.
+
+## Matched development follow-up
+
+The matched Gemma-2-9B follow-up used one L4, BF16 and batch 8 for all six
+development runs. With first-position scoring, English averaged 0.7775 and
+Turkish 0.7764. The paired gap was +0.0011 (95% interval −0.0074 to +0.0097).
+Within the same forward passes, prefix search changed one Turkish prediction
+and four English predictions out of 5,268 per language after recalibration.
+The original frozen comparison is unchanged.
+See [the matched summary](../results/matched/summary.json).

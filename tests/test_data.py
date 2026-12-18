@@ -26,3 +26,15 @@ def test_subset_is_deterministic():
     assert a.id.tolist() == b.id.tolist()
     assert len(a) == 250
     assert abs((a.label == "OFF").mean() - 0.2) < 0.02
+
+
+@pytest.mark.skipif(not os.path.exists("offenseval2020-turkish.zip"), reason="data zip not present")
+def test_exact_text_overlap_in_reported_split():
+    from offenseval_tr.data import load
+
+    release = load()
+    train, dev = make_splits(release["train"])
+    test = release["test"]
+    assert train.text.duplicated().sum() == 9
+    assert not test.text.isin(train.text).any()
+    assert test.text.isin(dev.text).sum() == 1

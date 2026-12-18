@@ -42,3 +42,21 @@ def test_paired_bootstrap_runs_matches_single_run_case():
     assert gap > 0.2 and lower > 0 and wins > 0.99 and lo <= gap <= hi
     gap0, lower0, _, _ = paired_bootstrap_runs(y, good, good, n=200)
     assert gap0 == 0 and lower0 == 0
+
+
+def test_batched_thresholds_match_scalar_including_ties():
+    from offenseval_tr.metrics import batch_thresholds
+
+    rng = np.random.default_rng(42)
+    y = np.tile([True, False] * 5, (100, 1))
+    scores = rng.integers(-3, 4, size=y.shape)
+    expected = [best_threshold(a, b)[0] for a, b in zip(y, scores)]
+    np.testing.assert_array_equal(batch_thresholds(y, scores), expected)
+
+
+def test_two_level_resamples_runs_even_on_identical_tweets():
+    from offenseval_tr.metrics import two_level_ci
+
+    y = np.ones(20, dtype=bool)
+    assert two_level_ci(y, [y, ~y], [y], n=500) == [-0.5, 0.0]
+    assert two_level_ci(y, [y], [y], n=50) == [0, 0]

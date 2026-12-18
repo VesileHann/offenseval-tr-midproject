@@ -6,14 +6,11 @@ This repository contains the code, fixed data splits, frozen-test predictions,
 error audit, reproduction scripts and final paper for our project on Turkish
 offensive language identification.
 
-We ask whether fine-tuning BERTurk beats an open LLM that uses the same 750
-labels (8 as prompt examples and the other 742 to choose its decision
-threshold) on macro-F1 over the official OffensEval-TR 2020 test set.
+We compare BERTurk and open LLMs with 750 labels per run. The first three
+training subsets are shared. BERTurk uses seven more subsets in its ten-run mean.
+Each LLM uses eight examples and 742 calibration tweets.
 
-The project is complete. The baseline, the LLM arm without fine-tuning and the
-fine-tuning arm (BERTurk learning curve, Ablation A, Ablation B and the
-contamination check) are complete. The frozen-test method
-results are below; the archived v1 dev table further down is kept for the record.
+[Revised article](paper/Team10_Research_Article_Draft_final_typst.pdf) · [Methods](docs/METHOD.md) · [Reproduction](docs/REPRODUCIBILITY.md)
 
 ## Frozen-test method results
 
@@ -33,10 +30,29 @@ BERTurk beats Qwen3-8B but not Gemma-2-9B. The extras also sit above BERTurk:
 Qwen3-14B 0.764, Gemma-4-12B 0.793 and the exploratory Gemma-4-26B-A4B
 0.819 (run with the NF4 MoE-expert packing hook).
 
+On the three shared subsets BERTurk averages 0.7637. With all runs,
+resampling both runs and tweets gives 95% intervals of [+0.025, +0.062]
+against Qwen3-8B and [−0.028, +0.010] against Gemma-2-9B. The latter
+comparison leaves the direction uncertain. The pre-specified rule is unchanged.
+
+### Matched development follow-up
+
+The matched Gemma-2-9B follow-up used one L4, BF16 and batch 8 for all six
+development runs. With first-position scoring, English averaged 0.7775 and
+Turkish 0.7764. The paired gap was +0.0011 (95% interval −0.0074 to +0.0097).
+Within the same forward passes, prefix search changed one Turkish prediction
+and four English predictions out of 5,268 per language after recalibration.
+The original frozen comparison is unchanged.
+See [matched results](results/matched/summary.json) and [reproduction instructions](docs/REPRODUCIBILITY.md#matched-development-comparison).
+
+### Archived secondary comparisons
+
+The original language and scoring comparisons also varied GPU and precision.
+Treat the archived differences as comparisons of configurations.
 Ablation B keeps the Turkish examples, order and answer cue but translates the
 task instruction into English: Gemma-2-9B scores **0.7771 ± 0.0081** on dev,
 against **0.7773 ± 0.0050** for Turkish (difference −0.0002, 95% interval
-[−0.0089, +0.0083]; no measurable effect). On the first 100 test tweets, a
+[−0.0089, +0.0083]; interval includes zero). On the first 100 test tweets, a
 zero-shot generation check found an A/B label for 100/100 after optional Markdown
 emphasis and no verbatim test tweet; agreement was 65/100 (Gemma-2-9B), 74/100
 (Qwen3-8B), 77/100 (Qwen3-14B), 85/100 (Gemma-4-12B) and 85/100 (the exploratory
@@ -113,21 +129,22 @@ frozen and reported above.
   10,000 resamples; BERTurk counts as better only if its mean gap is at least
   0.02 and the one-sided 95% lower bound of the bootstrap gap is above 0.
 
-## Throughput (one L4, 4-bit)
+## Measured development throughput
 
-| System | Dev pass | Throughput | Peak VRAM |
-|---|---:|---:|---:|
-| TF-IDF, 750 / 30,000 | 0.57 s | ~3,100 tweets/s | CPU |
-| BERTurk, inference (fp16) | 1.18 s | ~1,484 tweets/s | — |
-| Qwen3-8B, few-shot | 355 s | 5.0 tweets/s | — |
-| Gemma-2-9B, few-shot | 430 s | 4.1 tweets/s | — |
-| Qwen3-14B, few-shot | 644 s | 2.7 tweets/s | — |
-| Gemma-4-12B, few-shot | 579 s | 3.0 tweets/s | — |
-| Gemma-4-26B-A4B, few-shot (NF4 experts) | 460 s | 3.8 tweets/s | 20.6 GB |
-| Qwen3-14B, zero-shot | 180 s | 9.8 tweets/s | 10.7 GB |
+| System | GPU | Batch | Tweets/s |
+|---|---|---:|---:|
+| BERTurk, FP16 inference | L4 | 16 | 1,484 |
+| Qwen3-8B | T4 | 4 | 1.14–1.37 |
+| Gemma-2-9B | T4 | 4 | 1.46–1.72 |
+| Qwen3-14B | T4 | 2 | 0.66–0.79 |
+| Gemma-4-12B | T4 | 2 | 1.00–1.15 |
+| Gemma-4-26B-A4B | L4 | 16 | 3.58–4.05 |
 
-Few-shot scoring is 3 to 4 times slower than zero-shot because each prompt
-repeats eight examples (~600 tokens). Gemma-4-26B-A4B needs roughly 48 GB of GPU
+Ranges cover the three v2 few-shot runs. The 12 T4 calibration and development
+passes took 7.70 GPU-hours combined, excluding model loading and test inference.
+See [the computed statistics](results/paper_analysis.json).
+
+Gemma-4-26B-A4B needs roughly 48 GB of GPU
 memory with the stock bitsandbytes loader because its custom MoE expert
 parameters are not quantized by bitsandbytes. The `moe_quant.py` hook packs
 those experts in NF4 blocks, so the 26B model now loads on an L4 (about 20 GB
@@ -172,7 +189,7 @@ results/
   timing_berturk.json     BERTurk inference speed on the dev set
 docs/                     method, results, error analysis, result schema,
                           reproducibility, Project Card, team, accessibility
-paper/                    final article (docx/pdf/typst); mid-project deck archived beside it
+paper/                    revised article (Typst/PDF), figures and archived drafts
 tests/                    CPU-only unit tests
 ```
 
@@ -182,10 +199,11 @@ tests/                    CPU-only unit tests
 uv venv
 uv pip install -e ".[dev]"
 
-# One command for the CPU pipeline
-bash scripts/reproduce.sh
+# Check archived test results and rebuild CPU baselines in a new directory
+bash scripts/reproduce.sh verify
+bash scripts/reproduce.sh cpu
 
-# Or run the steps individually
+# Individual commands below write directly to results/
 uv run python scripts/run_baseline.py --curve
 uv run python scripts/run_test_baseline.py
 uv run python scripts/extract_errors.py

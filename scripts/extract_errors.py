@@ -60,16 +60,18 @@ def main():
     err = err.sort_values(["kind", "id"]).reset_index(drop=True)
     err[["kind", "id", "label", "pred", "text"]].to_csv(f"{args.out}/dev_errors.tsv", sep="\t", index=False)
     sample = pd.concat([g.sample(n=30, random_state=42) for _, g in err.groupby("kind")])
-    ids = set(sample.id)
+
     summary = []
     for direction, table in CATEGORIES.items():
+        assigned = [i for group in table.values() for i in group]
+        if len(assigned) != len(set(assigned)) or set(assigned) != set(sample[sample.kind == direction].id):
+            raise ValueError(f"Invalid audit membership for {direction}")
         for category, members in table.items():
-            assert set(members) <= ids
             ex_id, gloss = EXAMPLES[category]
             summary.append({"direction": direction, "category": category,
-                            "count": len(members), "example_id": ex_id, "example": gloss})
+                            "count": len(members), "example_id": ex_id, "gloss": gloss})
     with open(f"{args.out}/audit.json", "w") as f:
-        json.dump({"sample": 60, "false_OFF_total": int((err.kind == "false_OFF").sum()),
+        json.dump({"sample": 60, "sampling": "30 per direction, pandas sample(random_state=42)", "false_OFF_total": int((err.kind == "false_OFF").sum()),
                    "missed_OFF_total": int((err.kind == "missed_OFF").sum()),
                    "categories": summary}, f, indent=2)
     print("errors:", len(err), "audited:", len(sample))

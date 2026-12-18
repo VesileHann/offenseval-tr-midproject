@@ -92,3 +92,41 @@ def paired_bootstrap_runs(y, runs_a, runs_b, n: int = 10_000, seed: int = SEED, 
     gaps = np.concatenate(gaps)
     observed = float(np.mean([macro_f1(y, p) for p in a]) - np.mean([macro_f1(y, p) for p in b]))
     return observed, float(np.percentile(gaps, 5)), float((gaps > 0).mean()), [float(v) for v in np.percentile(gaps, [2.5, 97.5])]
+
+
+def two_level_ci(y, runs_a, runs_b, n=10_000, seed=SEED, chunk=128):
+    """Independent run resampling within systems, shared tweet draws across systems."""
+    y = _as_bool(y)
+    groups = [np.stack([_as_bool(p) for p in group]) for group in (runs_a, runs_b)]
+    rng = np.random.default_rng(seed)
+    gaps = []
+    for start in range(0, n, chunk):
+        size = min(chunk, n - start)
+        draws = [rng.integers(len(g), size=(size, len(g))) for g in groups]
+        idx = rng.integers(len(y), size=(size, len(y)))
+        means = []
+        for group, draw in zip(groups, draws):
+            scores = macro_f1_rows(y[idx][:, None, :], group[draw[:, :, None], idx[:, None, :]])
+            means.append(scores.mean(axis=1))
+        gaps.extend(means[0] - means[1])
+    return np.percentile(gaps, [2.5, 97.5]).tolist()
+
+
+def batch_thresholds(labels, scores):
+    """Vectorized best_threshold per stratified draw containing both classes."""
+    s = np.asarray(scores, dtype=float)
+    order = s.argsort(axis=1)
+    s = np.take_along_axis(s, order, axis=1)
+    y = np.take_along_axis(_as_bool(labels), order, axis=1)
+    totals = y.sum(axis=1, keepdims=True)
+    if np.any((totals == 0) | (totals == s.shape[1])):
+        raise ValueError("each draw must contain both classes")
+    # Equal scores stay together under the strict > rule. Count all ties at
+    # the right edge, preserving the first maximizing candidate.
+    candidates = np.column_stack((s[:, 0] - 1e-6, (s[:, :-1] + s[:, 1:]) / 2, s[:, -1] + 1e-6))
+    cuts = np.stack([np.searchsorted(row, t, side="right") for row, t in zip(s, candidates)])
+    fn = np.take_along_axis(np.column_stack((np.zeros(len(s), int), y.cumsum(1))), cuts, axis=1)
+    tp, tn = totals - fn, cuts - fn
+    fp = s.shape[1] - cuts - tp
+    f = tp / (2 * tp + fp + fn) + tn / (2 * tn + fp + fn)
+    return candidates[np.arange(len(s)), f.argmax(axis=1)]
