@@ -96,3 +96,18 @@ out-of-fold predictions used to choose the threshold) and an
 the freeze). `score` is P(OFF); `pred` is OFF when `score ≥ threshold`.
 Archived XLM-R-base JSONs predate the `threshold`/`threshold_method` fields;
 they were scored with the fixed 0.5 threshold used by Ablation A.
+
+## Matched scoring measurements
+
+New v3 CSVs contain `initial_score`, the first-position log-odds from the
+same forward pass as the prefix search. At position zero the two scores
+must coincide. The archived v3 runs predate this column. Use separate
+calibration thresholds for the two columns, even within a run. New test
+metadata also records actual device, batch, torch version, language,
+system prompt flag and order seed. Missing archived GPU fields mean unknown.
+
+`paper_analysis.json` stores ordered calibration sizes and per-model
+pairs of mean development macro-F1 and mean within-run sample SD.
+The final size uses all 742 rows once, so its placeholder SD is zero.
+`later` and `changed` count run–tweet pairs. The two-level intervals
+are percentile intervals across 10,000 resamples of runs and tweets.

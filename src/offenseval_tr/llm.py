@@ -278,6 +278,7 @@ def score_texts_multi(model, tok, texts, ids, batch: int = 8,
     head = _output_head(model) if fp32 else None
     option_set = set(ids["A"] + ids["B"])
     out_scores = [0.0] * len(texts)
+    initial_scores = [0.0] * len(texts)
     out_mass = [0.0] * len(texts)
     out_pos = [0] * len(texts)
     out_prefix = [""] * len(texts)
@@ -311,6 +312,8 @@ def score_texts_multi(model, tok, texts, ids, batch: int = 8,
                 log_mass = float(step_mass[local])
                 mass = math.exp(log_mass) if log_mass > -math.inf else 0.0
                 score = float(step_scores[local])
+                if step == 0:
+                    initial_scores[row] = score
                 top_id = int(full[local].argmax())
                 previous = best.get(row)
                 if previous is None or log_mass > previous[0]:
@@ -355,6 +358,7 @@ def score_texts_multi(model, tok, texts, ids, batch: int = 8,
         "tokens": n_tokens,
         "log_mass": out_mass,
         "answer_positions": out_pos,
+        "initial_scores": initial_scores,
         "answer_prefixes": out_prefix,
         "max_answer_tokens": max_answer_tokens,
         "answer_mass_threshold": answer_mass_threshold,
@@ -575,6 +579,7 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
             dev_df["log_option_mass"] = dev_time["log_mass"]
         if v3:
             dev_df["answer_position"] = dev_time["answer_positions"]
+            dev_df["initial_score"] = dev_time["initial_scores"]
             dev_df["answer_prefix"] = dev_time["answer_prefixes"]
         dev_df.to_csv(stem + "_dev_scores.csv", index=False)
         if cal is not None:
@@ -583,6 +588,7 @@ def run(model_key: str, train, dev, out_dir: str, mode: str = "fewshot",
                 cal_df["log_option_mass"] = cal_time["log_mass"]
             if v3:
                 cal_df["answer_position"] = cal_time["answer_positions"]
+                cal_df["initial_score"] = cal_time["initial_scores"]
                 cal_df["answer_prefix"] = cal_time["answer_prefixes"]
             cal_df.to_csv(stem + "_cal_scores.csv", index=False)
         print(f"{model_key} {mode} run {k}: dev={f1:.4f} threshold={threshold:.3f}", flush=True)

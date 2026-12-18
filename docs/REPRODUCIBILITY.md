@@ -17,11 +17,34 @@
 ```bash
 uv venv
 uv pip install -e ".[dev]"
-bash scripts/reproduce.sh          # CPU
-# or: bash scripts/reproduce.sh gpu   # + LLM runs
+bash scripts/reproduce.sh verify   # compare both archived summaries byte for byte
+bash scripts/reproduce.sh cpu      # isolated CPU pipeline under runs/
+.venv/bin/python scripts/paper_analysis.py
+.venv/bin/python scripts/paper_tables.py
+uv run --no-sync --with matplotlib python scripts/paper_figures.py
 ```
 
-The individual steps are:
+The verification mode validates IDs, predictions, finite scores, thresholds,
+model identity, scoring version and complete run sets before comparing summaries.
+The secondary analysis uses 10,000 bootstrap draws with seed 42 and 500 stratified
+calibration draws per run and size with seed 42 + k. Table IV intervals resample
+runs independently within each system and share tweet draws. Training subsets
+overlap for runs 1–3. The shared-subset check is descriptive.
+
+For new GPU runs install the GPU extras and set HF_TOKEN for the gated models.
+The fresh mode (also called gpu) refuses to reuse an existing directory.
+Resume skips completed stages and reuses completed encoder runs. Keep the same
+checkout, GPU configuration and dependencies when resuming. A fresh run on a
+single GPU will differ numerically from the historical mixed-hardware archive.
+
+```bash
+uv pip install -e ".[dev,llm,finetune]"
+bash scripts/reproduce.sh fresh runs/experiment
+bash scripts/reproduce.sh resume runs/experiment
+```
+
+These lower-level commands write to the current directory’s results tree.
+Use an isolated checkout to preserve archived files.
 
 ```bash
 uv run python scripts/run_baseline.py --curve
@@ -115,6 +138,31 @@ to three decimals. Add `--force` to recompute runs that already have a JSON;
   test runs were produced after the method freeze.
 - The primary paper numbers use v2. A v3 run is the scoring ablation (Ablation C)
   and must not be merged into the v2 summaries.
-- BERTurk inference speed is measured on the same L4, fp16, batch 16 and
+- BERTurk inference speed is measured on an L4, fp16, batch 16 and
   max-length 128, over the 1,756 development tweets after 64 warm-up tweets;
   the three-pass mean is stored in `results/timing_berturk.json`.
+
+## Matched development comparison
+
+The revised experiment used the [recorded runtime](../results/matched/environment.json)
+and model revision `11c9b309abf73637e4b6f9a3fa1e92e615547819`. To recompute
+the contrasts from the checked-in scores run
+`.venv/bin/python scripts/matched_analysis.py`. To repeat inference, use
+one runtime, GPU, model revision, package environment and batch size.
+Run from the repository root with GPU dependencies installed. Keep these
+artifacts separate from the original v2 and v3 score files.
+
+```bash
+for lang in tr en; do
+  .venv/bin/python scripts/run_llm.py --model gemma-2-9b --mode fewshot \
+    --scoring v3 --batch 8 --runs 3 --out runs/matched --instruction-language "$lang"
+done
+.venv/bin/python scripts/matched_analysis.py --folder runs/matched
+```
+
+The first-position and search scores come from the same forward pass.
+For each run and condition the threshold is refit on the same 742 labels.
+The language contrast compares English and Turkish first-position scores.
+The search contrast compares the two score columns within a language.
+All intervals here use paired tweet resampling conditional on the three runs.
+This exploratory analysis uses development labels only for evaluation.

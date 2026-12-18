@@ -7,6 +7,9 @@ import platform
 
 import numpy as np
 import pandas as pd
+import scipy
+import sklearn
+from sklearn.metrics import classification_report
 
 from offenseval_tr import baselines, data, metrics
 
@@ -33,6 +36,9 @@ def main():
 
     pred = baselines.tfidf_lr(train.text, train.label)(dev.text)
     res = {
+        "env": {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
+                "scipy": scipy.__version__, "scikit-learn": sklearn.__version__},
+        "data_sha256": data.ZIP_SHA256,
         "sizes": {
             "official_train": {"n": len(full), "OFF": int((full.label == "OFF").sum())},
             "train": {"n": len(train), "OFF": int((train.label == "OFF").sum())},
@@ -41,6 +47,7 @@ def main():
         },
         "majority_dev_macro_f1": metrics.macro_f1(dev.label, ["NOT"] * len(dev)),
         "tfidf_lr_30000_dev": {
+            "report": classification_report(dev.label, pred, output_dict=True),
             "macro_f1": metrics.macro_f1(dev.label, pred),
             "ci95": metrics.bootstrap_ci(dev.label, pred).tolist(),
         },

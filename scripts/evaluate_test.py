@@ -27,8 +27,11 @@ def _aligned_test():
 
 
 def _read_scores(path, ids):
-    d = pd.read_csv(path)
-    d["id"] = d.id.astype(str)
+    d = pd.read_csv(path, dtype={"id": str})
+    if not d.id.is_unique or set(d.id) != set(ids) or len(d) != len(ids):
+        raise ValueError(f"{path}: duplicate, missing or unexpected test IDs")
+    if not np.isfinite(d.score).all():
+        raise ValueError(f"{path}: non-finite scores")
     if d.id.tolist() != ids:
         d = d.set_index("id").loc[ids].reset_index()
     return d
@@ -66,45 +69,49 @@ def _summarize(name, y, runs):
     }
 
 
-def _load_berturk(ids, size=750):
+def _load_runs(model, ids, scoring=None):
+    encoder = scoring is None
+    directory = f"{ROOT}/{'finetune' if encoder else 'llm'}/{model}"
+    prefix = "n750" if encoder else f"fewshot_{scoring}"
+    expected = range(1, 11 if encoder else 4)
+    stems = {f"{directory}/{prefix}_run{k}" for k in expected}
+    for suffix in (".json", "_test_scores.csv"):
+        found = {p.removesuffix(suffix) for p in glob.glob(f"{directory}/{prefix}_run*{suffix}")
+                 if not p.endswith("_test_scores.json")}
+        if found != stems:
+            raise ValueError(f"{model}: incomplete or unexpected runs {sorted(found ^ stems)}")
     runs = []
-    for path in sorted(glob.glob(f"{ROOT}/finetune/berturk/n{size}_run*.json")):
-        rec = json.load(open(path))
-        k = rec["run"]
-        csv = f"{ROOT}/finetune/berturk/n{size}_run{k}_test_scores.csv"
-        if not os.path.exists(csv):
-            continue
-        d = _read_scores(csv, ids)
-        runs.append((d.score.to_numpy() >= float(rec.get("threshold", 0.5)), rec))
-    return runs
-
-
-def _load_xlmr(ids, size=750):
-    runs = []
-    for path in sorted(glob.glob(f"{ROOT}/finetune/xlmr-base/n{size}_run*.json")):
-        rec = json.load(open(path))
-        k = rec["run"]
-        csv = f"{ROOT}/finetune/xlmr-base/n{size}_run{k}_test_scores.csv"
-        if not os.path.exists(csv):
-            continue
-        d = _read_scores(csv, ids)
-        runs.append((d.score.to_numpy() >= float(rec.get("threshold", 0.5)), rec))
-    return runs
-
-
-def _load_llm(model, prefix, ids):
-    directory = f"{ROOT}/llm/{model}"
-    runs = []
-    for path in sorted(glob.glob(f"{directory}/{prefix}_run*.json")):
-        if "_test_scores" in path:
-            continue
-        rec = json.load(open(path))
-        stem = os.path.basename(path)[:-5]
-        csv = f"{directory}/{stem}_test_scores.csv"
-        if not os.path.exists(csv):
-            continue
-        d = _read_scores(csv, ids)
-        runs.append((d.score.to_numpy() > float(rec["threshold"]), rec))
+    for stem in sorted(stems):
+        with open(stem + ".json") as f:
+            rec = json.load(f)
+        if rec["model"] != model or stem != f"{directory}/{prefix}_run{rec['run']}":
+            raise ValueError(f"{stem}: inconsistent run identity")
+        threshold = float(rec.get("threshold", 0.5) if model == "xlmr-base" else rec["threshold"])
+        if not np.isfinite(threshold):
+            raise ValueError(f"{stem}: invalid threshold")
+        if encoder:
+            method = "cv" if model == "berturk" else "fixed"
+            if rec["size"] != 750 or rec.get("threshold_method", "fixed") != method:
+                raise ValueError(f"{stem}: wrong training configuration")
+        else:
+            with open(stem + "_test_scores.json") as f:
+                meta = json.load(f)
+            for item in (rec, meta):
+                if (item["scoring"] != scoring or item["threshold"] != threshold
+                        or item["run"] != rec["run"] or item["model"] != model
+                        or item["mode"] != "fewshot" or item.get("shuffled_examples")):
+                    raise ValueError(f"{stem}: mismatched scoring metadata")
+            for key in ("answer_mass_threshold", "max_answer_tokens", "use_system",
+                        "instruction_language", "example_order_seed"):
+                if key in meta and meta[key] != rec.get(key, {"use_system": False, "instruction_language": "tr"}.get(key)):
+                    raise ValueError(f"{stem}: mismatched {key}")
+            if meta["n_test"] != len(ids) or rec.get("instruction_language", "tr") != "tr":
+                raise ValueError(f"{stem}: wrong data or prompt")
+        scores = _read_scores(stem + "_test_scores.csv", ids)
+        pred = scores.score >= threshold if encoder else scores.score > threshold
+        if not np.array_equal(scores.pred, np.where(pred, "OFF", "NOT")):
+            raise ValueError(f"{stem}: inconsistent predictions")
+        runs.append(pred.to_numpy())
     return runs
 
 
@@ -120,40 +127,12 @@ def main():
     groups = {}
     group_runs = {}
 
-    berturk = _load_berturk(ids, 750)
-    if berturk:
-        group_runs["berturk_750"] = [p for p, _ in berturk]
-        groups["berturk_750"] = _summarize("berturk_750", y, group_runs["berturk_750"])
-
-    xlmr = _load_xlmr(ids, 750)
-    if xlmr:
-        group_runs["xlmr-base_750"] = [p for p, _ in xlmr]
-        groups["xlmr-base_750"] = _summarize("xlmr-base_750", y, group_runs["xlmr-base_750"])
-
-    if args.scoring == "v2":
-        llm_specs = [
-            ("gemma-2-9b", "fewshot_v2", "gemma-2-9b_fewshot_v2"),
-            ("gemma-2-9b", "fewshot_v2_shuf", "gemma-2-9b_fewshot_v2_shuf"),
-            ("gemma-2-9b", "zeroshot_v2", "gemma-2-9b_zeroshot_v2"),
-            ("qwen3-8b", "fewshot_v2", "qwen3-8b_fewshot_v2"),
-            ("qwen3-8b", "zeroshot_v2", "qwen3-8b_zeroshot_v2"),
-            ("qwen3-14b", "fewshot_v2", "qwen3-14b_fewshot_v2"),
-            ("qwen3-14b", "zeroshot_v2", "qwen3-14b_zeroshot_v2"),
-            ("gemma-4-12b", "fewshot_v2", "gemma-4-12b_fewshot_v2"),
-            ("gemma-4-12b", "zeroshot_v2", "gemma-4-12b_zeroshot_v2"),
-            ("gemma-4-26b-a4b", "fewshot_v2", "gemma-4-26b-a4b_fewshot_v2"),
-            ("gemma-4-26b-a4b", "zeroshot_v2", "gemma-4-26b-a4b_zeroshot_v2"),
-        ]
-    else:
-        llm_specs = [
-            (model, "fewshot_v3", f"{model}_fewshot_v3")
-            for model in ("gemma-2-9b", "qwen3-8b", "qwen3-14b", "gemma-4-12b", "gemma-4-26b-a4b")
-        ]
-    for model, prefix, name in llm_specs:
-        runs = _load_llm(model, prefix, ids)
-        if runs:
-            group_runs[name] = [p for p, _ in runs]
-            groups[name] = _summarize(name, y, group_runs[name])
+    for model in ("berturk", "xlmr-base"):
+        group_runs[f"{model}_750"] = _load_runs(model, ids)
+    for model in ("gemma-2-9b", "qwen3-8b", "qwen3-14b", "gemma-4-12b", "gemma-4-26b-a4b"):
+        group_runs[f"{model}_fewshot_{args.scoring}"] = _load_runs(model, ids, args.scoring)
+    for name, runs in group_runs.items():
+        groups[name] = _summarize(name, y, runs)
 
     comparisons = {}
     if "berturk_750" in group_runs:

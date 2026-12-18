@@ -70,7 +70,7 @@ Qwen3-8B (0.718) is the only LLM below it. The exploratory Gemma-4-26B-A4B
 AUC is on the 742 calibration tweets; dev F1 is the mean over three runs.
 Source: `results/llm/<model>/fewshot_v2_run*_{cal,dev}_scores.csv`.
 
-## Ablation B (dev, Gemma-2-9B)
+## Archived Ablation B (dev, Gemma-2-9B)
 
 | Instruction language | Macro-F1 | OFF F1 | NOT F1 | Runs |
 |---|---:|---:|---:|---:|
@@ -78,12 +78,12 @@ Source: `results/llm/<model>/fewshot_v2_run*_{cal,dev}_scores.csv`.
 | English | 0.7771 ± 0.0081 | 0.6403 | 0.9139 | 3 |
 
 Difference (English − Turkish): **−0.0002**, 95% interval **[−0.0089, +0.0083]**;
-includes zero. Only the instruction and its `Examples:` header change; examples,
+includes zero. The archived runs also changed GPU, precision and batch size. Within the prompt only the instruction and header change. The examples,
 order, cue, calibration labels, threshold rule and v2 scoring are fixed.
 
 ## Ablation C: multi-token scoring (v3)
 
-v3 follows up to eight greedy prefix tokens until the A/B option mass reaches
+The four primary development configurations moved from T4 to L4. Interpret these comparisons as robustness checks. v3 follows up to eight greedy prefix tokens until the A/B option mass reaches
 0.5 or the top token is A/B, and recalibrates the threshold on the same 742
 labels. Numbers come from `results/llm/<model>/fewshot_v3_run{1,2,3}.json`,
 `results/test_summary_v3.json`, and `docs/RESULTS.md`.
@@ -92,7 +92,7 @@ labels. Numbers come from `results/llm/<model>/fewshot_v3_run{1,2,3}.json`,
 |---|---:|---:|---:|---:|
 | Gemma-2-9B | 0.777 ± 0.005 | 0.776 ± 0.004 | 0.771 ± 0.007 | 0.770 ± 0.005 |
 | Qwen3-8B | 0.724 ± 0.007 | 0.725 ± 0.007 | 0.718 ± 0.006 | 0.719 ± 0.005 |
-| Qwen3-14B | 0.778 ± 0.006 | 0.778 ± 0.008 | 0.764 ± 0.007 | 0.764 ± 0.006 |
+| Qwen3-14B | 0.778 ± 0.006 | 0.778 ± 0.007 | 0.764 ± 0.007 | 0.764 ± 0.006 |
 | Gemma-4-12B | 0.777 ± 0.012 | 0.774 ± 0.014 | 0.793 ± 0.017 | 0.796 ± 0.018 |
 | Gemma-4-26B-A4B (exploratory) | 0.825 ± 0.008 | 0.825 ± 0.008 | 0.819 ± 0.009 | 0.819 ± 0.009 |
 
@@ -131,3 +131,13 @@ the gold label.
 6. Qwen3-14B test 0.764 and Gemma-4-12B test 0.793 sit above BERTurk; the
    strongest of the four original additional systems is Gemma-4-12B. The
    exploratory Gemma-4-26B-A4B reaches 0.819 on test.
+
+## Matched development follow-up
+
+The matched Gemma-2-9B follow-up used one L4, BF16 and batch 8 for all six
+development runs. With first-position scoring, English averaged 0.7775 and
+Turkish 0.7764. The paired gap was +0.0011 (95% interval −0.0074 to +0.0097).
+Within the same forward passes, prefix search changed one Turkish prediction
+and four English predictions out of 5,268 per language after recalibration.
+The original frozen comparison is unchanged.
+See [the matched summary](../results/matched/summary.json).

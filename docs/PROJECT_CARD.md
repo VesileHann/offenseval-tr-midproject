@@ -5,12 +5,12 @@
 **Title:** Fine-tuning BERTurk vs threshold-calibrated open LLMs for Turkish offensive
 language with 750 labels.
 
-Small Turkish platforms can label only a few hundred tweets. We ask whether fine-tuning BERTurk on 750 labelled OffensEval-TR tweets beats an open LLM that uses the same 750 labels as 8 prompt examples and 742 calibration tweets for its decision threshold. The TF-IDF + logistic-regression baseline scores 0.763 macro-F1 on the frozen 3,528-tweet test set, but 0.620 with 750 labels. The LLM arm scores each tweet as log P(A) − log P(B); the 742 labels set its threshold. The final v2 scoring fixes the answer-token measurement. On dev v2, BERTurk reaches 0.767 ± 0.015; Gemma-2-9B 0.777 ± 0.005, Qwen3-8B 0.724 ± 0.007, Qwen3-14B 0.778 ± 0.006, Gemma-4-12B 0.777 ± 0.012. On frozen test, BERTurk scores 0.761 ± 0.012, Gemma-2-9B 0.771 ± 0.007, Qwen3-8B 0.718 ± 0.006, Qwen3-14B 0.764 ± 0.007, Gemma-4-12B 0.793 ± 0.017. **Result:** BERTurk beats Qwen3-8B (+0.044, one-sided lower +0.031) but not Gemma-2-9B (−0.009, lower −0.022); the pre-specified “beats both” rule fails. The formal answer is no.
+Small Turkish platforms can label only a few hundred tweets. We ask whether fine-tuning BERTurk on 750 labelled OffensEval-TR tweets beats an open LLM that uses 750 labels per run as 8 prompt examples and 742 calibration tweets for its decision threshold. The TF-IDF + logistic-regression baseline scores 0.763 macro-F1 on the frozen 3,528-tweet test set, but 0.620 with 750 labels. The LLM arm scores each tweet as log P(A) − log P(B); the 742 labels set its threshold. The final v2 scoring fixes the answer-token measurement. On dev v2, BERTurk reaches 0.767 ± 0.015; Gemma-2-9B 0.777 ± 0.005, Qwen3-8B 0.724 ± 0.007, Qwen3-14B 0.778 ± 0.006, Gemma-4-12B 0.777 ± 0.012. On frozen test, BERTurk scores 0.761 ± 0.012, Gemma-2-9B 0.771 ± 0.007, Qwen3-8B 0.718 ± 0.006, Qwen3-14B 0.764 ± 0.007, Gemma-4-12B 0.793 ± 0.017. **Result:** BERTurk beats Qwen3-8B (+0.044, one-sided lower +0.031) but not Gemma-2-9B (−0.009, lower −0.022); the pre-specified “beats both” rule fails. The formal answer is no.
 
 ## 2. Research question
 
 Unchanged from the proposal. With 750 labelled tweets, does fine-tuning BERTurk beat prompting
-Gemma-2-9B-it or Qwen3-8B that uses the same 750 tweets (8 examples, 742 threshold labels), on
+Gemma-2-9B-it or Qwen3-8B that uses 750 tweets per run (8 examples, 742 threshold labels), on
 macro-F1 over the official 3,528-tweet test set?
 
 **“No” result:** against either LLM, BERTurk’s mean over 10 runs is not ≥0.02 higher than the
@@ -19,8 +19,7 @@ LLM’s mean over 3 runs, or the paired bootstrap says the gap could be chance (
 **Change:** the question is unchanged, but two stronger LLMs (Qwen3-14B, Gemma-4-12B) were added
 after the first dev results. Decided on 11 Nov 2026, before the test set opens: the formal test
 (0.02 gap, paired bootstrap) compares BERTurk only with Gemma-2-9B and Qwen3-8B, the two LLMs in
-the proposal; the new models are reported as extra analysis. Compute changed from free Colab T4
-to paid Colab Pro L4, for speed. The project brief also added a test-set baseline, reported
+the proposal; the new models are reported as extra analysis. The primary four v2 models used T4 GPUs for calibration and development. The project brief also added a test-set baseline, reported
 separately, which does not alter the question.
 
 ## 3. Contributions
@@ -71,7 +70,7 @@ Annotations CC BY 2.0. Turkish tweets; @USER/URL already masked in the release.
 | Test (frozen) | 3,528 | 2,812 | 716 | 20.3 |
 
 After preprocessing: only the released @USER/URL masking; no lowercasing or deletion. 9 duplicate
-texts in train; 1 test/train overlap. Example (OFF, id 33518): “Kırmızı ağır karar Allah belanı
+texts in train. One test text occurs in dev and none in the 30,000 training rows. Example (OFF, id 33518): “Kırmızı ağır karar Allah belanı
 versin” (“A red card is a harsh call, God damn you”). No labelled data of our own; no agreement
 study needed.
 
@@ -91,8 +90,7 @@ no early stopping; 36 runs (10 at 250/750/2,000, 3 at 6,000/30,000) plus 10 XLM-
 
 **One change vs baseline:** labels train weights vs choose prompt examples and a threshold.
 
-**Compute used:** about 2.5 L4-hours (9.4 Colab units) for 16 LLM passes and about 3 Colab
-units on L4 for the 46 fine-tuning runs. Colab sessions use project-prefixed names
+**Compute used.** The 12 primary v2 calibration and dev passes took 7.70 T4-hours. The 26B passes added 0.55 L4-hours. These figures exclude test scoring, model loads and diagnostics. Colab sessions use project-prefixed names
 (`offenseval-tr-*`) and are stopped immediately after their artifacts are downloaded; an idle
 session consumes compute units.
 
@@ -155,7 +153,7 @@ Findings of EMNLP 2025: fine-tuned BERTurk (0.59 F1) beat LLaMA-3.3-70B with a f
 vary the label budget, and read probabilities so every answer is valid. (2) Karakaş & Şimşek,
 arXiv:2606.29614 (2026): zero-shot open LLMs vs fine-tuned BERTurk on Turkish review sentiment
 at one size. We add examples, threshold calibration and a label curve. **Ablation B (done):**
-Gemma-2-9B with the English task instruction, same examples, order, `Cevap:` answer cue and threshold method, 3 runs. **Ablation C (done):** v3 multi-token answer search on the four primary LLMs and the exploratory Gemma-4-26B-A4B, 3 runs each on dev and test; it changes test macro-F1 by at most 0.004 for the primary four and is identical to v2 for the 26B model (all answers at position 0), leaving all test decisions unchanged. **Contamination check (done):** first 100 test tweets, zero-shot exact completions for all five models.
+Gemma-2-9B with the English task instruction, same examples, order, `Cevap:` answer cue and threshold method, 3 runs. **Ablation C (done):** v3 multi-token answer search on the four primary LLMs and the exploratory Gemma-4-26B-A4B, 3 runs each on dev and test; it changes test macro-F1 by at most 0.004 for the primary four and is identical to v2 for the 26B model (all answers at position 0), leaving all test decisions unchanged. **Output-format diagnostic.** first 100 test tweets, zero-shot exact completions for all five models.
 
 ## 11. Completed plan and residual risks
 

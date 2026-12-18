@@ -1,0 +1,12 @@
+{
+  "transformers": "5.22.1",
+  "torch": "2.14.1+cu130",
+  "bitsandbytes": "0.51.0",
+  "accelerate": "1.16.0",
+  "pandas": "2.2.3",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.4.6",
+  "python": "3.13.18",
+  "revision": "11c9b309abf73637e4b6f9a3fa1e92e615547819",
+  "device": "NVIDIA L4, 580.82.07"
+}
