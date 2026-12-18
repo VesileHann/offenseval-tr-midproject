@@ -1,6 +1,6 @@
 PY ?= uv run python
 
-.PHONY: install baseline test audit llm llm-v2 llm-v3 finetune collect test-all clean
+.PHONY: install baseline test audit llm llm-v2 llm-v3 llm-26b finetune collect test-all clean
 
 install:
 	uv venv
@@ -16,12 +16,25 @@ audit:
 
 llm: llm-v2
 
-# v3 is an optional robustness check; zero-shot is archived under v1 only.
+# Ablation C (v3 multi-token scoring); zero-shot is archived under v1 only.
 llm-v3:
 	$(PY) scripts/run_llm.py --model qwen3-8b   --mode fewshot  --runs 3 --batch 8 --scoring v3
 	$(PY) scripts/run_llm.py --model gemma-2-9b --mode fewshot  --runs 3 --batch 8 --scoring v3
 	$(PY) scripts/run_llm.py --model qwen3-14b  --mode fewshot  --runs 3 --batch 6 --scoring v3
 	$(PY) scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v3
+	for model in qwen3-8b gemma-2-9b qwen3-14b gemma-4-12b; do \
+		$(PY) scripts/run_llm_test.py --model $$model --mode fewshot --runs 1 2 3 --batch 4 --scoring v3; \
+	done
+	$(PY) scripts/evaluate_test.py --scoring v3 --out results/test_summary_v3.json
+	$(PY) scripts/collect_results.py
+
+llm-26b:
+	$(PY) scripts/run_llm.py --model gemma-4-26b-a4b --mode fewshot --runs 3 --batch 16 --scoring v2
+	$(PY) scripts/run_llm_test.py --model gemma-4-26b-a4b --mode fewshot --runs 1 2 3 --batch 16 --scoring v2
+	$(PY) scripts/run_llm.py --model gemma-4-26b-a4b --mode fewshot --runs 3 --batch 16 --scoring v3
+	$(PY) scripts/run_llm_test.py --model gemma-4-26b-a4b --mode fewshot --runs 1 2 3 --batch 16 --scoring v3
+	$(PY) scripts/evaluate_test.py
+	$(PY) scripts/evaluate_test.py --scoring v3 --out results/test_summary_v3.json
 	$(PY) scripts/collect_results.py
 
 llm-v2:

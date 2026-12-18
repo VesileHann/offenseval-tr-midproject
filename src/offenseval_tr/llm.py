@@ -7,6 +7,7 @@ greedy prefix until the A/B options carry enough probability.
 """
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import time
@@ -135,8 +136,16 @@ def load_model(key: str, token: str | None = None):
     cls = AutoModelForMultimodalLM if is_gemma4 else AutoModelForCausalLM
     device_map = {"": 0} if is_gemma4 else "auto"
     start = time.time()
-    model = cls.from_pretrained(model_id, quantization_config=quant,
-                                device_map=device_map, token=token)
+    # Gemma-4-26B-A4B stores its MoE experts in custom 3-D parameters that
+    # bitsandbytes leaves in bf16 (~46 GB). Pack those parameters in NF4 while
+    # loading so the model fits on an L4.
+    quant_context = contextlib.nullcontext()
+    if key == "gemma-4-26b-a4b":
+        from .moe_quant import gemma4_moe_expert_quantization
+        quant_context = gemma4_moe_expert_quantization()
+    with quant_context:
+        model = cls.from_pretrained(model_id, quantization_config=quant,
+                                    device_map=device_map, token=token)
     model.eval()
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
