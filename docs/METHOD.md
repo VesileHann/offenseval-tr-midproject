@@ -47,8 +47,8 @@ score(tweet) = log P(A) − log P(B)
 A tweet is labelled offensive when `score > threshold`. The threshold maximises
 macro-F1 on the 742 tweets of the same 750 that are not prompt examples. A
 zero-shot run uses no examples and threshold 0. v2 is the paper's frozen
-scorer. v3 is an optional extension that follows a short generated prefix
-before scoring A/B; it is described below.
+scorer. v3 is the scoring ablation (Ablation C): it adds a short greedy prefix
+search before scoring A/B; it is described below.
 
 Both sides receive the same 750 labels. The only difference is how the labels
 are used: to update weights and choose a decision threshold (BERTurk) or to
@@ -63,13 +63,19 @@ choose examples and a decision threshold (LLM).
   `Examples:` header translated into English. The eight tweets, their order, the
   `Cevap:` answer cue, the 742-label threshold method and v2 scoring are
   unchanged, so the run isolates instruction language. 3 runs.
+- **Ablation C (done): multi-token answer search (v3).** Every few-shot model is
+  rerun with the v3 scorer, which follows up to eight greedy prefix tokens until
+  the A/B option mass reaches 0.5 or the top token is itself A/B, and recalibrates
+  the threshold on the same 742 labels. 3 runs per model on dev and frozen test.
 - **Contamination check (done):** the first 100 test tweets are shown to each
   LLM in a zero-shot v2 prompt with no labels. We generate 8 tokens greedily and
   record the exact completion. This is a qualitative check, not proof of
   contamination.
 - **Scale check (done, extra analysis):** Qwen3-8B/14B and Gemma-2-9B/Gemma-4-12B
   under the identical 8+742 protocol. This tests whether a stronger multilingual
-  model closes the gap without fine-tuning.
+  model closes the gap without fine-tuning. Gemma-4-26B-A4B was added as an
+  additional exploratory scale check using the NF4 MoE-expert packing hook
+  described above; it is not part of the four-model comparison.
 
 **Formal comparison (decided 11 Nov 2026, before the test set opens).** The
 falsification rule above is applied only to Gemma-2-9B-it and Qwen3-8B, the two
@@ -124,9 +130,9 @@ The model's top token under v2 is `▁B` at 0.89 on the first prompt.
 The threshold rule is unchanged: it still maximises macro-F1 on the 742
 calibration tweets. `--shuffle` additionally shuffles the order of the 8 examples
 (v1 always shows the 4 OFF examples first). The archived paper numbers use v2;
-`--scoring v3` is the multi-token extension.
+`--scoring v3` is the scoring ablation (Ablation C).
 
-### Multi-token scoring (v3)
+### Multi-token scoring (v3, Ablation C)
 
 A model can emit Markdown emphasis, punctuation or an answer cue before the
 actual A/B token. v3 follows the model's own greedy prefix for up to eight
@@ -135,8 +141,36 @@ full-vocabulary softmax. The first position whose A/B mass is at least 0.5, or
 whose most likely token is already A/B, supplies `log P(A) − log P(B)`. If no
 position reaches 0.5 and the top token is never A/B, the position with the
 highest option mass is used and its low mass is written to the score CSV.
-The code is `score_texts_multi` in `src/offenseval_tr/llm.py`; the run and test
-CLIs expose `--max-answer-tokens` and `--answer-mass-threshold`.
+The threshold is recomputed on the same 742 calibration tweets for each run, and
+the frozen test set is scored with the saved threshold. v3 is an ablation, not a
+replacement for the primary v2 results. The code is `score_texts_multi` in
+`src/offenseval_tr/llm.py`; the run and test CLIs expose
+`--max-answer-tokens` and `--answer-mass-threshold`.
+
+### 4-bit quantization of Gemma-4 MoE experts
+
+For Gemma-4-12B and all other models, `BitsAndBytesConfig` replaces every
+`nn.Linear` with a 4-bit NF4 linear layer (double quantization, bf16 compute).
+Gemma-4-26B-A4B also has 30 MoE layers with 128 experts each; one layer stores
+its expert weights in two custom 3-D `nn.Parameter` tensors
+(`experts.gate_up_proj` and `experts.down_proj`, about 45.7 GB of bf16 in
+total). bitsandbytes does not touch those parameters, so the stock loader needs
+roughly 48 GB of GPU memory and cannot fit on an L4.
+
+`src/offenseval_tr/moe_quant.py` adds a preprocessing hook to the transformers
+bitsandbytes loader, active only while `gemma-4-26b-a4b` is loaded. Each
+expert tensor is packed per 64-value block into NF4 indices and fp32 block
+absmax, using the same 16 NF4 levels, block size and nibble order as
+bitsandbytes' `quantize_4bit` (verified byte-for-byte against bitsandbytes
+on a random tensor). The packed bytes replace the 3-D parameter and the block
+absmax is stored as a persistent buffer; all other weights keep the standard
+nf4/double-quant path. During inference `Gemma4TextExperts.forward` is replaced
+by a version that dequantizes only each routed expert through the bitsandbytes
+CUDA kernel and performs the same gate/up/down computation. On an L4 the 26B
+model loads with this hook in about 140 s and peaks at about 20 GB VRAM at
+batch 16 (instead of failing during loading). The remaining quantitative
+comparison tables in the paper use the four models that fit the original
+24 GB budget; the 26B runs are archived as an additional exploratory model.
 
 The BERTurk side gets the matching fairness fix: for the 750-label comparison its
 threshold is selected by 5-fold out-of-fold predictions on the same 750 tweets,
@@ -155,8 +189,8 @@ throughout.
 
 The diagnostic above fixes the archived method before any test label is read:
 v2 scoring and the 5-fold out-of-fold BERTurk threshold are frozen. (v3
-multi-token scoring was added later as an optional extension; it does not
-replace the archived v2 results.) Test tweets were scored once with the saved dev
+multi-token scoring was added later as the scoring ablation, Ablation C; it does
+not replace the archived v2 results.) Test tweets were scored once with the saved dev
 prompts, examples and thresholds; no test label was used to choose a prompt,
 example, threshold or model.
 
