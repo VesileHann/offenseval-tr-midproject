@@ -83,8 +83,8 @@ lowercasing; logistic regression C=1.0, class_weight=balanced, max_iter=5000. Te
 
 **Method implemented:** Qwen3-8B and Gemma-2-9B in 4-bit; Turkish instructions, A/B answer
 options, 8 examples (4+4), v2 score log P(A) − log P(B); threshold maximises macro-F1 on the other
-742 labels; evaluation on dev and the frozen test set. v3 adds multi-token answer search but is
-not used in the archived numbers. BERTurk (`dbmdz/bert-base-turkish-cased`) fine-tuned on every
+742 labels; evaluation on dev and the frozen test set. v3 adds multi-token answer search as
+Ablation C; it is reported separately and does not replace the primary v2 numbers. BERTurk (`dbmdz/bert-base-turkish-cased`) fine-tuned on every
 subset: 128 tokens, batch 16, lr 2e-5, 10% warm-up, class-weighted loss, 4 epochs or 400 updates,
 no early stopping; 36 runs (10 at 250/750/2,000, 3 at 6,000/30,000) plus 10 XLM-R-base runs
 (Ablation A).
@@ -155,16 +155,21 @@ Findings of EMNLP 2025: fine-tuned BERTurk (0.59 F1) beat LLaMA-3.3-70B with a f
 vary the label budget, and read probabilities so every answer is valid. (2) Karakaş & Şimşek,
 arXiv:2606.29614 (2026): zero-shot open LLMs vs fine-tuned BERTurk on Turkish review sentiment
 at one size. We add examples, threshold calibration and a label curve. **Ablation B (done):**
-Gemma-2-9B with the English task instruction, same examples, order, `Cevap:` answer cue and threshold method, 3 runs. **Contamination check (done):** first 100 test tweets, zero-shot exact completions.
+Gemma-2-9B with the English task instruction, same examples, order, `Cevap:` answer cue and threshold method, 3 runs. **Ablation C (done):** v3 multi-token answer search on the four primary LLMs and the exploratory Gemma-4-26B-A4B, 3 runs each on dev and test; it changes test macro-F1 by at most 0.004 for the primary four and is identical to v2 for the 26B model (all answers at position 0), leaving all test decisions unchanged. **Contamination check (done):** first 100 test tweets, zero-shot exact completions for all five models.
 
 ## 11. Completed plan and residual risks
 
 Completed: BERTurk learning curve (36 runs), Ablation A XLM-R (10 runs), Ablation B English
-instructions, the zero-shot analysis and contamination check, method freeze, frozen-test
-scoring, paired bootstrap, error analysis and the final paper.
+instructions, Ablation C multi-token scoring, the zero-shot analysis and contamination check,
+method freeze, frozen-test scoring, paired bootstrap, error analysis, the final paper and the
+exploratory Gemma-4-26B-A4B runs with NF4 MoE-expert packing on an L4.
 
-**Compute risk encountered:** Gemma-4-26B-A4B exceeded the 22 GB usable on an L4, so we used
-the 12B dense model. **Contamination risk:** the first 100 test tweets were checked with exact
+**Compute risk encountered:** Gemma-4-26B-A4B needs roughly 48 GB of GPU memory with the
+stock bitsandbytes loader because its MoE expert parameters are not quantized by bitsandbytes,
+so it exceeded the 22 GB usable on an L4. We added an NF4 packing hook for those expert
+tensors (`src/offenseval_tr/moe_quant.py`), which fits the model on an L4 (~20 GB peak at batch
+16), and archived the 26B runs as an additional exploratory model; the 12B dense model remains
+in the main tables. **Contamination risk:** the first 100 test tweets were checked with exact
 generations; no completion contained the full input tweet, but pretraining exposure cannot be
 ruled out. **Proposal feedback:** the project brief asked for a test-set baseline; we scored
 the deterministic baseline once and kept method results frozen.

@@ -1,0 +1,17 @@
+{
+  "model": "gemma-4-26b-a4b",
+  "mode": "fewshot",
+  "run": 3,
+  "scoring": "v2",
+  "shuffled_examples": false,
+  "threshold": 4.942276954650879,
+  "n_test": 3528,
+  "load_s": 151.6984293460846,
+  "test_s": 984.7996196746826,
+  "test_tokens": 1849744,
+  "gpu": "NVIDIA L4",
+  "test_option_mass": {
+    "median_log": -0.00871652364730835,
+    "share_below_0.5": 0.0
+  }
+}

@@ -141,11 +141,13 @@ def main():
             ("qwen3-14b", "zeroshot_v2", "qwen3-14b_zeroshot_v2"),
             ("gemma-4-12b", "fewshot_v2", "gemma-4-12b_fewshot_v2"),
             ("gemma-4-12b", "zeroshot_v2", "gemma-4-12b_zeroshot_v2"),
+            ("gemma-4-26b-a4b", "fewshot_v2", "gemma-4-26b-a4b_fewshot_v2"),
+            ("gemma-4-26b-a4b", "zeroshot_v2", "gemma-4-26b-a4b_zeroshot_v2"),
         ]
     else:
         llm_specs = [
             (model, "fewshot_v3", f"{model}_fewshot_v3")
-            for model in ("gemma-2-9b", "qwen3-8b", "qwen3-14b", "gemma-4-12b")
+            for model in ("gemma-2-9b", "qwen3-8b", "qwen3-14b", "gemma-4-12b", "gemma-4-26b-a4b")
         ]
     for model, prefix, name in llm_specs:
         runs = _load_llm(model, prefix, ids)
