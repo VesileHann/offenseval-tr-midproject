@@ -115,7 +115,7 @@ def main():
                                                                for a in base[key] for b in runs[key]]))}
         stats["dev"].update(describe(dev.label, runs["dev"]))
         stats["budget_comparisons"] = {}
-        budgets = [750, 2000, 6000, 30000] if model in ("qwen3-14b", "gemma-4-12b") else [750]
+        budgets = [750, 2000, 6000, 30000] if model in ("qwen3-14b", "gemma-4-12b", "gemma-4-26b-a4b") else [750]
         for size in budgets:
             gap, lower, wins, ci = metrics.paired_bootstrap_runs(dev.label, curve[size], runs["dev"])
             stats["budget_comparisons"][size] = dict(gap=gap, lower=lower, wins=wins, ci=ci,

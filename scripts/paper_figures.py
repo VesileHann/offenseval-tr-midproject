@@ -32,7 +32,8 @@ def curves():
     def mean(model):
         return summary["llm"][model + "_fewshot_v2"]["mean"]
     trio = np.mean([mean(m) for m in ("gemma-2-9b", "gemma-4-12b", "qwen3-14b")])
-    for value, name, style in [(trio, "Three LLMs", "--"), (mean("qwen3-8b"), "Qwen3-8B", ":"),
+    for value, name, style in [(mean("gemma-4-26b-a4b"), "Gemma-4-26B-A4B", "-"),
+                               (trio, "Three LLMs", "--"), (mean("qwen3-8b"), "Qwen3-8B", ":"),
                                (summary["majority_dev"], "Always NOT", "-.")]:
         ax.axhline(value, color=GRAY, linestyle=style, label=name, lw=1.25)
     ax.set_xscale("log")
@@ -45,9 +46,9 @@ def curves():
 
 
 def distributions():
-    fig, axes = plt.subplots(1, 2, figsize=(5.1, 2.35), sharey=True)
-    for ax, name in zip(axes, ["Qwen3-14B", "Gemma-4-12B"]):
-        stem = f"results/llm/{name.lower()}/fewshot_run1"
+    fig, axes = plt.subplots(1, 3, figsize=(6.6, 2.35), sharey=True)
+    for ax, name in zip(axes, ["Gemma-2-9B", "Qwen3-14B", "Gemma-4-12B"]):
+        stem = f"results/llm/{name.lower()}/fewshot_v2_run1"
         data = pd.read_csv(stem + "_cal_scores.csv")
         t = json.loads(Path(stem + ".json").read_text())["threshold"]
         bins = np.histogram_bin_edges(data.score, bins=28)
