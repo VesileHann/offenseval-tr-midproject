@@ -94,5 +94,29 @@
     ],
     "mean_tau0": 0.7848679589204025,
     "mean_calibrated": 0.7929145295528043
+  },
+  "gemma-4-26b-a4b": {
+    "runs": [
+      {
+        "file": "results/llm/gemma-4-26b-a4b/fewshot_v2_run1_test_scores.csv",
+        "macro_f1_tau0": 0.825928220637284,
+        "macro_f1_calibrated": 0.8294480827449888,
+        "share_off_tau0": 0.22193877551020408
+      },
+      {
+        "file": "results/llm/gemma-4-26b-a4b/fewshot_v2_run2_test_scores.csv",
+        "macro_f1_tau0": 0.8223663812635646,
+        "macro_f1_calibrated": 0.8150729579301008,
+        "share_off_tau0": 0.24688208616780044
+      },
+      {
+        "file": "results/llm/gemma-4-26b-a4b/fewshot_v2_run3_test_scores.csv",
+        "macro_f1_tau0": 0.8129069222355331,
+        "macro_f1_calibrated": 0.811980198019802,
+        "share_off_tau0": 0.23157596371882086
+      }
+    ],
+    "mean_tau0": 0.8204005080454606,
+    "mean_calibrated": 0.8188337462316305
   }
 }
