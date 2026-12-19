@@ -55,7 +55,7 @@ def main():
                                      estimate(secondary["groups"][f"{key}_fewshot_v3"])))
     for n in (750, 2000, 6000, 30000):
         cells = []
-        for name in NAMES[2:4]:
+        for name in NAMES[2:5]:
             comp = models[name.lower()]["budget_comparisons"][str(n)]
             cells.append(signed(comp["gap"]) + " " + interval(comp["ci"]) + (" †" if comp["passes"] else ""))
         tables["budget"].append(row(f"{n:,}", *cells))

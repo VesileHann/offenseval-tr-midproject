@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
 
-MODELS = ["gemma-2-9b", "qwen3-8b", "qwen3-14b", "gemma-4-12b"]
+MODELS = ["gemma-2-9b", "qwen3-8b", "qwen3-14b", "gemma-4-12b", "gemma-4-26b-a4b"]
 OUT = "results/tau0_test_check.json"
 
 
