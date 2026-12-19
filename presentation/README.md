@@ -1,6 +1,6 @@
 # OffensEval-TR final talk
 
-[PDF](output/slides.pdf) · [PowerPoint with speaker notes](output/OffensEval-TR.pptx) · [Revised paper](../paper/Team10_Research_Article_Draft_final_typst.pdf)
+[PDF](output/slides.pdf) · [PowerPoint](output/OffensEval-TR.pptx) · [Revised paper](../paper/Team10_Research_Article_Draft_final_typst.pdf)
 
 The 12-slide English talk covers the pre-specified test comparison, exploratory
 models, development learning curve and matched Gemma-2-9B experiment.
