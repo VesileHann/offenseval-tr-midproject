@@ -26,8 +26,7 @@ the project environment. The slide text and numerical callouts are maintained
 in `main.typ`. The local Data-Ink theme is adapted from SeaSlides.
 
 ```bash
-typst compile presentation/main.typ presentation/output/slides.pdf
-cp presentation/output/slides.pdf presentation/output/Team10_Final.pdf
+typst compile presentation/main.typ presentation/output/Team10_Final.pdf
 ```
 
 For PowerPoint, use an environment with Typst, typ2pptx and python-pptx.
