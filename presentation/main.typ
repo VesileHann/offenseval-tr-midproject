@@ -241,7 +241,7 @@ BERTurk met both criteria against Qwen alone. Calibrating Gemma raised its score
 == A6 · Contributions and AI use
 #entry[Vesile Han][Led the fine-tuning experiments, measured BERTurk’s learning curve and compared it with XLM-R-base (Ablation A).]
 #entry[Gürkan Göztepeli][Led the prompting experiments, tested threshold calibration and instruction language (Ablation B), and checked for possible data contamination.]
-#entry[Mert Uğur and Utku Gökçek][Worked with both research leads to split the data, run the baseline, review errors and the paper, and prepare and deliver the talk.]
+#entry[Mert Uğur and Utku Gökçek][Both undergraduates contributed to every stage except the ablations, which the graduate students conducted.]
 #hairline-divider()
-#detail[*AI use.* Claude (Anthropic) and DeepSeek V4.1 Flash through oh-my-pi assisted with code and analysis. OpenAI Codex helped check predictions, compute paired intervals and categorize 36 BERTurk errors. We used SeaSlides to edit and build the slides.]
-#speaker-note[All four of us worked on the data, baseline, error audit, paper review and presentation. The team’s original audit covered 60 TF-IDF errors. The 36 BERTurk errors in this talk are a separate, AI-assisted analysis.]
+#detail[*AI use.* We used Claude Opus 5.5 and DeepSeek V4.1 Flash for coding and analysis. We ran DeepSeek through the OpenCode harness. GPT 6.3 Astra in OpenAI Codex helped check predictions, compute paired intervals and categorize 36 BERTurk errors. We used SeaSlides to edit and build the slides.]
+#speaker-note[Mert and Utku, our undergraduate teammates, helped at every stage except the ablations. Vesile and Gürkan, our graduate students, conducted the ablations. The team’s original audit covered 60 TF-IDF errors. The 36 BERTurk errors in this talk are a separate, AI-assisted analysis.]

@@ -188,5 +188,8 @@ bitsandbytes 4-bit NF4.
 
 **Roles:** the contribution split is recorded in `docs/TEAM.md`.
 
-**AI tools:** Claude and an oh-my-pi harness running DeepSeek V4.1 Flash were used for code and analysis; they are tools, not authors. Every number in this card is read from
+We used Claude Opus 5.5, DeepSeek V4.1 Flash through the OpenCode harness,
+and GPT 6.3 Astra in OpenAI Codex. The [AI disclosure](TEAM.md#ai-disclosure)
+describes how we used each tool and SeaSlides.
+Every number in this card is read from
 the saved result files and was checked by the team.
