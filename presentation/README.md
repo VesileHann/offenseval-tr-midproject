@@ -5,9 +5,9 @@
 [Submission PDF](output/Team10_Final.pdf) · [PowerPoint](output/OffensEval-TR.pptx) · [Revised paper](../paper/Team10_Research_Article_Draft_final_typst.pdf)
 
 Present pages 1–14 and stop for questions. Pages 15–26 are the graded appendix.
-Allow two minutes for slides 1–3, three for 4–6, two for 7–8, three for 9–11,
-three for 12–13 and one for 14. That leaves one minute before the hard stop.
-Vesile Han presents slide 9 and Gürkan Göztepeli presents slides 10–11.
+The [rehearsal guide](REHEARSAL.md) gives suggested speakers, start times and
+shorter cues. The slowest synthetic read-through took 13:55 including handoffs.
+Reserve three minutes after the talk for questions.
 
 Run `uv run python presentation/check_results.py` from the repository root
 to verify the matched baseline, print the main table and check the 36 annotated

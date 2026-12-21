@@ -33,7 +33,7 @@ The [submission PDF](output/Team10_Final.pdf) contains 14 talk slides and 12 app
 - With the same Turkish examples, GPU, precision, example order and calibration procedure, English instructions changed 178 of 5,268 decisions across three matched Gemma-2-9B development runs. They fixed 98 errors and introduced 80. The paired 95% interval for the macro-F1 change included zero. These counts are predictions across runs, not distinct tweets.
 - For each of five models, the cutoff check compares the saved v2 scores at zero and at each run’s original calibrated threshold. The two-sided intervals resample the same test tweets 10,000 times with seed 42 and hold the three runs fixed. These are exploratory, per-model intervals without a multiple-comparison adjustment. They do not estimate uncertainty across new training subsets.
 - The development mean first exceeded the 12B and 14B reference scores at 2,000 labels. At 6,000 labels both comparisons first passed the rule. The fixed-cutoff test scores on page 17 are descriptive post-hoc calculations from saved scores. No model, threshold or archived result changed.
-- The project test suite passed all 36 tests. The PDF passed compilation and page-count checks, and the PowerPoint contains 26 slides with notes. We reviewed every page of the submission PDF alongside a LibreOffice rendering of the PowerPoint. No timed rehearsal or fresh GPU training was performed.
+- The project test suite passed all 36 tests. The PDF passed compilation and page-count checks, and the PowerPoint contains 26 slides with notes. We reviewed every page of the submission PDF alongside a LibreOffice rendering of the PowerPoint. The [synthetic rehearsal](REHEARSAL.md) took 11:50 to 13:55 including handoffs. A live team rehearsal and fresh GPU training were outside this check.
 
 ## Reproduction and delivery
 
@@ -48,4 +48,4 @@ uv run --extra dev python -m pytest -q
 
 The audit checks the stored outputs. It cannot independently establish the historical timing of the freeze, absence of pretraining exposure, or agreement between human reviewers. The seven categories assigned to 36 errors are AI-assisted judgments from one BERTurk run. The earlier team audit of 60 full-data baseline errors is separate.
 
-Before submission, confirm any feedback received outside the project files and rehearse within 15 minutes. Each member must upload the same Team10_Final.pdf to Teams by 23 December at 23:59. Present from that PDF and allow three minutes for questions.
+Before submission, check the Teams schedule, confirm any feedback received outside the project files and practice the handoffs together. Each member must upload the same Team10_Final.pdf to Teams by 23 December at 23:59. Present from that PDF and allow three minutes for questions.

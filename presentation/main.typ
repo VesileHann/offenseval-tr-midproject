@@ -10,7 +10,7 @@
     *Research leads* · Vesile Han and Gürkan Göztepeli \ *Team members* · Mert Uğur and Utku Gökçek], date:none))
 #set text(font:"Libertinus Serif",size:18pt)
 #title-slide()
-#speaker-note[We had 750 labelled tweets to work with in each run. We could train a Turkish classifier on all of them, or give a language model a few examples and use the rest to decide when to flag a tweet. We asked whether training BERTurk would beat both language models. It beat Qwen, but the comparison with Gemma was too close to call.]
+#speaker-note[We’re Team 10. Imagine you’re building a filter for Turkish tweets. Your reviewers can label a few hundred examples. How should you spend those labels? We had 750 labelled tweets to work with in each run. We could train a Turkish classifier on all of them, or give a language model a few examples and use the rest to decide when to flag a tweet. We asked whether training BERTurk would beat both language models. It beat Qwen, but the comparison with Gemma was too close to call.]
 
 == A filter can miss every offense and still get 79.7% right
 #label[About one in five of the 3,528 test tweets is offensive.]
@@ -19,7 +19,7 @@
 #entry[Pecher et al. (2025)][They asked how many labels fine-tuning needs on English tasks. We ask the same question for Turkish tweets.]
 #entry[Şeker et al. (2025)][They located hateful phrases in Turkish tweets. We classify each tweet as a whole and use labelled examples to set a cutoff.]
 #summary[A filter that lets every tweet through gets 2,812 right. It misses all *716* tweets a moderator would want to review.]
-#speaker-note[A filter can get nearly four out of five decisions right here without ever flagging a tweet. That’s why we give the two classes equal weight. Pecher and colleagues studied what happens as you add labels. Şeker and colleagues worked on Turkish hate speech. We wanted to know how far a small set of labels would take us on this whole-tweet task.]
+#speaker-note[A filter can get nearly four out of five decisions right here without ever flagging a tweet. That’s why we give the two classes equal weight. Pecher and colleagues studied what happens as you add labels. Şeker and colleagues worked on Turkish hate speech. We wanted to know how far a small set of labels would take us on this whole-tweet task. For a moderator, the two kinds of mistake have different costs. A missed offense stays visible. A false alarm sends an ordinary tweet to the review queue.]
 
 == How we split the Turkish OffensEval data
 #label[OffensEval-TR 2020 · Çöltekin (2020) · counts after preprocessing]
@@ -29,21 +29,21 @@
 ([#accent[Frozen test]],[3,528],[716],[Final comparison])))
 #example[“İnsanları yargılamadan önce aynaya bir bakın Allah aşkına 👍👍” \ “For goodness’ sake, look in the mirror before judging people.”]
 #source[Dev 26025 · Gold label: offensive. #link("https://coltekin.github.io/offensive-turkish/")[Annotations: CC BY 2.0]. Twitter/X terms apply to tweets. One tweet appears under different IDs in development and test. Training and test share no exact text.]
-#speaker-note[The official training set had 31,756 tweets. We held out 1,756 for development, keeping the class proportions the same with seed 42. We froze the methods on 8 December before evaluating them on the official test set. Take a look at the phrase “aynaya bir bakın”. There’s no swear word, but the speaker is telling someone to look in the mirror before judging others. The annotators marked it offensive.]
+#speaker-note[We used Turkish OffensEval tweets. The annotations have a Creative Commons attribution licence, and Twitter’s terms apply to the tweets. The official training set had 31,756 tweets. We held out 1,756 for development, keeping the class proportions the same with seed 42. We drew our subsets from the remaining thirty thousand tweets. We froze the methods on 8 December before testing on 3,528 tweets. Take a look at the phrase “aynaya bir bakın”. There’s no swear word, but the speaker is telling someone to look in the mirror before judging others. The annotators marked it offensive. One text appears in both development and test under different IDs. We found no exact text overlap between training and test. Utku will explain how we used the training pool.]
 
 == TF-IDF counts patterns. BERTurk uses context.
 #compare(metric([TF-IDF],[Baseline · logistic regression],[We weight word and character sequences with TF-IDF. A class-balanced logistic regression learns which ones predict offense.]),
 metric([BERTurk],[Method · fine-tuned encoder],[BERTurk reads words in context. We fine-tune the Turkish encoder and its classifier on all 750 labelled tweets.],red:true))
 #summary[For each of ten runs, we trained both classifiers on the same 750 tweets and evaluated them on the same held-out tweets.]
 #source[We chose BERTurk’s cutoff by five-fold cross-validation. Logistic regression kept its default cutoff.]
-#speaker-note[The baseline can pick up a word, a pair of words or a sequence of two to five characters. That can help with spelling variations. BERTurk can also use the words around a phrase. We changed both the representation and the decision rule here, so the difference tells us how the two complete classifiers compare.]
+#speaker-note[Both classifiers trained on the same 750 tweets in each of ten runs. The baseline weights words, word pairs and short character sequences with TF-IDF. Character sequences help with spelling variations. We used class-balanced logistic regression with its default cutoff. BERTurk reads words in context. We changed both the representation and the decision rule, so this comparison measures the two classifiers as a whole.]
 == Two ways to use 750 labels
 #compare(
 metric([750],[Fine-tune BERTurk],[We use all 750 tweets to train the final model. Five-fold cross-validation gives us a cutoff.]),
 metric([8 + 742],[Prompt an open LLM],[We put four examples from each class in the prompt. The other 742 labels tell us where to set the cutoff.],red:true))
 #summary[We used the same subsets for the first three runs, then trained BERTurk on seven more.]
 #source[The prompt assigns A to offensive and B to non-offensive. We predict offensive when log P(A) − log P(B) exceeds the cutoff that maximizes calibration macro-F1.]
-#speaker-note[For BERTurk, we split the 750 tweets into five folds. Each tweet gets a score from a model that didn’t train on it. We use those scores to choose the cutoff. For the language models, the weights stay fixed. We ask for A if the tweet is offensive and B otherwise. We take the difference in log probabilities, then choose the cutoff that gives the highest macro-F1 on the other 742 tweets.]
+#speaker-note[For BERTurk, we used five folds so each tweet got a score from a model that hadn’t trained on it. We chose a cutoff from those scores and trained the final model on all 750 tweets. For each language model, we put four examples per class into the prompt. The model chooses A for offensive or B otherwise. We used the difference in log probabilities and chose the cutoff that maximized macro-F1 on the remaining 742 tweets.]
 
 == What counted as a win for BERTurk?
 #label[Macro-F1 averages the F1 scores for offensive and non-offensive tweets.]
@@ -52,7 +52,7 @@ metric([8 + 742],[Prompt an open LLM],[We put four examples from each class in t
 #criterion([02],[> 0],[The one-sided 95% lower bound for the paired difference must be positive.])
 #source[10,000 paired resamples of test tweets · seed 42 · subset seeds 43–52 for BERTurk and 43–45 for each LLM]
 #summary[We set this rule in advance. BERTurk had to pass both checks against Qwen3-8B and again against Gemma-2-9B.]
-#speaker-note[F1 combines precision and recall. We give each class equal weight and average across runs. The first condition asks whether the gain is large enough to matter. For the second, we sampled test tweets with replacement 10,000 times. Each time we used the same tweets for both systems and kept the trained runs fixed.]
+#speaker-note[F1 combines precision and recall. We give each class equal weight and average across runs. Before seeing results, we required a gain of at least two macro-F1 points and a positive one-sided 95 percent lower bound. To estimate that bound we resampled test tweets ten thousand times. Both systems saw the same draws, with runs held fixed. BERTurk had to pass both checks against each language model. Vesile will show you how that worked out.]
 
 == BERTurk beat TF-IDF and Qwen on the frozen test set
 #label[Frozen test · 750 labels per run · gap = BERTurk’s score minus the other system’s score]
@@ -63,12 +63,12 @@ metric([8 + 742],[Prompt an open LLM],[We put four examples from each class in t
 ([Gemma-2-9B],[3],[0.771 ± 0.007],[−0.009],[−0.022])),widths:(1.25fr,.5fr,1.2fr,.8fr,1.2fr))
 #summary[Gemma scored slightly higher than BERTurk, but the 95% interval for the gap runs from *−0.024 to +0.005*. Either model could be ahead.]
 #source[The gain over TF-IDF met both criteria. Gaps use unrounded means. The bounds are one-sided and the interval is two-sided.]
-#speaker-note[Read the gap column from BERTurk’s perspective. At 750 labels it gained 0.141 over TF-IDF, with a paired 95% interval from 0.128 to 0.155. TF-IDF needed all 30,000 labels to reach 0.763. That comparison was an extra check. The question we set in advance depended on Qwen and Gemma. The gain over Qwen passed both tests. The Gemma gap crossed zero, so our answer was no.]
+#speaker-note[Start with the first two rows. The plus or minus figures show how much the scores varied across runs. BERTurk gained 0.141 over TF-IDF, with a paired 95 percent interval from 0.128 to 0.155. That’s a clear improvement. Our original question depended on the last two rows. Against Qwen, the gain exceeded four points and the lower bound exceeded three. Gemma scored slightly higher than BERTurk, but the interval for the gap crossed zero. BERTurk met both requirements against Qwen alone.]
 == Resampling confirms the lead over Qwen alone
 #label[BERTurk minus LLM · 95% intervals from resampling runs and tweets]
 #align(center)[#image("assets/intervals.svg",width:91%)]
 #summary[When we compared only the three subsets all models shared, BERTurk averaged *0.764*. It still fell between Qwen and Gemma.]
-#speaker-note[The first analysis held the runs fixed. Here we also resampled runs independently for each model, then evaluated them on the same resampled tweets. Against Qwen, the interval stays above zero, from 0.025 to 0.062. Against Gemma it goes from minus 0.028 to plus 0.010. Three runs per language model still give us limited information about variation across seeds.]
+#speaker-note[What if we happened to pick a particularly good set of training tweets? The first analysis held the runs fixed. Here we also resampled runs independently for each model, then evaluated them on the same resampled tweets. Against Qwen, the interval stays above zero, from 0.025 to 0.062. Against Gemma it goes from minus 0.028 to plus 0.010. This distinction matters because we can draw thousands of new samples of tweets, but we still have only three prompt runs per language model.]
 
 == BERTurk scored higher than multilingual XLM-R
 #label[Ablation A · Vesile Han, research lead · development macro-F1]
@@ -76,7 +76,7 @@ metric([8 + 742],[Prompt an open LLM],[We put four examples from each class in t
 metric([0.767],[Turkish BERTurk],[Ten runs · SD 0.014],red:true))
 #summary[BERTurk scored *0.097* higher than XLM-R. The paired 95% interval was +0.080 to +0.116.]
 #source[We kept the ten 750-label subsets, training schedule and cutoff of 0.5 the same.]
-#speaker-note[I wanted to know how much the choice of encoder mattered. I held the cutoff at 0.5 for both models, even though we used cross-validation for BERTurk in the main experiment. BERTurk came out ahead by almost ten points. The checkpoints also differ in vocabulary and pretraining data, so I can’t attribute the entire gain to Turkish pretraining alone.]
+#speaker-note[Let’s switch back to development data for the next two comparisons. I wanted to know how much the choice of encoder mattered. I held the cutoff at 0.5 for both models, even though we used cross-validation for BERTurk in the main experiment. BERTurk came out ahead by almost ten points. The checkpoints also differ in vocabulary and pretraining data, so I can’t attribute the entire gain to Turkish pretraining alone. I changed the checkpoint and kept the ten subsets and training schedule the same. Even the lower end of the paired interval put BERTurk eight points ahead. Gürkan will show what happened when we changed the prompt instead.]
 
 == Did changing the instructions to English help Gemma?
 #label[Ablation B · Gürkan Göztepeli, research lead · Gemma-2-9B on development]
@@ -84,7 +84,7 @@ metric([0.767],[Turkish BERTurk],[Ten runs · SD 0.014],red:true))
 metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 #summary[Switching to English corrected 98 errors and introduced 80 across 5,268 predictions. The mean gain of *0.0011* was too small to tell which language worked better.]
 #source[English minus Turkish · paired 95% interval −0.0074 to +0.0097. We translated only the instruction and examples heading. Both versions used the same Turkish examples in the same order, the same calibration procedure and one L4 GPU.]
-#speaker-note[I wanted to know whether the instruction had to be in Turkish when the tweets were already in Turkish. Our first comparison also changed the GPU, so I repeated both versions on the same L4, with BF16 and a batch size of eight. I kept the tweets and the answer cue in Turkish, scored the first answer token, and calibrated each version separately on the same 742 labels. Across three runs we saw 178 predictions change. The interval for the score difference includes zero. I can’t claim either language is better, or that they’re equivalent. This was one translation on one model.]
+#speaker-note[I wanted to know whether the instruction had to be in Turkish when the tweets were already in Turkish. Our first comparison also changed the GPU, so I repeated both versions on the same L4, with BF16 and a batch size of eight. I kept the tweets and the answer cue in Turkish, scored the first answer token, and calibrated each version separately on the same 742 labels. Across three runs we saw 178 predictions change. The interval for the score difference includes zero. I can’t claim either language is better, or that they’re equivalent. This was one translation on one model. The English version corrected 98 mistakes and made 80 new ones. Those changes almost cancelled out.]
 
 == Calibration helped Gemma-2-9B the most
 #label[Gürkan Göztepeli · threshold ablation · post-hoc check on the frozen test set · three runs per model]
@@ -96,7 +96,7 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 ([Gemma-4-26B-A4B],[0.820],[0.819],[−0.0016],[−0.0061 to +0.0029])),widths:(1.35fr,.85fr,.9fr,.8fr,1.45fr),size:15pt)
 #summary[Setting the cutoff with 742 labels moved Gemma-2-9B from below BERTurk’s *0.761* to slightly above it. The other models changed less.]
 #source[Same eight examples and saved scores per run. Changes use unrounded macro-F1. We resampled test tweets 10,000 times, holding the runs fixed. No test labels informed the cutoffs.]
-#speaker-note[I kept the model, prompt and scores fixed. With a cutoff of zero, we flag a tweet when A is more likely than B. Then I applied the cutoff we had already chosen on the 742 calibration tweets. Gemma-2 gained about six points on average. The gain ranged from 0.007 to 0.111 across the three runs. Qwen3-14B barely moved. This helps explain why we couldn’t call BERTurk the winner against both models. The intervals describe tweet sampling for these runs, and this follow-up doesn’t change our original test.]
+#speaker-note[For this follow-up, we’re back on the frozen test set. Look at the first row. I kept the model, prompt and scores fixed. With a cutoff of zero, we flag a tweet when A is more likely than B. Then I applied the cutoff we had already chosen on the 742 calibration tweets. Gemma-2 gained about six points on average. The gain ranged from 0.007 to 0.111 across the three runs. The larger Qwen model barely moved. This helps explain why we couldn’t call BERTurk the winner against both models. The intervals describe tweet sampling for these runs, and this follow-up doesn’t change our original test. Mert will take us back to the individual tweets behind the scores.]
 
 == BERTurk fixed 207 baseline errors and made 92 new ones
 #label[Development run 1 · same 750 labels · 1,756 tweets]
@@ -106,7 +106,7 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 ([*Total*],[*350*],[*235*],[*143*])))
 #summary[BERTurk missed *86 fewer* offensive tweets and raised *29 fewer* false alarms than TF-IDF.]
 #source[We sampled 36 of BERTurk’s 235 errors at random (seed 42) and assigned one category per tweet.]
-#speaker-note[Both systems got 143 tweets wrong. Of the other baseline errors, BERTurk caught 111 offenses and avoided 96 false alarms. It also missed 25 offenses that TF-IDF had caught and raised 67 new false alarms. These counts come from the first run. We drew a random sample of 36 of BERTurk’s mistakes to see what they looked like.]
+#speaker-note[In the first development run, errors fell from 350 to 235. Both systems were wrong on 143 tweets. BERTurk caught 111 offenses the baseline missed and avoided 96 false alarms. It also missed 25 offenses the baseline caught and raised 67 new false alarms. Most of the net improvement came from catching offenses. We randomly sampled 36 BERTurk errors. Utku will show a few of them.]
 
 == Which tweets did BERTurk get wrong?
 #label[36 development errors · 20 false alarms and 16 missed offenses]
@@ -119,7 +119,7 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 ([Miss · explicit or masked abuse],[3],[“DENSIZ”],[Ill-mannered]),
 ([Miss · ambiguous story],[1],[“güneş göZlüğüm”],[My sunglasses])),widths:(1.4fr,.38fr,1.28fr,1.1fr),size:15pt)
 #source[TF-IDF shared 12 of the 16 misses and 7 of the 20 false alarms. Some tweets could fit more than one category.]
-#speaker-note[Remember the tweet about looking in the mirror? TF-IDF caught it. BERTurk missed it. Seven of the 16 misses were personal digs like that one. On the other side, 12 of the 20 false alarms involved politics or religion. The sunglasses example was harder to judge. The writer left a pair on a minibus and speculated about the driver wearing them. The label says offensive, but it’s hard to tell where the insult is.]
+#speaker-note[Remember the tweet about looking in the mirror? TF-IDF caught it. BERTurk missed it. Seven of the 16 misses were personal digs like that one. Twelve of the 20 false alarms involved politics or religion. The model also flagged the emotional phrase “wipe away your tears”. The sunglasses story was harder to judge. The writer left a pair on a minibus and wondered if the driver was wearing them. The label says offensive, but it’s hard to tell where the insult is. A second reviewer might classify some cases differently.]
 
 == What would we do with 750 labels?
 #summary[*BERTurk didn’t beat both language models.* It beat TF-IDF and Qwen3-8B. The gap with Gemma-2-9B was too small to call.]
@@ -127,7 +127,7 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 #entry[Limits][We used one Turkish benchmark, one example order and three runs per LLM. We sampled errors from one BERTurk run.]
 #entry[Next experiment][We’d vary the example order and training subsets, repeat the test on recent tweets and ask two reviewers to check disputed labels.]
 #source[Questions?]
-#speaker-note[We found a clear advantage over Qwen. With Gemma, we didn’t see the two-point advantage we’d asked for. We also can’t say that Gemma and BERTurk are equivalent. The cutoff alone changed which model came out ahead. We’d check it before choosing a model. We have three minutes for questions.]
+#speaker-note[So how would we spend the labels? We’d try both a fine-tuned encoder and a calibrated prompt on the same examples. We found a clear advantage over Qwen, but we didn’t beat both models. We also can’t say that Gemma and BERTurk are equivalent. The cutoff alone changed which model came out ahead. We tested one Turkish benchmark with one example order and just three runs per language model. Next we’d vary the order and the training subsets, try recent tweets and have two reviewers check disputed labels. Thank you. We have three minutes for questions.]
 
 == Appendix A1 · Abstract
 #label[Graded appendix · outside the 15-minute talk]
