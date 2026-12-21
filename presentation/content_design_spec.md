@@ -1,7 +1,7 @@
 # OffensEval-TR final talk
 
 ## Project Information
-12 slides, English, 16:9, ten minutes for the NLP course at Gebze Technical University.
+14 talk slides and 12 graded appendix pages, English, 16:9, 15 minutes plus three minutes of questions for the NLP course at Gebze Technical University.
 ## Theme Selection
 Data-Ink, Rich academic. Off-white, ink, red emphasis. Libertinus Serif 18 pt, larger titles and numerical comparisons.
 ## Third-party Packages
@@ -11,18 +11,20 @@ A finite label budget leads to a comparison with a pre-specified test, followed 
 ## Content Outline
 | Page | Evidence | Page Rhythm |
 |---|---|---|
-|1|Research question and team|Opening|
-|2|Class distribution and F1|Split bar|
-|3|Two uses of the labels|Parallel methods|
-|4|Token scoring repair|Before and after|
-|5|Two decision criteria|Paired figures|
-|6|Primary test scores|Three means|
-|7|Two-level uncertainty|Interval chart|
-|8|Additional models|Ranked chart|
-|9|Training grid|Learning curve|
-|10|Calibration simulation|Table|
-|11|Matched experiment|Two contrasts|
-|12|Recommendation|Closing|
+|1|Question, negative result, team and leads|Opening|
+|2|Motivation and two related studies|Split bar|
+|3|Data, licence, example and freeze|Table and quote|
+|4–5|Baseline, encoder and prompting|Side-by-side comparisons|
+|6|Pre-specified rule|Paired criteria|
+|7–8|Frozen test and sensitivity|Table and interval chart|
+|9–10|Encoder and language ablations|Paired estimates|
+|11|Effect of threshold calibration|Paired intervals|
+|12–13|Baseline overlap and 36 final-system errors|Tables|
+|14|Answer, limits and next steps|Closing|
+|15|A1 abstract|Prose|
+|16–21|A2 settings, scores and compute|Tables|
+|22|A2 exploratory label budgets|Learning curve|
+|23–26|A3 changes, A4 references, A5 reproduction, A6 contributions|Labelled entries|
 ## Images and charts
 Redraw learning curve and interval plot from JSON. Omit earlier deck screenshots and dense journal figures for readability. No external images.
 ## Speaker Notes

@@ -427,3 +427,15 @@
 #let criterion(n, threshold, desc) = grid(columns:(44pt,148pt,1fr),align:horizon,column-gutter:15pt,
   text(size:19pt,fill:palette.gray,n),text(size:34pt,weight:"bold",fill:palette.red,threshold),text(size:20pt,desc))
 #let example(body) = block(width:100%,inset:13pt,above:22pt,fill:palette.ink,text(size:17pt,fill:palette.paper,body))
+
+// Shared layouts for evidence tables and appendix entries.
+#let evidence(headers,rows,widths:auto,size:16pt) = {
+  set text(size:size)
+  table(columns:if widths==auto { (1fr,)*headers.len() } else {widths},
+    align:(x,y)=>if x==0 {left+horizon} else {center+horizon},
+    inset:(x:5pt,y:6pt),stroke:none,
+    table.header(..headers.map(h=>strong(h))),table.hline(stroke:0.8pt+palette.ink),
+    ..rows.map(r=>r+(table.hline(stroke:0.45pt+palette.light-gray),)).flatten())
+}
+#let entry(title,body) = block(width:100%,above:15pt,grid(columns:(155pt,1fr),column-gutter:14pt,accent(title),body))
+#let detail(body) = text(size:16pt,body)
