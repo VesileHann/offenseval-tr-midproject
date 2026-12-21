@@ -41,13 +41,13 @@ v2 mean score is +2.74 on OFF and −2.98 on NOT; the median option mass is 85.6
 and only 1.5% of dev tweets are below 0.5. This is the scale the score was meant
 to have.
 
-Dev v2 rerun so far (calibration threshold chosen on 742 labels):
+Archived v2 development results (calibration threshold chosen on 742 labels):
 
 | System | Run 1 | Run 2 | Run 3 | Mean ± sd | Thresholds |
 |---|---:|---:|---:|---:|---|
 | Gemma-2-9B | 0.783 | 0.776 | 0.773 | **0.777 ± 0.005** | 0.55 / 3.63 / 4.38 |
 | Qwen3-8B + system | 0.719 | 0.733 | 0.722 | **0.724 ± 0.007** | 2.39 / −0.96 / 6.06 |
-| Qwen3-14B + system | 0.782 | 0.772 | 0.782 | **0.778 ± 0.006** | 7.13 / 3.06 / 3.94 |
+| Qwen3-14B + system | 0.781 | 0.772 | 0.782 | **0.778 ± 0.006** | 7.13 / 3.06 / 3.94 |
 | Gemma-4-12B | 0.790 | 0.775 | 0.767 | **0.777 ± 0.012** | −3.97 / 5.20 / −3.21 |
 | Gemma-4-26B-A4B (NF4 experts, exploratory) | 0.832 | 0.828 | 0.816 | **0.825 ± 0.008** | 4.98 / −2.05 / 4.94 |
 
@@ -99,8 +99,8 @@ Test curve means at 250 / 750 / 2,000 / 6,000 / 30,000: 0.549 / 0.620 / 0.677 /
 | System | Test macro-F1 | Spread | Runs |
 |---|---:|---|---:|
 | BERTurk-750, 5-fold CV threshold | **0.761** | sd 0.012, 95% CI [0.747, 0.775] | 10 |
-| Gemma-2-9B, v2 few-shot | **0.771** | sd 0.007, 95% CI [0.755, 0.786] | 3 |
-| Qwen3-8B, v2 + system prompt | **0.718** | sd 0.006, 95% CI [0.702, 0.734] | 3 |
+| Gemma-2-9B, v2 few-shot | **0.771** | sd 0.007, 95% CI [0.754, 0.786] | 3 |
+| Qwen3-8B, v2 + system prompt | **0.718** | sd 0.006, 95% CI [0.701, 0.734] | 3 |
 | Qwen3-14B, v2 + system prompt | **0.764** | sd 0.007, 95% CI [0.747, 0.781] | 3 |
 | Gemma-4-12B, v2 | **0.793** | sd 0.017, 95% CI [0.777, 0.808] | 3 |
 | Gemma-4-26B-A4B, v2 (NF4 expert packing, exploratory) | **0.819** | sd 0.009, 95% CI [0.805, 0.833] | 3 |
@@ -137,7 +137,7 @@ table above and the frozen test results are authoritative.
 | Qwen3-8B | 0.162 | 0.637 | 0.658 | 0.591 | 0.628 ± 0.034 | +0.466 |
 | Gemma-2-9B | 0.412 | 0.502 | 0.547 | 0.452 | 0.500 ± 0.048 | +0.088 |
 | Qwen3-14B | 0.171 | 0.779 | 0.778 | 0.762 | 0.773 ± 0.009 | +0.602 |
-| Gemma-4-12B | **0.763** | 0.797 | 0.791 | 0.784 | **0.790 ± 0.007** | +0.027 |
+| Gemma-4-12B | **0.763** | 0.797 | 0.791 | 0.783 | **0.790 ± 0.007** | +0.027 |
 
 Thresholds chosen on 742 labels: Qwen3-8B 3.13/2.75/2.50; Gemma-2-9B
 0.63/0.25/0.88; Qwen3-14B 4.31/4.69/7.50; Gemma-4-12B −5.00/−4.13/−5.13.
@@ -193,7 +193,7 @@ blocks; on an L4 it loads in about 140 s, peaks at about 20.6 GB VRAM at batch
 - On frozen test, fine-tuned BERTurk (0.761) is above Qwen3-8B (0.718) but below
   Gemma-2-9B (0.771), Qwen3-14B (0.764) and Gemma-4-12B (0.793). The formal
   “beats both proposal LLMs” rule fails; BERTurk beats only Qwen3-8B.
-- BERTurk at 750 labels matches TF-IDF at 30,000 (0.763). The curve flattens after
+- On development, BERTurk at 750 labels (0.767) scored close to TF-IDF at 30,000 (0.763). The curve flattens after
   2,000 labels, and run-to-run spread is largest at 250.
 
 ## Status

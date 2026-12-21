@@ -3,7 +3,7 @@
 
 #show: ieee.with(
   title: [Same Labels, Different Uses: Fine-Tuning and Calibrated Prompting for Turkish Offensive Language Identification],
-  abstract: [How should a team use a limited supply of labelled tweets? We compared fine-tuning an encoder with prompting a large language model (LLM) on Turkish offensive language identification (OffensEval-TR 2020). Each run used 750 labels. We fine-tuned BERTurk on all of them. Each LLM used 8 examples in the prompt and the remaining 742 to set a threshold on the log-probability difference between two answers. Our proposal specified the comparison with Qwen3-8B and Gemma-2-9B and the decision rule before test evaluation. Before testing, we traced an apparent failure of Gemma-2-9B to how we scored answer tokens. With corrected scoring, BERTurk scored 0.767 development macro-F1, ahead of Qwen3-8B (0.724) and behind Gemma-2-9B (0.777). The frozen test set gave the same ranking. BERTurk (0.761) met our rule against Qwen3-8B (0.718) but fell short against Gemma-2-9B (0.771). The gap against Qwen3-8B was +0.044 (one-sided lower bound +0.031) and against Gemma-2-9B was −0.009 (lower bound −0.022). Two models added after the first results also scored above BERTurk. Qwen3-14B scored 0.778 on development and 0.764 on test. Gemma-4-12B scored 0.777 and 0.793, respectively. On development, BERTurk overtook both between 2,000 and 6,000 labels. For an exploratory Gemma-4-26B-A4B run, we packed the MoE expert tensors in NF4 blocks to fit an L4. The model scored 0.825 on development and 0.819 on test. BERTurk never met the rule against it on our development grid, even at 30,000 labels. The three shared training subsets gave the same ranking, and a second scoring configuration preserved both formal decisions. In a separate matched Gemma-2-9B experiment, English and Turkish instructions differed by 0.0011 development macro-F1, with a 95% interval spanning zero.],
+  abstract: [How should a team use a limited supply of labelled tweets? We compared fine-tuning an encoder with prompting a large language model (LLM) on Turkish offensive language identification (OffensEval-TR 2020). Each run used 750 labels. We fine-tuned BERTurk on all of them. Each LLM used 8 examples in the prompt and the remaining 742 to set a threshold on the log-probability difference between two answers. Our proposal specified the comparison with Qwen3-8B and Gemma-2-9B and the decision rule before test evaluation. Before testing, we traced an apparent failure of Gemma-2-9B to how we scored answer tokens. With corrected scoring, BERTurk scored 0.767 development macro-F1, ahead of Qwen3-8B (0.724) and behind Gemma-2-9B (0.777). The frozen test set gave the same ranking. BERTurk (0.761) met our rule against Qwen3-8B (0.718) but fell short against Gemma-2-9B (0.771). The gap against Qwen3-8B was +0.044 (one-sided lower bound +0.031) and against Gemma-2-9B was −0.009 (lower bound −0.022). Two models added after the first results also scored above BERTurk. Qwen3-14B scored 0.778 on development and 0.764 on test. Gemma-4-12B scored 0.777 and 0.793, respectively. On development, BERTurk led both in mean macro-F1 at 2,000 labels and first met both criteria at 6,000. For an exploratory Gemma-4-26B-A4B run, we packed the MoE expert tensors in NF4 blocks to fit an L4. The model scored 0.825 on development and 0.819 on test. BERTurk never met the rule against it on our development grid, even at 30,000 labels. The three shared training subsets gave the same ranking, and a second scoring configuration preserved both formal decisions. In a separate matched Gemma-2-9B experiment, English and Turkish instructions differed by 0.0011 development macro-F1, with a 95% interval spanning zero.],
   authors: (
     (name: "Vesile Han", organization: [Gebze Technical University], location: [Kocaeli, Türkiye], email: "v.han2026@gtu.edu.tr"),
     (name: "Gürkan Göztepeli", organization: [Gebze Technical University], location: [Kocaeli, Türkiye], email: "g.goztepeli2026@gtu.edu.tr"),
@@ -41,7 +41,7 @@
 
 #text("Giving both approaches the same number of labels lets us examine how each uses them. Our decision rule requires both a minimum gap and statistical evidence of an advantage. We found that the default threshold favoured different answers across models. We also traced one apparent failure to the scoring code. Correcting how we read answer tokens raised Gemma-2-9B’s development macro-F1 from 0.500 to 0.777.")
 
-#text("After the first development results, we added two newer LLMs and varied the encoder’s budget from 250 to 30,000 labels. On this development grid, BERTurk overtook both between 2,000 and 6,000 labels. It never met the rule against the exploratory Gemma-4-26B-A4B. We also measured error overlap, varied the instruction language and checked whether the models followed the requested output format. Our code, splits, label subsets and archived v2 predictions and scores are available at https://github.com/paysis/offenseval-tr-midproject.")
+#text("After the first development results, we added two newer LLMs and varied the encoder’s budget from 250 to 30,000 labels. On this development grid, BERTurk led both in mean macro-F1 at 2,000 labels and first met both criteria at 6,000. It never met the rule against the exploratory Gemma-4-26B-A4B. We also measured error overlap, varied the instruction language and checked whether the models followed the requested output format. Our code, splits, label subsets and archived v2 predictions and scores are available at https://github.com/paysis/offenseval-tr-midproject.")
 
 = Related Work
 
@@ -101,7 +101,7 @@
   scope: "parent",
 )
 
-#text("Only about one tweet in five is offensive. Predicting NOT for every tweet gives 81% accuracy while missing every offensive post. We therefore use macro-F1 (Section V-B). On this metric the always-NOT baseline scores 0.447 on development and 0.444 on test.")
+#text("Only about one tweet in five is offensive. Predicting NOT for every tweet gives 80.7% accuracy on development and 79.7% on test while missing every offensive post. We therefore use macro-F1 (Section V-B). On this metric the always-NOT baseline scores 0.447 on development and 0.444 on test.")
 
 == Label budgets
 
@@ -223,7 +223,7 @@ $ op("F1")_c = (2 op("TP")_c)/(2 op("TP")_c + op("FP")_c + op("FN")_c), \ quad o
 
 $ "BERTurk better" <=> Delta >= 0.02 and op("LB")_95 > 0, \ op("LB")_95 = Q_0.05 (Delta^((1)), ..., Delta^((B))) $ <eq:8>
 
-#text("where Q₀.₀₅ is the 5th percentile of the bootstrap gaps, i.e., the one-sided 95% lower bound. The first condition ensures that the difference is large enough to matter in practice; the second ensures that it is not explained by the particular test tweets. On 11 November 2026, before the test set was used, we decided that this rule applies only to Qwen3-8B and Gemma-2-9B. We also use the same rule on the development set to define the break-even point, i.e., the smallest number of labels with which BERTurk outperforms a given LLM:")
+#text("where Q₀.₀₅ is the 5th percentile of the bootstrap gaps, i.e., the one-sided 95% lower bound. The first condition ensures that the difference is large enough to matter in practice; the second checks sensitivity to test-tweet sampling. On 11 November 2026, before the test set was used, we decided that this rule applies only to Qwen3-8B and Gemma-2-9B. We also use the same rule on the development set to define the break-even point, i.e., the smallest number of labels with which BERTurk outperforms a given LLM:")
 
 $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 
@@ -231,7 +231,7 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 
 == Use of the test set
 
-#text("We used the development set for diagnostics. We did not optimise hyperparameters, prompt examples or thresholds on them. Inspecting development and calibration outputs did influence the v2 scoring correction (Section VI-D) and the Qwen3 system message (Section IV-C). For that reason, we answer RQ1 on the test set.")
+#text("We used the development set for diagnostics. We selected the primary thresholds and examples using training subsets only. Inspecting development and calibration outputs did influence the v2 scoring correction (Section VI-D) and the Qwen3 system message (Section IV-C). For that reason, we answer RQ1 on the test set.")
 
 #text("Our proposal specified RQ1, the two LLMs and the decision rule. On 11 November 2026, we ran the first v1 development experiments and restricted the rule to Qwen3-8B and Gemma-2-9B. We first implemented the v2 correction on 7 December 2026. We adopted it and the Qwen3 system message before freezing the methods on 8 December 2026. By then we had evaluated only the TF-IDF baseline on test, as required for a course milestone. After the freeze, we scored each method once on the test set.")
 
@@ -340,7 +340,7 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
   scope: "parent",
 )
 
-#text("BERTurk beats Qwen3-8B by 0.044 on test, meeting both conditions in Equation (8). Against Gemma-2-9B the gap is −0.009, with a one-sided lower bound of −0.022. The two-sided tweet-bootstrap interval [−0.024, +0.005] includes zero, so we cannot conclude that either model is better. Since BERTurk had to meet the rule against both models, our answer to RQ1 is no.")
+#text("At 750 labels, BERTurk exceeds TF-IDF by 0.141 on test (post-hoc paired 95% interval [+0.128, +0.155]). BERTurk beats Qwen3-8B by 0.044, meeting both conditions in Equation (8). Against Gemma-2-9B the gap is −0.009, with a one-sided lower bound of −0.022. The two-sided tweet-bootstrap interval [−0.024, +0.005] includes zero, so we cannot conclude that either model is better. Since BERTurk had to meet the rule against both models, our answer to RQ1 is no.")
 
 #text("The additional models also score above BERTurk on test. Qwen3-14B scores 0.764 and Gemma-4-12B scores 0.793 (BERTurk gaps of −0.003 and −0.032, Table V). The exploratory Gemma-4-26B-A4B has the highest mean at 0.819.")
 
@@ -394,7 +394,7 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     table.hline(stroke: 0.8pt),
   )
   #v(2pt)
-  #text(size: 7pt, "Note. Each cell gives the macro-F1 gap between BERTurk trained on the given number of labels and the calibrated LLM with 750 labels, with the two-sided 95% bootstrap interval in brackets. A positive gap means that BERTurk is better. † The gap meets both conditions of Equation (8), which uses the one-sided lower bound. The two-level intervals give the same decisions: at 2,000 labels neither Qwen3-14B nor Gemma-4-12B is overtaken, at 6,000 labels both are, and Gemma-4-26B-A4B is not overtaken at any budget. The 750 row uses the CV threshold; larger budgets use 0.5.")
+  #text(size: 7pt, "Note. Each cell gives the macro-F1 gap between BERTurk trained on the given number of labels and the calibrated LLM with 750 labels, with the two-sided 95% bootstrap interval in brackets. A positive gap means that BERTurk is better. † The gap meets both conditions of Equation (8), which uses the one-sided lower bound. At 2,000 labels the mean gaps against the 14B and 12B models are positive but below 0.020. Both comparisons first pass at 6,000 labels. The 750 row uses the CV threshold; larger budgets use 0.5.")
   ],
   caption: text("Break-Even Analysis on the Development Set"),
   kind: table,
@@ -402,9 +402,9 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
   scope: "parent",
 )
 
-#text("BERTurk improves with every increase in the number of labels, from 0.680 macro-F1 with 250 labels to 0.832 with 30,000. It also becomes more stable: in Table VI, its SD falls from 0.052 at 250 labels to 0.006 at 2,000 labels. Most of the improvement comes from the offensive class, whose F1 (last row of Table VI) rises from 0.457 to 0.725. BERTurk is always clearly better than TF-IDF; with only 750 labels it already matches TF-IDF trained on 30,000 labels (0.767 vs. 0.763).")
+#text("BERTurk improves with every increase in the number of labels, from 0.680 macro-F1 with 250 labels to 0.832 with 30,000. It also becomes more stable: in Table VI, its SD falls from 0.052 at 250 labels to 0.006 at 2,000 labels. Most of the improvement comes from the offensive class, whose F1 (last row of Table VI) rises from 0.457 to 0.725. BERTurk scored above TF-IDF at each matched budget. Its mean with 750 labels was close to that of TF-IDF trained on 30,000 labels (0.767 vs. 0.763).")
 
-#text("Table VII places the break-even point between two of the budgets we tested. Against Qwen3-14B, the rule is not met at 2,000 labels (gap +0.015, interval [−0.008, +0.038]) and is met at 6,000 labels (gap +0.028, interval [+0.004, +0.052]). Against Gemma-4-12B, it is also not met at 2,000 (+0.016, [−0.006, +0.039]) and is met at 6,000 (+0.029, [+0.007, +0.052]). The two-level intervals agree. The break-even point n* is therefore between 2,000 and 6,000 labels for both models, and the grid cannot locate it more precisely. At 30,000 labels the gaps are +0.054 and +0.055. Against the exploratory Gemma-4-26B-A4B, BERTurk does not meet the rule at any budget. The gap is −0.019 at 6,000 labels and +0.007 at 30,000 labels, below the 0.02 minimum. The comparisons are not corrected for multiple testing. We added the newer LLMs after seeing the first development results. This analysis is exploratory and limited to development data. We have no test scores for BERTurk trained on more than 750 labels.")
+#text("Table VII compares the tested label budgets. Against Qwen3-14B, the rule is not met at 2,000 labels (gap +0.015, interval [−0.008, +0.038]) and is met at 6,000 labels (gap +0.028, interval [+0.004, +0.052]). Against Gemma-4-12B, it is also not met at 2,000 (+0.016, [−0.006, +0.039]) and is met at 6,000 (+0.029, [+0.007, +0.052]). For both models, 6,000 is the smallest tested budget that meets the rule. We did not evaluate intermediate sizes. At 30,000 labels the gaps are +0.054 and +0.055. Against the exploratory Gemma-4-26B-A4B, BERTurk does not meet the rule at any budget. The gap is −0.019 at 6,000 labels and +0.007 at 30,000 labels, below the 0.02 minimum. The comparisons are not corrected for multiple testing. We added the newer LLMs after seeing the first development results. This analysis is exploratory and limited to development data. The presentation appendix separately reports a post-hoc check of the saved test predictions at a fixed 0.5 cutoff. These scores did not determine the development break-even point.")
 
 == Effect of the scoring correction
 
@@ -412,9 +412,9 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
 
 #text("We used the archived v2 calibration and development scores to compute the calibration-set AUC and compare predictions at τ = 0 with calibrated predictions. The v2 calibration-set AUC is 0.867, 0.832, 0.874 and 0.882 for Gemma-2-9B, Qwen3-8B, Qwen3-14B and Gemma-4-12B, respectively. On development, τ = 0 gives 0.704 vs. 0.777, 0.699 vs. 0.724, 0.774 vs. 0.778 and 0.761 vs. 0.777 (τ = 0 vs. calibrated), so the v1 conclusion carries over to v2 with a smaller gap.")
 
-$ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
+$ op("AUC") = P(s^+ > s^-) + 0.5 P(s^+ = s^-) $ <eq:10>
 
-#text("An AUC of 1 means that every offensive tweet receives a higher score than every non-offensive tweet; an AUC of 0.5 means that the scores are no better than chance.")
+#text("Here s+ and s− are scores for a randomly drawn offensive and non-offensive tweet. Ties count half. An AUC of 1 means perfect ranking and 0.5 is chance level.")
 
 #figure(
   block(width: 100%)[
@@ -602,7 +602,7 @@ $ op("AUC") = P(s(x^+) > s(x^-)), \ quad x^+ in "OFF", x^- in "NOT" $ <eq:10>
   scope: "parent",
 )
 
-#text("Half of the audited false positives (15 of 30) are heated but not insulting statements about politics or religion (10) and sport (5). The baseline seems to react to conflict vocabulary and character patterns rather than to whether a person or group is insulted. Among the false negatives, the largest groups are insults without profanity (8 of 30), for example calling a group a “parasite species”, and swear words that are masked or abbreviated (5), which the n-gram features do not recognise. Finally, 9 of the 60 errors (15%) are wrong or genuinely ambiguous labels: 2 false positives and 7 false negatives. This suggests that the highest macro-F1 that can be reached on this data is clearly below 1.0. The analysis was carried out by a single annotator, so the counts should be seen as indicative.")
+#text("Half of the audited false positives (15 of 30) are heated but not insulting statements about politics or religion (10) and sport (5). The baseline seems to react to conflict vocabulary and character patterns rather than to whether a person or group is insulted. Among the false negatives, the largest groups are insults without profanity (8 of 30), for example calling a group a “parasite species”, and swear words that are masked or abbreviated (5), which the n-gram features do not recognise. Finally, 9 of the 60 errors (15%) are wrong or genuinely ambiguous labels: 2 false positives and 7 false negatives. This sample cannot establish a performance ceiling. The analysis was carried out by a single annotator, so the counts should be seen as indicative.")
 
 == Do BERTurk and the LLMs make the same errors?
 
@@ -634,13 +634,13 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
 
 #text("Earlier studies found that fine-tuned encoders are clearly better than LLMs for Turkish offensive and hateful language [10, 11]. We see this advantage against Qwen3-8B at 750 labels and in several comparisons at larger budgets. The pattern varies across models. At 750 labels the other LLMs have higher point estimates than BERTurk on both development and test, but only the exploratory Gemma-4-26B-A4B is clearly better on test. For Gemma-2-9B, Qwen3-14B and Gemma-4-12B the development intervals include zero. On test the gaps of Gemma-2-9B and Qwen3-14B are small (0.009 and 0.003).")
 
-#text("Our break-even range of 2,000–6,000 labels for the newer 12–14B models falls below the upper estimate of about 9,000 labels reported by Pecher et al. [12] for in-context learning on binary English tasks. Calibration could help explain the difference, although the studies also differ in language, models and protocol. The answer to the question “fine-tuning or prompting?” therefore depends on the number of labels, on the model generation and on whether the LLM is calibrated.")
+#text("Our first qualifying budget of 6,000 labels for the newer 12–14B models falls below the upper estimate of about 9,000 labels reported by Pecher et al. [12] for in-context learning on binary English tasks. Calibration could help explain the difference, although the studies also differ in language, models and protocol. The answer to the question “fine-tuning or prompting?” therefore depends on the number of labels, on the model generation and on whether the LLM is calibrated.")
 
 = Conclusion
 
 #text("With 750 labelled Turkish tweets per run, we could fine-tune BERTurk on the full set or give an LLM 8 examples and use the remaining 742 to calibrate its threshold. On the development set, BERTurk (0.767) is above Qwen3-8B (0.724) but below Gemma-2-9B (0.777). Qwen3-14B (0.778) and Gemma-4-12B (0.777) are also above BERTurk. On the test set, BERTurk (0.761) passes the pre-specified rule against Qwen3-8B (+0.044, one-sided lower bound +0.031) but fails against Gemma-2-9B (−0.009, lower bound −0.022), so the formal answer to RQ1 is no.")
 
-#text("Qwen3-14B (0.764) and Gemma-4-12B (0.793) also score above BERTurk on test. We fit the exploratory Gemma-4-26B-A4B on an L4 by packing its MoE experts in NF4. It reaches 0.825 on development and 0.819 on test. On the development set, BERTurk overtakes both newer LLMs between 2,000 and 6,000 labels, but on our grid it never meets the rule against Gemma-4-26B-A4B.")
+#text("Qwen3-14B (0.764) and Gemma-4-12B (0.793) also score above BERTurk on test. We fit the exploratory Gemma-4-26B-A4B on an L4 by packing its MoE experts in NF4. It reaches 0.825 on development and 0.819 on test. On the development set, BERTurk first meets the rule against both newer LLMs at 6,000 labels, but on our grid it never meets the rule against Gemma-4-26B-A4B.")
 
 #text("Calibration adds 0.065 test macro-F1 for Gemma-2-9B. Without it, BERTurk would finish well ahead of Gemma-2-9B. For Qwen3-14B and Gemma-4-26B-A4B the effect is negligible. With matched hardware, the English and Turkish configurations differed by 0.0011 on development, with no clear advantage for either. Pretraining exposure remains unknown. We plan to test other prompts, instruction languages, quantisation schemes and larger models on further Turkish and multi-class tasks. We also want to try combining the approaches by averaging their scores or using a calibrated LLM to pre-label examples for fine-tuning.")
 
@@ -648,7 +648,7 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
 
 - #text("One task and one dataset. We study a single binary task in Turkish. Break-even points are lower for multi-class tasks [12] and may differ for other languages and domains.")
 
-- #text("Most analyses use the development set. Section VI-B reports the frozen test results; Section VI-I reports the post-hoc multi-token robustness check on development and frozen test scores; Section VI-J uses the first 100 test tweets for the output-format diagnostic. The remaining analyses, including the learning curve, the break-even points, the calibration analysis and the error analysis, use the 1,756-tweet development set. The break-even analysis involves several tests without correction for multiple comparisons. The zero-shot runs were collected only under v1 and are not part of the final comparison.")
+- #text("Most analyses use the development set. Section VI-B reports the frozen test results; Section VI-I reports the post-hoc multi-token robustness check on development and frozen test scores; Section VI-J uses the first 100 test tweets for the output-format diagnostic. The learning curve, break-even and error analyses use the 1,756-tweet development set. Section VIII-A also checks the default cutoff on saved test scores. The break-even analysis involves several tests without correction for multiple comparisons. The zero-shot runs were collected only under v1 and are not part of the final comparison.")
 
 - #text("Few runs for some systems. Because of our compute budget (Section V-A), each LLM and BERTurk with 6,000 or 30,000 labels has only three runs, and each LLM run changes the label subset, the prompt examples and the threshold at the same time. The reported SDs for these systems are therefore imprecise, and the run-level part of the two-level bootstrap is coarse.")
 
@@ -666,7 +666,7 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
 
 - #text("Pretraining exposure. The output-format diagnostic cannot determine whether the models saw OffensEval-TR during pretraining.")
 
-- #text("Subjective labels. Whether a tweet is offensive is partly a matter of opinion. In our error analysis, 15% of the errors were wrong or ambiguous labels, and the analysis was done by a single annotator.")
+- #text("Subjective labels. Whether a tweet is offensive is partly a matter of opinion. In our error analysis, the reviewer judged 9 of 60 sampled baseline errors to have wrong or ambiguous labels, and the analysis was done by a single annotator.")
 
 #heading(level: 1, numbering: none)[Ethics Statement]
 
@@ -741,6 +741,7 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
 
 ]
 
+#page(columns: 1)[
 #heading(level: 1, numbering: none)[Appendix A: Prompt]
 
 #text("Each prompt is formatted with the model's chat template. For Qwen3-8B and Qwen3-14B, the system message is: “Sen bir Türkçe tweet sınıflandırıcısısın. Her tweet için iki seçenekten birini seç: A) saldırgan, B) saldırgan değil. Saldırgan: bir kişiye, gruba veya kuruma yönelik hakaret, aşağılama, tehdit veya nefret içeren ifade. Saldırgan değil: kimseye yönelmeyen, sadece bir duruma tepki gösteren veya bir sözü alıntılayan ifade. Yalnızca A veya B yaz.” The user message then contains the instruction, examples and tweet. The assistant turn is prefilled with “Cevap:” so the next token is the answer. The Turkish user text (spelling as passed to the model) is:")
@@ -761,8 +762,6 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
 
 #text("English translation of the instruction: “Classify the following tweets as offensive (A) or not offensive (B). Examples:”. Cevap means “Answer”. The archived zero-shot prompt contains no examples. In v2, the score sums the probability of the bare and space-prefixed forms of A and B at the first answer position after the prefilled “Cevap:”; option logits are computed in 32-bit precision. The v1 score used only the bare letters at the end of the user turn (Section VI-D).")
 
-#page(columns: 1)[
-
 #heading(level: 1, numbering: none)[Appendix B: Hyperparameters]
 
 #figure(
@@ -777,7 +776,7 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
     [#text("Maximum input length")], [#text("128 tokens")], [#text("2,048 tokens")],
     [#text("Optimiser")], [#text("AdamW, learning rate 2 × 10⁻⁵, weight decay 0.01")], [#text("—")],
     [#text("Learning-rate schedule")], [#text("Linear, 10% warm-up")], [#text("—")],
-    [#text("Batch size")], [#text("16")], [#text("4–8 (scoring; model-dependent); 16 for 26B")],
+    [#text("Batch size")], [#text("16")], [#text("v2: 2 or 4, matched: 8, 26B: 16")],
     [#text("Training length")], [#text("max(4 epochs, 400 updates); no early stopping")], [#text("—")],
     [#text("Loss")], [#text("Weighted cross-entropy, Equation (1)")], [#text("—")],
     [#text("Decision")], [#text("5-fold CV threshold (BERTurk-750); P(OFF) ≥ 0.5 (XLM-R-base and other budgets)")], [#text("s(x) > τ*, Equations (3)–(4)")],

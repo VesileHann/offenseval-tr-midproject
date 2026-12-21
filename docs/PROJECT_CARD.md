@@ -97,8 +97,9 @@ session consumes compute units.
 ## 7. Evaluation protocol
 
 Macro-F1; frozen 3,528-tweet test; 10 BERTurk runs at 250/750/2,000 and 3 at 6,000/30,000; 3 LLM
-runs at 750. Paired bootstrap, 10,000 resamples: a gap is real only if BERTurk wins on ≥95% and
-the mean gap is ≥0.02. Fixed before method results; dev is for code checks only.
+runs at 750. We require a mean gap of at least 0.020 and a positive one-sided
+95% lower bound from 10,000 paired bootstrap draws. The proposal specified
+the rule. Development informed scoring corrections and exploratory analyses.
 
 ## 8. Final results
 
@@ -112,16 +113,24 @@ the mean gap is ≥0.02. Fixed before method results; dev is for code checks onl
 | Gemma-2-9B calibrated (v2) | 0.777 ± 0.005 | 0.771 ± 0.007 |
 | Qwen3-14B calibrated (v2 + system) | 0.778 ± 0.006 | 0.764 ± 0.007 |
 | Gemma-4-12B calibrated (v2) | 0.777 ± 0.012 | 0.793 ± 0.017 |
-| BERTurk, 250 | 0.680 ± 0.052 | — |
+| BERTurk, 250 | 0.680 ± 0.052 | 0.685 ± 0.054 † |
 | BERTurk, 750 (CV threshold) | 0.767 ± 0.015 | 0.761 ± 0.012 |
-| BERTurk, 2,000 | 0.793 ± 0.006 | — |
-| BERTurk, 6,000 | 0.806 ± 0.004 | — |
-| BERTurk, 30,000 | 0.832 ± 0.003 | — |
-| XLM-R-base, 750 (Ablation A) | 0.670 ± 0.025 | — |
+| BERTurk, 2,000 | 0.793 ± 0.006 | 0.782 ± 0.006 † |
+| BERTurk, 6,000 | 0.806 ± 0.004 | 0.794 ± 0.002 † |
+| BERTurk, 30,000 | 0.832 ± 0.003 | 0.812 ± 0.003 † |
+| XLM-R-base, 750 (Ablation A) | 0.670 ± 0.025 | 0.675 ± 0.018 |
+| Gemma-4-26B-A4B (exploratory) | 0.825 ± 0.008 | 0.819 ± 0.009 |
+
+† Post-hoc test summaries from saved scores at cutoff 0.5. Only the
+750-label CV encoder enters the primary comparison.
 
 ## 9. Error analysis
 
-275 dev errors (166 false OFF, 109 missed OFF); 60 audited (30 per direction, seed 42).
+On the first shared 750-label subset, BERTurk made 235 development errors and
+TF-IDF made 350. They shared 143 errors. The presentation groups 36 randomly
+sampled BERTurk errors into seven categories (seed 42).
+
+The separate 30,000-label TF-IDF audit found 275 dev errors (166 false OFF, 109 missed OFF); 60 audited (30 per direction, seed 42).
 
 **False alarms:** no insult / spurious cue 9; political or religious criticism 10; sports
 criticism or banter 5; personal criticism 3; sarcasm 1; label noise 2.
@@ -131,8 +140,7 @@ institutional or sports criticism 3; label noise 7.
 
 Examples: 35124 “Hırsız tabloyu çalarken…” (false alarm, political); 43325 “…parazit canlı türü
 yok” (miss, implicit); 15069 “…amkk” (miss, masked). Lesson: conflict vocabulary drives false
-alarms; implicit insults and masked profanity drive misses; about 15% is label noise, so the
-ceiling is below 1.0.
+alarms; implicit insults and masked profanity drive misses; the reviewer judged 9 of 60 labels ambiguous or incorrect.
 
 ## 10. Research lead section
 
@@ -144,8 +152,7 @@ Turkish, a suffix-heavy language, on a noisy two-class task with 19.3% offensive
 OffensEval-TR only with full training data, no LLMs and no small sizes. We add both. **Ablation
 A:** BERTurk vs multilingual XLM-R-base at 750 labels, 10 runs each; done on dev: +0.097, paired
 bootstrap 95% CI [+0.080, +0.116]. **Published comparison:** KUISAIL reports plain fine-tuned
-BERTurk at 0.816 on this test set; our 30,000-label runs score 0.832 ± 0.003 on dev; test is
-reported for the 750-label comparison, not the learning-curve sizes.
+BERTurk at 0.816 on this test set; our 30,000-label runs score 0.832 ± 0.003 on dev; the post-hoc 30,000-label test mean is 0.812 ± 0.003.
 
 **Gürkan Göztepeli (CSE 654), prompting side.** (1) Şeker, Uludoğan, Önal & Özgür, HATECAT-TR,
 Findings of EMNLP 2025: fine-tuned BERTurk (0.59 F1) beat LLaMA-3.3-70B with a few examples
