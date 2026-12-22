@@ -1,7 +1,7 @@
 # Paper numbers (frozen test)
 
-Frozen after the method freeze. Numbers come from `results/test_summary.json`
-and `results/summary.json`; do not hand-edit either generated file.
+The frozen test results come from `results/test_summary.json`,
+`results/summary.json` and `results/baseline/test_curve.json`.
 
 ## Test macro-F1
 
@@ -13,11 +13,16 @@ and `results/summary.json`; do not hand-edit either generated file.
 | Qwen3-14B, v2 + system | 0.7640 | sd 0.0070, 95% CI [0.7469, 0.7807] | 3 |
 | Gemma-4-12B, v2 | 0.7929 | sd 0.0167, 95% CI [0.7772, 0.8081] | 3 |
 | Gemma-4-26B-A4B, v2 (NF4 expert packing, exploratory) | 0.8188 | sd 0.0093, 95% CI [0.8046, 0.8329] | 3 |
+| TF-IDF + LR, 750 labels | 0.6201 | sd 0.0120 | 10 |
 | TF-IDF + LR, 30,000 labels | 0.7626 | 95% CI [0.7454, 0.7793] | deterministic |
 
-## Formal comparison
+The matched TF-IDF comparison was post hoc. BERTurk gained 0.1413
+(paired 95% interval +0.1278 to +0.1550).
 
-Pre-specified rule: BERTurk’s mean must be at least 0.02 above the LLM’s mean
+## Test comparisons
+
+Only Gemma-2-9B and Qwen3-8B determine RQ1. The last three rows are exploratory.
+Under the pre-specified rule, BERTurk’s mean must be at least 0.02 above the LLM’s mean
 and the one-sided 95% paired-bootstrap lower bound must be above zero.
 
 | Comparison | Gap | One-sided lower 95% | Win rate | Rule |

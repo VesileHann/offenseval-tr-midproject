@@ -169,7 +169,7 @@ $ q_c (x) prop (p_c (x))/pi_c, \ q_A (x) > q_B (x) <=> s(x) > log pi_A/pi_B $ <e
 
 == Implementation and cost
 
-#text("The 12 primary v2 calibration and development runs used Tesla T4 GPUs, with 4-bit NF4 weights and FP16 compute. The 26B runs used an L4. The loader selects BF16 on the L4 and A100. Option logits are recomputed in FP32. The archived encoder training runs used an L4, and the TF-IDF baseline used a CPU. Table II reports measured speeds under these configurations. Several test logs lack GPU identifiers, so we restrict the throughput comparison to development.")
+#text("The 12 v2 calibration and development runs for the four 8B–14B models used Tesla T4 GPUs, with 4-bit NF4 weights and FP16 compute. The 26B runs used an L4. The loader selects BF16 on the L4 and A100. Option logits are recomputed in FP32. The archived encoder training runs used an L4, and the TF-IDF baseline used a CPU. Table II reports measured speeds under these configurations. Several test logs lack GPU identifiers, so we restrict the throughput comparison to development.")
 
 #text("Gemma-4-26B-A4B needs a dedicated quantization step. Its 30 MoE layers each contain 128 experts stored in two custom 3-D parameters (gate_up_proj and down_proj, about 45.7 GB in bf16), which bitsandbytes leaves unquantized; the stock 4-bit load therefore needs roughly 48 GB of GPU memory. Our loader hook packs every expert tensor per 64-value block into NF4 indices with fp32 block absmax, using the same 16 NF4 levels, block size and nibble order as bitsandbytes' quantize_4bit (we checked byte-for-byte agreement), while every nn.Linear keeps the standard nf4/double-quant path. At inference each routed expert is dequantized through the bitsandbytes CUDA kernel. With this hook the 26B model loads on an L4 in about 140 s and peaks at about 20 GB of VRAM at batch 16. The 26B runs used PyTorch 2.14.1 and Transformers 5.24.1.")
 
@@ -317,9 +317,9 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     inset: 2pt,
     align: left,
     stroke: (x, y) => if y == 0 { (top: 0.8pt, bottom: 0.4pt) },
-    table.header([#text("System")], [#text("Labels")], [#text("Test macro-F1")], [#text("Gap to BERTurk (750); [one-sided 95% LB]; rule")]),
+    table.header([#text("System")], [#text("Labels")], [#text("Test macro-F1")], [#text("BERTurk (750) − system [one-sided 95% LB], rule")]),
     [#text("Always NOT")], [#text("—")], [#text("0.444")], [#text("—")],
-    [#text("TF-IDF + LR")], [#text("750")], [#text("0.620 ± 0.012")], [#text("—")],
+    [#text("TF-IDF + LR")], [#text("750")], [#text("0.620 ± 0.012")], [#text("+0.141 [+0.130] post hoc")],
     [#text("TF-IDF + LR")], [#text("30,000")], [#text("0.763 [0.745, 0.779]")], [#text("—")],
     [#text("BERTurk")], [#text("750")], [#text("0.761 ± 0.012")], [#text("—")],
     table.cell(colspan: 4, align: left)[#text("Pre-specified LLMs (RQ1)")],
@@ -332,7 +332,7 @@ $ n^* = min {n : Delta_n >= 0.02 and op("LB")_(95,n) > 0} $ <eq:9>
     table.hline(stroke: 0.8pt),
   )
   #v(2pt)
-  #text(size: 7pt, "Note. Gap = BERTurk − LLM. The one-sided 95% lower bound uses 10,000 paired tweet-bootstrap samples. The rule of Equation (8) applies only to the two pre-specified LLMs; the additional LLMs are exploratory. TF-IDF with 750 labels: mean ± SD over 10 subsets; with 30,000 labels: 95% bootstrap interval.")
+  #text(size: 7pt, "Note. Gaps use unrounded mean scores. The one-sided 95% lower bound uses 10,000 paired tweet-bootstrap samples. The rule of Equation (8) applies only to the two pre-specified LLMs; the additional LLMs are exploratory. TF-IDF with 750 labels: mean ± SD over 10 subsets; with 30,000 labels: 95% bootstrap interval.")
   ],
   caption: text("Results on the Official Test Set"),
   kind: table,
@@ -602,7 +602,7 @@ $ op("AUC") = P(s^+ > s^-) + 0.5 P(s^+ = s^-) $ <eq:10>
   scope: "parent",
 )
 
-#text("Half of the audited false positives (15 of 30) are heated but not insulting statements about politics or religion (10) and sport (5). The baseline seems to react to conflict vocabulary and character patterns rather than to whether a person or group is insulted. The baseline missed 8 implicit insults without profanity and 5 tweets with masked or abbreviated profanity. These were the two largest groups among the 30 false negatives. Finally, 9 of the 60 errors (15%) are wrong or genuinely ambiguous labels: 2 false positives and 7 false negatives. This sample cannot establish a performance ceiling. The analysis was carried out by a single annotator, so the counts should be seen as indicative.")
+#text("Half of the audited false positives (15 of 30) are heated but not insulting statements about politics or religion (10) and sport (5). The baseline seems to react to conflict vocabulary and character patterns rather than to whether a person or group is insulted. Of the 30 false negatives, 8 were implicit insults without profanity, 7 had questionable labels and 5 contained masked or abbreviated profanity. The reviewer also questioned 2 false positive labels, bringing the total to 9 of 60 (15%). One person reviewed the sample, so these counts cannot establish a performance ceiling.")
 
 == Do BERTurk and the LLMs make the same errors?
 
@@ -670,11 +670,11 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
 
 #heading(level: 1, numbering: none)[Ethics Statement]
 
-#text("OffensEval-TR contains offensive language directed at individuals and groups. We report error categories and counts without reproducing the insults or redistributing the full corpus. Automatic detection of offensive language makes two kinds of errors with real consequences. False positives can remove legitimate speech; in our audit of the TF-IDF baseline's errors, political criticism was the most frequent type of false positive. False negatives leave harmful content online. Systems like ours should therefore support human moderators rather than replace them, and they should be checked for bias before they are used. We used all LLMs under their licences: Qwen3 and Gemma 4 are released under the Apache 2.0 licence, and Gemma 2 under its own terms with gated access.")
+#text("OffensEval-TR contains offensive language directed at individuals and groups. We report error categories and counts without reproducing the insults or redistributing the full corpus. Automatic detection of offensive language makes two kinds of errors with real consequences. False positives can remove legitimate speech; in our audit of the TF-IDF baseline's errors, political or religious criticism was the most frequent type of false positive. False negatives leave harmful content online. Systems like ours should therefore support human moderators rather than replace them, and they should be checked for bias before they are used. We used all LLMs under their licences: Qwen3 and Gemma 4 are released under the Apache 2.0 licence, and Gemma 2 under its own terms with gated access.")
 
 #heading(level: 1, numbering: none)[Reproducibility Statement]
 
-#text("The code and archived predictions are at https://github.com/paysis/offenseval-tr-midproject. We provide dataset hashes, split and subset IDs, calibration scores, out-of-fold scores, run metadata and scripts to recompute the frozen comparisons, two-level intervals, matched contrasts, figures and calibration-size table. Some historical diagnostics and editorial tables are maintained separately. Hardware and software differences can affect fresh inference.")
+#text("The code and archived predictions are available at ")#link("https://github.com/paysis/offenseval-tr-midproject")[github.com/paysis/offenseval-tr-midproject]#text(". We provide dataset hashes, split and subset IDs, calibration scores, out-of-fold scores, run metadata and scripts to recompute the frozen comparisons, two-level intervals, matched contrasts, figures and calibration-size table. Hardware and software differences can affect fresh inference.")
 
 #heading(level: 1, numbering: none)[References]
 

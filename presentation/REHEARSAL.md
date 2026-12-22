@@ -1,10 +1,10 @@
 # Team 10 rehearsal
 
-Present from [Team10_Final.pdf](output/Team10_Final.pdf). Start the clock on slide 1, stop on slide 14 and keep the appendix closed during the talk. The 15-minute hard stop is followed by three minutes for questions. Use the [PowerPoint notes](output/OffensEval-TR.pptx) for practice.
+Present from [Team10_Final.pdf](output/Team10_Final.pdf). Start the clock on slide 1, stop on slide 14 and keep the appendix closed during the talk. The 15-minute hard stop is followed by three minutes for questions. Use the cues below to rehearse in your own words.
 
 ## Suggested speaking order
 
-The times below come from the slowest synthetic run, before the examples on slides 3 and 13 were revised. Vesile presents the encoder comparison and Gürkan presents both prompting comparisons. The other assignments are suggestions. If you swap speakers, update the spoken handoffs on slides 3, 6, 9, 11 and 12.
+The times below come from the slowest synthetic run, before the examples on slides 3 and 13 were revised. Vesile presents the encoder comparison and Gürkan presents both prompting comparisons. The other assignments are suggestions. If you swap speakers, agree on the handoffs on slides 3, 6, 9, 11 and 12.
 
 | Start | Slide | Speaker | Cue |
 |---|---|---|---|

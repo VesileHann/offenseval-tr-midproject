@@ -9,11 +9,11 @@ The follow-up review in [PR #13](https://github.com/paysis/offenseval-tr-midproj
 
 We then revised the examples for a classroom audience.
 
-- Slide 3 opens with an excerpt from development tweet 15953 about lost sunglasses. The offensive label applies to the full tweet. The speaker notes return to this ambiguous case on slide 13.
+- Slide 3 opens with an excerpt from development tweet 15953 about lost sunglasses. The offensive label applies to the full tweet. Slide 13 returns to this ambiguous case in the error analysis.
 - Slide 13 shortens the personal criticism and summarizes the political reference and direct insult. Quotation marks identify verbatim Turkish excerpts. The criticism row retains “Let them pay for it.”
 - The [paper](../paper/Team10_Research_Article_Draft_final_typst.pdf) reports the counts for implicit insults and masked profanity without repeating a dehumanizing comparison. The ethics section describes this choice.
 
-The sample, category counts and model results are unchanged. We rebuilt the 26-page presentation and 15-page paper, checked the revised slides in the PDF and a LibreOffice rendering of the PowerPoint, and matched all 26 PowerPoint notes to the Typst source. The rehearsal timings predate the revised examples.
+The sample, category counts and model results are unchanged. We rebuilt the 26-page presentation and 15-page paper, checked the revised slides in the PDF and a LibreOffice rendering of the PowerPoint, and removed the rehearsal scripts from the published deck. Appendix A6 retains the required tool disclosure. The rehearsal timings predate the revised examples.
 
 ## Assignment coverage
 
@@ -45,7 +45,7 @@ The sample, category counts and model results are unchanged. We rebuilt the 26-p
 - With the same Turkish examples, GPU, precision, example order and calibration procedure, English instructions changed 178 of 5,268 decisions across three matched Gemma-2-9B development runs. They fixed 98 errors and introduced 80. The paired 95% interval for the macro-F1 change included zero. These counts are predictions across runs, not distinct tweets.
 - For each of five models, the cutoff check compares the saved v2 scores at zero and at each run’s original calibrated threshold. The two-sided intervals resample the same test tweets 10,000 times with seed 42 and hold the three runs fixed. These are exploratory, per-model intervals without a multiple-comparison adjustment. They do not estimate uncertainty across new training subsets.
 - The development mean first exceeded the 12B and 14B reference scores at 2,000 labels. At 6,000 labels both comparisons first passed the rule. The fixed-cutoff test scores on page 17 are descriptive post-hoc calculations from saved scores. No model, threshold or archived result changed.
-- The project test suite passed all 36 tests. The PDF passed compilation and page-count checks, and the PowerPoint contains 26 slides with notes. We reviewed every page of the submission PDF alongside a LibreOffice rendering of the PowerPoint. The [synthetic rehearsal](REHEARSAL.md) took 11:50 to 13:55 including handoffs. A live team rehearsal and fresh GPU training were outside this check.
+- The project test suite passed all 36 tests. The PDF passed compilation and page-count checks, and the PowerPoint contains 26 slides without speaker notes. We reviewed every page of the submission PDF alongside a LibreOffice rendering of the PowerPoint. The [synthetic rehearsal](REHEARSAL.md) took 11:50 to 13:55 including handoffs. A live team rehearsal and fresh GPU training were outside this check.
 
 ## Reproduction and delivery
 

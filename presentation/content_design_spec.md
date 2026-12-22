@@ -27,8 +27,8 @@ A finite label budget leads to a comparison with a pre-specified test, followed 
 |23–26|A3 changes, A4 references, A5 reproduction, A6 contributions|Labelled entries|
 ## Images and charts
 Redraw learning curve and interval plot from JSON. Omit earlier deck screenshots and dense journal figures for readability. No external images.
-## Speaker Notes
-Short notes on each page, including sources, model comparability and methodological limits.
+## Delivery
+Keep rehearsal cues in REHEARSAL.md. Put sources and methodological limits on the slides.
 
 ## Color Scheme
 Paper #FFFFF8, Ink #111111, secondary #5E5E5E and emphasis #BE2D26.

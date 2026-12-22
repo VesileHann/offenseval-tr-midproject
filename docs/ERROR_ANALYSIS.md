@@ -8,28 +8,34 @@ The full 275 errors are in `results/errors/dev_errors.tsv`, the audit in
 
 ## False alarms (166 total; 30 audited)
 
-| Category | n | Example |
+| Category | n | Tweet ID |
 |---|---:|---|
-| No insult / spurious cue | 9 | 12420 — a fan poll; no insult |
-| Political or religious criticism | 10 | 35124 — “Hırsız…” (“like a thief”) |
-| Sports criticism or banter | 5 | 13105 — “padişahlık zannediyor” |
-| Personal criticism not judged offensive | 3 | 22409 — “fake hesapları sevmiyorum” |
-| Sarcasm or irony | 1 | 28737 — “Ha bi sen eksiktin” |
-| Label noise or genuinely ambiguous | 2 | 33218 — “Seni cehennem paklar” |
+| No insult / spurious cue | 9 | 12420 |
+| Political or religious criticism | 10 | 35124 |
+| Sports criticism or banter | 5 | 13105 |
+| Personal criticism not judged offensive | 3 | 22409 |
+| Sarcasm or irony | 1 | 28737 |
+| Label noise or genuinely ambiguous | 2 | 33218 |
 
 ## Misses (109 total; 30 audited)
 
-| Category | n | Example |
+| Category | n | Tweet ID |
 |---|---:|---|
-| Implicit insult, no profanity | 8 | 43325 — “parazit canlı türü yok” |
-| Masked or abbreviated profanity | 5 | 15069 — “…kaldı amkk” |
-| Veiled threat or violence | 3 | 35789 — “idam edicem” |
-| Political or religious insult | 4 | 25929 — “Gerici yobazlar” |
-| Institutional or sports criticism | 3 | 20333 — “ÖSYM… güvenmeyebilir” |
-| Label noise or not offensive | 7 | 10001 — a joke; no offence |
+| Implicit insult, no profanity | 8 | 43325 |
+| Masked or abbreviated profanity | 5 | 15069 |
+| Veiled threat or violence | 3 | 35789 |
+| Political or religious insult | 4 | 25929 |
+| Institutional or sports criticism | 3 | 20333 |
+| Label noise or not offensive | 7 | 10001 |
 
-**What this suggests.** The model reacts to conflict vocabulary and character
-n-grams rather than to whether a person is insulted. It misses implicit insults
-and masked swearing. About 15% of the audit is label noise or genuinely
-ambiguous, so the achievable ceiling is below 1.0. This motivates using
-implicit-insult and masked-profanity examples in the prompt, not tuning on dev.
+The reviewer questioned 9 of the 60 labels. This sample cannot establish an
+upper bound on classification accuracy. Implicit insults were the most common
+miss, followed by questionable labels and masked profanity.
+
+## Separate BERTurk sample in the presentation
+
+Slides 12 and 13 use the first matched 750-label run. BERTurk made 235
+development errors and TF-IDF made 350. They shared 143. The slides group
+36 randomly sampled BERTurk errors (20 false alarms and 16 misses).
+See [the verification script](../presentation/check_results.py) for the IDs
+and [the disclosure](TEAM.md#ai-disclosure) for how categories were proposed.

@@ -124,8 +124,11 @@ Gemma-2-9B, the other proposal LLM.
 (BERTurk − Gemma-4 = −0.032, lower −0.044, wins 0.000, fails). The exploratory
 Gemma-4-26B-A4B, run with NF4 packing of its MoE expert tensors, scores
 **0.819 ± 0.009** (BERTurk − 26B = −0.0575, lower −0.0687, wins 0.000, fails).
-All three extras are above BERTurk, consistent with the primary Gemma result:
-the 750-label fine-tune is not the strongest system at this budget.
+All three exploratory models scored above BERTurk on average. The paired
+95% intervals for BERTurk minus the LLM include zero for Qwen3-14B
+[−0.018, +0.013] and exclude it for Gemma-4-12B [−0.046, −0.017] and
+Gemma-4-26B-A4B [−0.071, −0.044]. Resampling runs as well as tweets
+gave the same conclusions.
 
 ## Dev: no-fine-tuning arm (archived v1 scoring)
 

@@ -138,9 +138,8 @@ criticism or banter 5; personal criticism 3; sarcasm 1; label noise 2.
 **Misses:** implicit insult 8; masked profanity 5; veiled threat 3; political/religious insult 4;
 institutional or sports criticism 3; label noise 7.
 
-Examples: 35124 “Hırsız tabloyu çalarken…” (false alarm, political); 43325 “…parazit canlı türü
-yok” (miss, implicit); 15069 “…amkk” (miss, masked). Lesson: conflict vocabulary drives false
-alarms; implicit insults and masked profanity drive misses; the reviewer judged 9 of 60 labels ambiguous or incorrect.
+The reviewer questioned 9 of the 60 labels. The [error analysis](ERROR_ANALYSIS.md)
+lists the example IDs and distinguishes this audit from the BERTurk sample.
 
 ## 10. Research lead section
 
