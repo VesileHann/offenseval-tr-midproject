@@ -31,7 +31,7 @@ The sample, category counts and model results are unchanged. We rebuilt the 26-p
 | A1 | 15 | 105 words including the main results |
 | A2 | 16–22 | Baselines, encoders, prompting, thresholds, scoring, budgets, language, compute and spread. Missing settings and single-run spread are identified. |
 | A3 | 23 | Changes and documented proposal feedback. No separate mid-project feedback was found in the project files. |
-| A4 | 24 | Linked references for the corpus, two related studies and BERTurk |
+| A4 | 24 | Linked references for the corpus, two related studies, BERTurk, XLM-R, Qwen3, Gemma 2 and Gemma 4 |
 | A5 | 25 | Repository, one tested command, seeds and software versions. The linked repository contains the scripts. |
 | A6 | 26 | Named contributions, shared work and AI use including the new error categories |
 
@@ -45,7 +45,7 @@ The sample, category counts and model results are unchanged. We rebuilt the 26-p
 - With the same Turkish examples, GPU, precision, example order and calibration procedure, English instructions changed 178 of 5,268 decisions across three matched Gemma-2-9B development runs. They fixed 98 errors and introduced 80. The paired 95% interval for the macro-F1 change included zero. These counts are predictions across runs, not distinct tweets.
 - For each of five models, the threshold check compares the saved v2 scores at zero and at each run’s original calibrated threshold. The two-sided intervals resample the same test tweets 10,000 times with seed 42 and hold the three runs fixed. These are exploratory, per-model intervals without a multiple-comparison adjustment. They do not estimate uncertainty across new training subsets.
 - The development mean first exceeded the 12B and 14B reference scores at 2,000 labels. At 6,000 labels both comparisons first passed the rule. The fixed-threshold test scores on page 17 are descriptive post-hoc calculations from saved scores. No model, threshold or archived result changed.
-- The project test suite passed all 36 tests. The PDF passed compilation and page-count checks, and the PowerPoint contains 26 slides without speaker notes. We reviewed every page of the submission PDF alongside a LibreOffice rendering of the PowerPoint. The [synthetic rehearsal](REHEARSAL.md) took 11:50 to 13:55 including handoffs. A live team rehearsal and fresh GPU training were outside this check.
+- The project test suite passed all 37 tests. The PDF passed compilation and page-count checks, and the PowerPoint contains 26 slides without speaker notes. We reviewed every page of the submission PDF alongside a LibreOffice rendering of the PowerPoint. The [synthetic rehearsal](REHEARSAL.md) took 11:50 to 13:55 including handoffs. A live team rehearsal and fresh GPU training were outside this check.
 
 ## Reproduction and delivery
 
