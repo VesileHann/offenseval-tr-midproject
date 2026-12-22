@@ -115,7 +115,7 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 ([False alarm · criticism],[5],[“cezalarını versin”],[Let them pay for it]),
 ([False alarm · emotion or death],[3],[“sil göz yaşlarını”],[Wipe away your tears]),
 ([Miss · personal dig],[7],[“aynaya bir bakın”],[Look in the mirror]),
-([Miss · politics or identity],[5],[“Kürtçe diye bir dil yok”],[There’s no such language as Kurdish]),
+([Miss · politics or identity],[5],[“askerine esir düşen”],[Captured by his own soldiers]),
 ([Miss · explicit or masked abuse],[3],[“DENSIZ”],[Ill-mannered]),
 ([Miss · ambiguous story],[1],[“güneş göZlüğüm”],[My sunglasses])),widths:(1.4fr,.38fr,1.28fr,1.1fr),size:15pt)
 #source[TF-IDF shared 12 of the 16 misses and 7 of the 20 false alarms. Some tweets could fit more than one category.]
