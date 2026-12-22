@@ -23,6 +23,8 @@ def main():
     ap.add_argument("--max-answer-tokens", type=int, default=8)
     ap.add_argument("--answer-mass-threshold", type=float, default=0.5)
     ap.add_argument("--shuffle", action="store_true")
+    ap.add_argument("--instruction-language", choices=["tr", "en"], default="tr",
+                    help="score the runs written by run_llm.py with the same option (en adds the _en tag)")
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--out", default="results/llm")
     ap.add_argument("--zip", default="offenseval2020-turkish.zip")
@@ -33,8 +35,13 @@ def main():
     train, _dev = data.make_splits(loaded["train"])
     test = loaded["test"]
     out_dir = os.path.join(args.out, args.model)
-    tag = "" if args.scoring == "v1" and not args.shuffle else (
-        f"_{args.scoring}{'_shuf' if args.shuffle else ''}")
+    # Same file naming as llm.run(): scoring version (v2/v3), then shuf, then a non-Turkish language.
+    parts = [] if args.scoring == "v1" else [args.scoring]
+    if args.shuffle:
+        parts.append("shuf")
+    if args.instruction_language != "tr":
+        parts.append(args.instruction_language)
+    tag = "_" + "_".join(parts) if parts else ""
     stems = [f"{args.mode}{tag}_run{k}" for k in args.runs]
     records = {}
     for run_id, stem in zip(args.runs, stems):
@@ -44,6 +51,8 @@ def main():
         rec = json.load(open(path))
         if rec.get("scoring", "v1") != args.scoring:
             raise ValueError(f"{path} is {rec.get('scoring', 'v1')}, not {args.scoring}")
+        if rec.get("instruction_language", "tr") != args.instruction_language:
+            raise ValueError(f"{path} uses instruction_language={rec.get('instruction_language', 'tr')}")
         if bool(rec.get("shuffled_examples", False)) != args.shuffle:
             raise ValueError(f"{path} has shuffled_examples={rec.get('shuffled_examples')}")
         if rec["model"] != args.model or rec["run"] != run_id:

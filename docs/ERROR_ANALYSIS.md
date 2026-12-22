@@ -21,7 +21,7 @@ The full 275 errors are in `results/errors/dev_errors.tsv`, the audit in
 
 | Category | n | Example |
 |---|---:|---|
-| Implicit insult, no profanity | 8 | 43325 — “parazit canlı türü yok” |
+| Implicit insult, no profanity | 8 | 43325 — dehumanising comparison of a group (quote omitted) |
 | Masked or abbreviated profanity | 5 | 15069 — “…kaldı amkk” |
 | Veiled threat or violence | 3 | 35789 — “idam edicem” |
 | Political or religious insult | 4 | 25929 — “Gerici yobazlar” |
@@ -31,5 +31,30 @@ The full 275 errors are in `results/errors/dev_errors.tsv`, the audit in
 **What this suggests.** The model reacts to conflict vocabulary and character
 n-grams rather than to whether a person is insulted. It misses implicit insults
 and masked swearing. About 15% of the audit is label noise or genuinely
-ambiguous, so the achievable ceiling is below 1.0. This motivates using
+ambiguous; a sample this small cannot establish a performance ceiling. This motivates using
 implicit-insult and masked-profanity examples in the prompt, not tuning on dev.
+
+## BERTurk-750 error sample (final presentation, slides 12–13)
+
+A separate sample covers the main fine-tuned system. From BERTurk-750 run 1
+(CV threshold) we drew 36 of its 235 development errors at random (seed 42):
+20 false alarms and 16 missed offenses. An AI assistant proposed one category
+per tweet (see `docs/TEAM.md`); the categories are one reading of each tweet,
+not a second independent annotation.
+
+| Category | n |
+|---|---:|
+| False alarm · politics or religion | 12 |
+| False alarm · criticism | 5 |
+| False alarm · emotion or death | 3 |
+| Miss · personal dig | 7 |
+| Miss · politics or identity | 5 |
+| Miss · explicit or masked abuse | 3 |
+| Miss · ambiguous story | 1 |
+
+The IDs, gold labels, BERTurk scores and categories are in
+`results/errors/berturk750_run1_sample36.csv`. `presentation/check_results.py`
+redraws the sample from the official data and checks it against that file.
+On the same run, TF-IDF trained on the same 750 tweets also missed 12 of the
+16 missed offenses and raised 7 of the 20 false alarms.
+

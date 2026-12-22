@@ -17,7 +17,7 @@ def predictions(stem, frame, split, cutoff, *, encoder):
     if "label" in table:
         np.testing.assert_array_equal(table.label, frame.label)
     assert np.isfinite(table.score).all()
-    pred = table.score >= cutoff if encoder else table.score > cutoff
+    pred = table.score > cutoff
     np.testing.assert_array_equal(np.where(pred, "OFF", "NOT"), table.pred)
     return pred.to_numpy()
 
@@ -63,6 +63,10 @@ for k in range(1, 11):
         annotations = {i: name for name, ids in categories.items() for i in ids.split()}
         assert set(annotations) == set(errors.id)
         errors["category"] = errors.id.map(annotations)
+        archived = pd.read_csv("results/errors/berturk750_run1_sample36.csv", dtype={"id": str}).set_index("id")
+        assert set(archived.index) == set(errors.id)
+        assert (archived.loc[errors.id, "category"].to_numpy()
+                == errors.category.str.replace(" - ", " · ").to_numpy()).all()
         assert (errors.category.str.startswith("Miss") == (errors.label == "OFF")).all()
         print(errors.groupby(["category", errors.lr != errors.label]).size().unstack(fill_value=0))
 
@@ -100,6 +104,6 @@ for n, count in [(250, 10), (750, 10), (2000, 10), (6000, 3), (30000, 3)]:
         table = pd.read_csv(f"{stem}_test_scores.csv", dtype={"id": str}).set_index("id")
         assert table.index.is_unique and set(table.index) == set(test.id)
         assert np.isfinite(table.score).all()
-        runs.append(table.loc[test.id, "score"].to_numpy() >= 0.5)
+        runs.append(table.loc[test.id, "score"].to_numpy() > 0.5)
     mean, sd = summarize(test, runs)
     print(f"{n:,} | {mean:.3f} ± {sd:.3f}")

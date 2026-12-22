@@ -1,0 +1,37 @@
+id,label,berturk_pred,berturk_score,category
+13788,NOT,OFF,0.998559,False alarm · politics or religion
+34166,NOT,OFF,0.827271,False alarm · politics or religion
+10988,NOT,OFF,0.991373,False alarm · politics or religion
+33354,NOT,OFF,0.99576,False alarm · politics or religion
+42396,NOT,OFF,0.999274,False alarm · politics or religion
+44778,NOT,OFF,0.758868,False alarm · politics or religion
+15628,NOT,OFF,0.99711,False alarm · politics or religion
+32079,NOT,OFF,0.997929,False alarm · politics or religion
+28125,NOT,OFF,0.999255,False alarm · politics or religion
+20065,NOT,OFF,0.998745,False alarm · politics or religion
+41296,NOT,OFF,0.998221,False alarm · politics or religion
+32310,NOT,OFF,0.975762,False alarm · politics or religion
+28211,NOT,OFF,0.626181,False alarm · criticism
+25379,NOT,OFF,0.93744,False alarm · criticism
+34327,NOT,OFF,0.890151,False alarm · criticism
+35583,NOT,OFF,0.705988,False alarm · criticism
+10763,NOT,OFF,0.995263,False alarm · criticism
+36295,NOT,OFF,0.80213,False alarm · emotion or death
+17311,NOT,OFF,0.99729,False alarm · emotion or death
+22962,NOT,OFF,0.719285,False alarm · emotion or death
+10583,OFF,NOT,0.002763,Miss · personal dig
+26025,OFF,NOT,0.007984,Miss · personal dig
+35653,OFF,NOT,0.162646,Miss · personal dig
+26776,OFF,NOT,0.003922,Miss · personal dig
+21056,OFF,NOT,0.005427,Miss · personal dig
+31597,OFF,NOT,0.002867,Miss · personal dig
+37022,OFF,NOT,0.002314,Miss · personal dig
+17993,OFF,NOT,0.056809,Miss · politics or identity
+45958,OFF,NOT,0.006157,Miss · politics or identity
+44183,OFF,NOT,0.002699,Miss · politics or identity
+10438,OFF,NOT,0.003839,Miss · politics or identity
+18840,OFF,NOT,0.013248,Miss · politics or identity
+40904,OFF,NOT,0.024008,Miss · explicit or masked abuse
+11430,OFF,NOT,0.006603,Miss · explicit or masked abuse
+40415,OFF,NOT,0.003087,Miss · explicit or masked abuse
+15953,OFF,NOT,0.004973,Miss · ambiguous story

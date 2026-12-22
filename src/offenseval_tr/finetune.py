@@ -28,6 +28,13 @@ MAX_LEN, BATCH, LR, WARMUP, EPOCHS, MIN_STEPS = 128, 16, 2e-5, 0.10, 4, 400
 CV_FOLDS = 5
 
 
+def _versions() -> dict:
+    """Software versions of the current environment, stored in each run JSON."""
+    import torch, transformers
+    return {"python": platform.python_version(), "torch": torch.__version__,
+            "transformers": transformers.__version__}
+
+
 def _seed_all(seed: int) -> None:
     import torch
     random.seed(seed); np.random.seed(seed)
@@ -169,7 +176,7 @@ def update_threshold(model_key: str, size: int, run: int, train: pd.DataFrame,
     p_dev, p_test = dev_scores.score.to_numpy(), test_scores.score.to_numpy()
     new = record(model_key, size, run, dev, p_dev, threshold=t, threshold_method="cv",
                  cv_macro_f1=cv_f1, steps=rec.get("steps"), timing=rec.get("timing"),
-                 versions=rec.get("versions"))
+                 versions=rec.get("versions"), cv_versions=_versions())
     save_run(out_dir, new, dev, p_dev, test, p_test)
     pd.DataFrame({"id": sample.id, "label": sample.label, "score": oof}).to_csv(
         f"{out_dir}/{name}_cv_oof.csv", index=False)
@@ -181,7 +188,8 @@ def record(model_key: str, size: int, run: int, dev: pd.DataFrame, p_dev: np.nda
            threshold: float = 0.5, threshold_method: str = "fixed",
            cv_macro_f1: float | None = None, **extra) -> dict:
     """Run JSON in the same shape as the LLM runs (see docs/RESULT_SCHEMA.md)."""
-    pred = p_dev >= threshold
+    # Same strict rule as metrics.best_threshold and the LLM arm: OFF if score > threshold.
+    pred = p_dev > threshold
     y = (dev.label == "OFF").to_numpy()
     tp = int((y & pred).sum())
     rec = {
@@ -201,9 +209,9 @@ def save_run(out_dir: str, rec: dict, dev: pd.DataFrame, p_dev, test: pd.DataFra
     threshold = rec["threshold"]
     os.makedirs(out_dir, exist_ok=True)
     pd.DataFrame({"id": dev.id, "label": dev.label, "score": p_dev,
-                  "pred": np.where(p_dev >= threshold, "OFF", "NOT")}).to_csv(f"{out_dir}/{name}_dev_scores.csv", index=False)
+                  "pred": np.where(p_dev > threshold, "OFF", "NOT")}).to_csv(f"{out_dir}/{name}_dev_scores.csv", index=False)
     pd.DataFrame({"id": test.id, "score": p_test,
-                  "pred": np.where(p_test >= threshold, "OFF", "NOT")}).to_csv(f"{out_dir}/{name}_test_scores.csv", index=False)
+                  "pred": np.where(p_test > threshold, "OFF", "NOT")}).to_csv(f"{out_dir}/{name}_test_scores.csv", index=False)
     with open(f"{out_dir}/{name}.json", "w") as f:
         json.dump(rec, f, indent=2)
 
@@ -244,8 +252,7 @@ def run(model_key: str, size: int, runs: list[int], train: pd.DataFrame, dev: pd
                      threshold_method=threshold if oof is not None else "fixed",
                      cv_macro_f1=cv_f1, steps=out["steps"],
                      timing={"train_s": out["train_s"], "gpu": out["gpu"]},
-                     versions={"python": platform.python_version(), "torch": torch.__version__,
-                               "transformers": transformers.__version__})
+                     versions=_versions())
         print(f"{model_key} {name}: steps={rec['steps']} dev macro-F1={rec['dev_macro_f1']:.3f}", flush=True)
         if not smoke:
             save_run(out_dir, rec, dev, out["p_dev"], test, out["p_test"])
