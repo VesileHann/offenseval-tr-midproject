@@ -108,7 +108,7 @@ def _load_runs(model, ids, scoring=None):
             if meta["n_test"] != len(ids) or rec.get("instruction_language", "tr") != "tr":
                 raise ValueError(f"{stem}: wrong data or prompt")
         scores = _read_scores(stem + "_test_scores.csv", ids)
-        pred = scores.score >= threshold if encoder else scores.score > threshold
+        pred = scores.score > threshold  # one strict rule for encoders and LLMs
         if not np.array_equal(scores.pred, np.where(pred, "OFF", "NOT")):
             raise ValueError(f"{stem}: inconsistent predictions")
         runs.append(pred.to_numpy())

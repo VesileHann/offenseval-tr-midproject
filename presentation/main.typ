@@ -147,6 +147,7 @@ BERTurk met both criteria against Qwen alone. Calibrating Gemma raised its score
 ([BERTurk],[30,000],[0.5],[3],[0.832 ± 0.003],[0.812 ± 0.003]),
 ([XLM-R-base],[750],[0.5],[10],[0.670 ± 0.025],[0.675 ± 0.018])),widths:(1fr,.65fr,.8fr,.5fr,1.22fr,1.22fr))
 #source[NVIDIA L4 · 128 tokens · batch 16 · AdamW, learning rate 0.00002, weight decay 0.01 · linear schedule, 10% warm-up · class-weighted cross-entropy · four epochs or 400 updates, whichever is longer.]
+#source[BERTurk averaged 35 s per model at 750 labels, plus five fold models for cross-validation. At 30,000 labels, three runs shared one L4 for 29 min. We estimate 11 min for one run alone.]
 
 == A2 · Prompted models and answer scoring
 #label[Macro-F1 ± SD · three runs per setting · eight examples and 742 calibration labels]
@@ -206,6 +207,7 @@ BERTurk met both criteria against Qwen alone. Calibrating Gemma raised its score
 #entry[Label budgets][B. Pecher, I. Srba and M. Bielikova (2025). Comparing Specialised Small and General Large Language Models on Text Classification: 100 Labelled Samples to Achieve Break-Even Performance. #link("https://aclanthology.org/2025.emnlp-main.9/")[EMNLP 2025].]
 #entry[Turkish hate speech][H. K. Şeker, G. Uludoğan, P. Önal and A. Özgür (2025). HATECAT-TR: A Hate Speech Span Detection and Categorization Dataset for Turkish. #link("https://aclanthology.org/2025.findings-emnlp.1393/")[Findings of EMNLP 2025].]
 #entry[Encoder][S. Schweter (2020). BERTurk – BERT models for Turkish. #link("https://doi.org/10.5281/zenodo.3770924")[Zenodo, 10.5281/zenodo.3770924].]
+#entry[Compared models][#detail[A. Conneau et al. (2020). Unsupervised Cross-lingual Representation Learning at Scale (XLM-R). #link("https://aclanthology.org/2020.acl-main.747/")[ACL 2020]. · Qwen Team (2025). Qwen3 Technical Report. #link("https://arxiv.org/abs/2505.09388")[arXiv:2505.09388]. · Gemma Team (2024). Gemma 2: Improving Open Language Models at a Practical Size. #link("https://arxiv.org/abs/2408.00118")[arXiv:2408.00118]. · Gemma Team (2026). Gemma 4 Technical Report. #link("https://arxiv.org/abs/2607.02770")[arXiv:2607.02770].]]
 
 == A5 · Reproducing the main table
 #label[#link("https://github.com/paysis/offenseval-tr-midproject")[github.com/paysis/offenseval-tr-midproject]]

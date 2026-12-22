@@ -84,7 +84,7 @@ def main():
     if ("berturk", 750) in ft and ("xlmr-base", 750) in ft:
         def preds(model):
             # Ablation A compares encoder checkpoints: both encoders are thresholded at 0.5.
-            return [(pd.read_csv(f"{root}/finetune/{model}/n750_run{r['run']}_dev_scores.csv").score.to_numpy() >= 0.5)
+            return [(pd.read_csv(f"{root}/finetune/{model}/n750_run{r['run']}_dev_scores.csv").score.to_numpy() > 0.5)
                     for r in ft[(model, 750)]]
         labels = pd.read_csv(f"{root}/finetune/berturk/n750_run1_dev_scores.csv").label.to_numpy()
         gap, lower, wins, interval = paired_bootstrap_runs(labels, preds("berturk"), preds("xlmr-base"))

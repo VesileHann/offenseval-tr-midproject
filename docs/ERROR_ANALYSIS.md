@@ -37,5 +37,23 @@ miss, followed by questionable labels and masked profanity.
 Slides 12 and 13 use the first matched 750-label run. BERTurk made 235
 development errors and TF-IDF made 350. They shared 143. The slides group
 36 randomly sampled BERTurk errors (20 false alarms and 16 misses).
-See [the verification script](../presentation/check_results.py) for the IDs
-and [the disclosure](TEAM.md#ai-disclosure) for how categories were proposed.
+
+We sampled the errors with seed 42. An AI assistant proposed one category
+per tweet (see [the disclosure](TEAM.md#ai-disclosure)). These categories
+reflect one interpretation of each tweet.
+
+| Category | n |
+|---|---:|
+| False alarm · politics or religion | 12 |
+| False alarm · criticism | 5 |
+| False alarm · emotion or death | 3 |
+| Miss · personal remark | 7 |
+| Miss · politics or identity | 5 |
+| Miss · explicit or masked abuse | 3 |
+| Miss · ambiguous story | 1 |
+
+The IDs, gold labels, BERTurk scores and categories are in
+`results/errors/berturk750_run1_sample36.csv`. `presentation/check_results.py`
+redraws the sample from the official data and checks it against that file.
+On the same run, TF-IDF trained on the same 750 tweets also missed 12 of the
+16 missed offenses and raised 7 of the 20 false alarms.

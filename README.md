@@ -122,7 +122,7 @@ frozen and reported above.
   lr 2e-5 with 10% warm-up, class-weighted loss, 4 epochs or 400 updates
   (whichever is longer), no early stopping. Run *k* uses subset *k* and seed 42 + k.
   The 750-label threshold is chosen by 5-fold out-of-fold predictions inside
-  those 750 tweets; the learning-curve sizes keep P(OFF) ≥ 0.5.
+  those 750 tweets; the learning-curve sizes keep P(OFF) > 0.5.
 - **LLM arm:** 4-bit NF4 open decoders. Turkish instructions, 8 labelled examples
   (4 offensive, 4 not), answer options A/B. The model does not write a free
   answer: the archived v2 runs read `log P(A) − log P(B)` at the first answer

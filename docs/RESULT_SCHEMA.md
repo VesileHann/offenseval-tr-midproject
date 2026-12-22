@@ -93,7 +93,9 @@ out-of-fold predictions used to choose the threshold) and an
 `n<size>_run<k>_cv_oof.csv` file (`id,label,score`). Score files:
 `n<size>_run<k>_dev_scores.csv` (`id,label,score,pred`) and
 `n<size>_run<k>_test_scores.csv` (`id,score,pred`, no labels; scored only after
-the freeze). `score` is P(OFF); `pred` is OFF when `score ≥ threshold`.
+the freeze). The score is P(OFF). A prediction is OFF only when
+`score > threshold`. A tie gives NOT. New CV records include `cv_versions`
+for the threshold calculation and retain `versions` for model training.
 Archived XLM-R-base JSONs predate the `threshold`/`threshold_method` fields;
 they were scored with the fixed 0.5 threshold used by Ablation A.
 

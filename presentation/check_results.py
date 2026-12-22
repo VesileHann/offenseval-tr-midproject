@@ -10,14 +10,14 @@ from sklearn.metrics import f1_score
 from offenseval_tr import baselines, data, metrics
 
 
-def predictions(stem, frame, split, cutoff, *, encoder):
+def predictions(stem, frame, split, cutoff):
     table = pd.read_csv(f"{stem}_{split}_scores.csv", dtype={"id": str}).set_index("id")
     assert table.index.is_unique and set(table.index) == set(frame.id), stem
     table = table.loc[frame.id]
     if "label" in table:
         np.testing.assert_array_equal(table.label, frame.label)
     assert np.isfinite(table.score).all()
-    pred = table.score >= cutoff if encoder else table.score > cutoff
+    pred = table.score > cutoff
     np.testing.assert_array_equal(np.where(pred, "OFF", "NOT"), table.pred)
     return pred.to_numpy()
 
@@ -42,8 +42,8 @@ for k in range(1, 11):
     baseline.append(predict(test.text))
     stem = root / f"finetune/berturk/n750_run{k}"
     threshold = json.loads(stem.with_suffix(".json").read_text())["threshold"]
-    encoder.append(predictions(stem, test, "test", threshold, encoder=True))
-    predictions(stem, dev, "dev", threshold, encoder=True)
+    encoder.append(predictions(stem, test, "test", threshold))
+    predictions(stem, dev, "dev", threshold)
     if k == 1:
         saved = pd.read_csv(f"{stem}_dev_scores.csv", dtype={"id": str})
         paired = dev.assign(lr=predict(dev.text)).merge(saved, on=["id", "label"], validate="1:1")
@@ -54,7 +54,7 @@ for k in range(1, 11):
             "False alarm - politics or religion": "13788 34166 10988 33354 42396 44778 15628 32079 28125 20065 41296 32310",
             "False alarm - criticism": "28211 25379 34327 35583 10763",
             "False alarm - emotion or death": "36295 17311 22962",
-            "Miss - personal dig": "10583 26025 35653 26776 21056 31597 37022",
+            "Miss - personal remark": "10583 26025 35653 26776 21056 31597 37022",
             "Miss - politics or identity": "17993 45958 44183 10438 18840",
             "Miss - explicit or masked abuse": "40904 11430 40415",
             "Miss - ambiguous story": "15953",
@@ -63,6 +63,14 @@ for k in range(1, 11):
         annotations = {i: name for name, ids in categories.items() for i in ids.split()}
         assert set(annotations) == set(errors.id)
         errors["category"] = errors.id.map(annotations)
+        archived = pd.read_csv("results/errors/berturk750_run1_sample36.csv", dtype={"id": str}).set_index("id")
+        assert archived.index.is_unique and set(archived.index) == set(errors.id)
+        archived = archived.loc[errors.id]
+        np.testing.assert_array_equal(archived.label, errors.label)
+        np.testing.assert_array_equal(archived.berturk_pred, errors.pred)
+        np.testing.assert_array_equal(archived.berturk_score, errors.score)
+        assert (archived.category.to_numpy()
+                == errors.category.str.replace(" - ", " · ").to_numpy()).all()
         assert (errors.category.str.startswith("Miss") == (errors.label == "OFF")).all()
         print(errors.groupby(["category", errors.lr != errors.label]).size().unstack(fill_value=0))
 
@@ -82,7 +90,7 @@ for model in ("qwen3-8b", "gemma-2-9b"):
     for k in range(1, 4):
         stem = root / f"llm/{model}/fewshot_v2_run{k}"
         cutoff = json.loads(stem.with_suffix(".json").read_text())["threshold"]
-        runs.append(predictions(stem, test, "test", cutoff, encoder=False))
+        runs.append(predictions(stem, test, "test", cutoff))
     mean, sd = summarize(test, runs)
     gap, lower, _, _ = metrics.paired_bootstrap_runs(test.label, encoder, runs)
     name = f"{model}_fewshot_v2"
@@ -100,6 +108,6 @@ for n, count in [(250, 10), (750, 10), (2000, 10), (6000, 3), (30000, 3)]:
         table = pd.read_csv(f"{stem}_test_scores.csv", dtype={"id": str}).set_index("id")
         assert table.index.is_unique and set(table.index) == set(test.id)
         assert np.isfinite(table.score).all()
-        runs.append(table.loc[test.id, "score"].to_numpy() >= 0.5)
+        runs.append(table.loc[test.id, "score"].to_numpy() > 0.5)
     mean, sd = summarize(test, runs)
     print(f"{n:,} | {mean:.3f} ± {sd:.3f}")

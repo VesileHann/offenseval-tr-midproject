@@ -63,13 +63,13 @@ def main():
                 or not np.isclose(metrics.best_threshold(oof.label, oof.score)[0], t)):
             raise ValueError(stem)
         for key, frame in frames.items():
-            base[key].append(read(stem, key, frame).score.to_numpy() >= t)
+            base[key].append(read(stem, key, frame).score.to_numpy() > t)
     curve = {}
     for size, count in ((250, 10), (750, 10), (2000, 10), (6000, 3), (30000, 3)):
         if size == 750:
             curve[size] = base["dev"]
         else:
-            curve[size] = [read(f"results/finetune/berturk/n{size}_run{k}", "dev", dev).score.to_numpy() >= 0.5
+            curve[size] = [read(f"results/finetune/berturk/n{size}_run{k}", "dev", dev).score.to_numpy() > 0.5
                            for k in range(1, count + 1)]
     result = {"sizes": SIZES, "draws": 500, "bootstrap": 10000, "seed": 42, "models": {}}
     result["berturk_dev"] = {size: describe(dev.label, preds) for size, preds in curve.items()}
