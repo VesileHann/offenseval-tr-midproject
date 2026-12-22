@@ -1,11 +1,22 @@
 # OffensEval-TR final talk
 
-[PDF](output/slides.pdf) · [PowerPoint](output/OffensEval-TR.pptx) · [Revised paper](../paper/Team10_Research_Article_Draft_final_typst.pdf)
+[Assignment review and verification](REVIEW.md)
 
-The 12-slide English talk covers the pre-specified test comparison, exploratory
-models, development learning curve and matched Gemma-2-9B experiment.
+[Submission PDF](output/Team10_Final.pdf) · [PowerPoint](output/OffensEval-TR.pptx) · [Revised paper](../paper/Team10_Research_Article_Draft_final_typst.pdf)
+
+Present pages 1–14 and stop for questions. Pages 15–26 are the graded appendix.
+The [rehearsal guide](REHEARSAL.md) gives suggested speakers, start times and
+shorter cues. The slowest synthetic read-through took 13:55 including handoffs.
+Reserve three minutes after the talk for questions.
+
+Run `uv run python presentation/check_results.py` from the repository root
+to verify the matched baseline, print the main table and check the 36 annotated
+BERTurk development errors against the sampled IDs. The command uses the
+archived neural results and the official OffensEval-TR ZIP.
+Run `uv run python presentation/check_ablations.py` to reproduce the matched
+language comparison and paired threshold intervals on slides 10–11.
 The PDF uses Libertinus Serif. The editable PowerPoint uses Times New Roman
-for portability. The figures are embedded vector graphics.
+and includes speaker notes. The PDF is the version for submission and presentation.
 
 ## Rebuild from the repository root
 
@@ -15,7 +26,7 @@ the project environment. The slide text and numerical callouts are maintained
 in `main.typ`. The local Data-Ink theme is adapted from SeaSlides.
 
 ```bash
-typst compile presentation/main.typ presentation/output/slides.pdf
+typst compile presentation/main.typ presentation/output/Team10_Final.pdf
 ```
 
 For PowerPoint, use an environment with Typst, typ2pptx and python-pptx.
