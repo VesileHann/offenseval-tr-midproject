@@ -94,7 +94,7 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 ([False positives],[133],[104],[37]),
 ([False negatives],[217],[131],[106]),
 ([*Total*],[*350*],[*235*],[*143*])))
-#summary[BERTurk missed *86 fewer* offensive tweets and raised *29 fewer* false alarms than TF-IDF.]
+#summary[BERTurk made *86 fewer false negatives* and *29 fewer false positives* than TF-IDF.]
 #source[We randomly sampled 36 of BERTurk’s 235 errors (seed 42). Each tweet has one category. See A6 for how we assigned them.]
 
 == Which tweets did BERTurk get wrong?
