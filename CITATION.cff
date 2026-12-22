@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Same Labels, Different Uses: Fine-Tuning and Calibrated Prompting for Turkish Offensive Language"
+title: "Same Labels, Different Uses: Fine-Tuning and Calibrated Prompting for Turkish Offensive Language Identification"
 message: "If you use this code, please cite the repository and the project."
 type: software
 authors:

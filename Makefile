@@ -1,6 +1,6 @@
 PY ?= uv run python
 
-.PHONY: install baseline test audit llm llm-v2 llm-v3 llm-26b finetune collect test-all clean
+.PHONY: install baseline audit llm llm-v2 llm-v3 llm-26b finetune finetune-cv collect test-eval test test-all reproduce reproduce-gpu verify clean
 
 install:
 	uv venv
@@ -49,6 +49,10 @@ llm-v2:
 	$(PY) scripts/run_llm.py --model qwen3-14b  --mode zeroshot --runs 1 --batch 8 --scoring v1
 	$(PY) scripts/run_llm.py --model gemma-4-12b --mode fewshot --runs 3 --batch 6 --scoring v2
 	$(PY) scripts/run_llm.py --model gemma-4-12b --mode zeroshot --runs 1 --batch 8 --scoring v1
+	for model in qwen3-8b gemma-2-9b qwen3-14b gemma-4-12b; do \
+		$(PY) scripts/run_llm_test.py --model $$model --mode fewshot --runs 1 2 3 --batch 4 --scoring v2; \
+	done
+	$(PY) scripts/evaluate_test.py
 	$(PY) scripts/collect_results.py
 
 finetune:
@@ -69,6 +73,18 @@ test-eval:
 
 test:
 	uv run --extra dev python -m pytest -q
+
+# CPU checks: unit tests plus byte-for-byte reproduction of the frozen summaries
+# (needs the official ZIP in the repository root).
+test-all: test verify
+
+verify:
+	bash scripts/reproduce.sh verify
+
+# Remove caches only; never touches results/ or the data ZIP.
+clean:
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +
+	rm -rf .pytest_cache
 
 reproduce:
 	bash scripts/reproduce.sh

@@ -5,7 +5,7 @@
 **Title:** Fine-tuning BERTurk vs threshold-calibrated open LLMs for Turkish offensive
 language with 750 labels.
 
-Small Turkish platforms can label only a few hundred tweets. We ask whether fine-tuning BERTurk on 750 labelled OffensEval-TR tweets beats an open LLM that uses 750 labels per run as 8 prompt examples and 742 calibration tweets for its decision threshold. The TF-IDF + logistic-regression baseline scores 0.763 macro-F1 on the frozen 3,528-tweet test set, but 0.620 with 750 labels. The LLM arm scores each tweet as log P(A) − log P(B); the 742 labels set its threshold. The final v2 scoring fixes the answer-token measurement. On dev v2, BERTurk reaches 0.767 ± 0.015; Gemma-2-9B 0.777 ± 0.005, Qwen3-8B 0.724 ± 0.007, Qwen3-14B 0.778 ± 0.006, Gemma-4-12B 0.777 ± 0.012. On frozen test, BERTurk scores 0.761 ± 0.012, Gemma-2-9B 0.771 ± 0.007, Qwen3-8B 0.718 ± 0.006, Qwen3-14B 0.764 ± 0.007, Gemma-4-12B 0.793 ± 0.017. **Result:** BERTurk beats Qwen3-8B (+0.044, one-sided lower +0.031) but not Gemma-2-9B (−0.009, lower −0.022); the pre-specified “beats both” rule fails. The formal answer is no.
+Small Turkish platforms can label only a few hundred tweets. We ask whether fine-tuning BERTurk on 750 labelled OffensEval-TR tweets beats an open LLM that uses 750 labels per run as 8 prompt examples and 742 calibration tweets for its decision threshold. The TF-IDF + logistic-regression baseline scores 0.763 macro-F1 on the frozen 3,528-tweet test set, but 0.620 with 750 labels. The LLM arm scores each tweet as log P(A) − log P(B); the 742 labels set its threshold. The final v2 scoring fixes the answer-token measurement. On dev v2, BERTurk reaches 0.767 ± 0.015; Gemma-2-9B 0.777 ± 0.005, Qwen3-8B 0.724 ± 0.007, Qwen3-14B 0.778 ± 0.006, Gemma-4-12B 0.777 ± 0.012. On frozen test, BERTurk scores 0.761 ± 0.012, Gemma-2-9B 0.771 ± 0.007, Qwen3-8B 0.718 ± 0.006, Qwen3-14B 0.764 ± 0.007, Gemma-4-12B 0.793 ± 0.017. **Result:** BERTurk beats Qwen3-8B (+0.044, one-sided lower +0.031) but not Gemma-2-9B (−0.009, lower −0.022); the pre-specified “beats both” rule fails. The formal answer is no. Among the exploratory models, Gemma-4-12B (gap −0.032, 95% interval [−0.046, −0.017]) and Gemma-4-26B-A4B (0.819 test; gap −0.057, [−0.071, −0.044]) are clearly above BERTurk on test; Qwen3-14B is not (−0.003).
 
 ## 2. Research question
 
@@ -138,9 +138,8 @@ criticism or banter 5; personal criticism 3; sarcasm 1; label noise 2.
 **Misses:** implicit insult 8; masked profanity 5; veiled threat 3; political/religious insult 4;
 institutional or sports criticism 3; label noise 7.
 
-Examples: 35124 “Hırsız tabloyu çalarken…” (false alarm, political); 43325 “…parazit canlı türü
-yok” (miss, implicit); 15069 “…amkk” (miss, masked). Lesson: conflict vocabulary drives false
-alarms; implicit insults and masked profanity drive misses; the reviewer judged 9 of 60 labels ambiguous or incorrect.
+The reviewer questioned 9 of the 60 labels. The [error analysis](ERROR_ANALYSIS.md)
+lists the example IDs and distinguishes this audit from the BERTurk sample.
 
 ## 10. Research lead section
 

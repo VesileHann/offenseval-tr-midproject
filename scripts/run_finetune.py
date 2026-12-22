@@ -14,7 +14,7 @@ def main():
     ap.add_argument("--sizes", type=int, nargs="+", default=[750])
     ap.add_argument("--start-run", type=int, default=1)
     ap.add_argument("--threshold", choices=("fixed", "cv"), default="cv",
-                    help="fixed = P(OFF) >= 0.5; cv = choose the threshold from 5-fold "
+                    help="fixed = P(OFF) > 0.5; cv = choose the threshold from 5-fold "
                          "out-of-fold predictions inside the training subset")
     ap.add_argument("--force", action="store_true", help="retrain runs whose JSON already exists")
     ap.add_argument("--reuse-scores", action="store_true",

@@ -16,7 +16,7 @@ archived neural results and the official OffensEval-TR ZIP.
 Run `uv run python presentation/check_ablations.py` to reproduce the matched
 language comparison and paired threshold intervals on slides 10–11.
 The PDF uses Libertinus Serif. The editable PowerPoint uses Times New Roman
-and includes speaker notes. The PDF is the version for submission and presentation.
+and contains no speaker notes. The PDF is the version for submission and presentation.
 
 ## Rebuild from the repository root
 
@@ -36,5 +36,5 @@ python -c 'from typ2pptx.core.converter import convert_typst_to_pptx as convert;
 python presentation/export.py
 ```
 
-The second command adjusts font and text alignment in the exported slides.
+The second command sets the font and alignment, removes speaker notes and credits the team.
 The intermediate slides.pptx is intentionally excluded from version control.

@@ -29,7 +29,7 @@ A run that predicts one class is reported, not rerun. Run *k* trains on subset
 chosen by stratified 5-fold cross-validation inside those 750 tweets: each fold
 model scores its held-out tweets, and the threshold maximises macro-F1 on the
 pooled out-of-fold scores. The final model is still trained on all 750. The
-learning-curve sizes keep the fixed P(OFF) ≥ 0.5 rule unless
+learning-curve sizes keep the fixed P(OFF) > 0.5 rule unless
 `--threshold cv` is passed. Code: `src/offenseval_tr/finetune.py`,
 `scripts/run_finetune.py`.
 

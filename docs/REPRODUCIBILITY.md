@@ -10,6 +10,8 @@
 | Python | 3.13.16 on Colab; 3.14.8 local |
 | scikit-learn | 1.9.1 |
 | torch / transformers | 2.14.1 / 5.22.1 (archived runs); 2.15.0 / 5.22.2 (local CV runs); 2.14.1 / 5.24.1 (Gemma-4-26B-A4B runs) |
+| Lock file | `uv.lock` holds one resolution per supported Python range: on Python 3.12+ `uv run` installs numpy 2.5.4, pandas 3.1.1 and scikit-learn 1.9.1; older Pythons get older pins. The GPU runs above used Colab's own torch/transformers, not the lock file. |
+| CV run metadata | The archived BERTurk-750 JSONs keep `versions` from the original training run (2.14.1 / 5.22.1). The CV threshold was recomputed later with 2.15.0 / 5.22.2; new CV runs record this in `cv_versions`. |
 | Quantization | 4-bit NF4, double quantization for `nn.Linear`; bf16 compute on Ampere+, fp16 on T4 (no native bf16). Gemma-4-26B-A4B MoE expert tensors additionally use per-expert 64-value NF4 blocks with fp32 absmax (no double quantization of those absmax values; byte-compatible with bitsandbytes NF4). |
 
 ## One-command CPU reproduction

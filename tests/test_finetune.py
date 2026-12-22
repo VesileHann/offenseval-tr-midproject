@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from offenseval_tr.finetune import _fold_indices, record
+from offenseval_tr.finetune import _fold_indices, record, save_run
 
 
 def test_folds_cover_every_row_once_and_stay_stratified():
@@ -31,3 +31,14 @@ def test_record_uses_selected_threshold():
     assert cv["threshold_method"] == "cv"
     assert cv["cv_macro_f1"] == 0.8
     assert cv["dev_macro_f1"] < fixed["dev_macro_f1"]
+
+
+def test_threshold_ties_are_not_offensive(tmp_path):
+    frame = pd.DataFrame({"id": ["1", "2"], "label": ["NOT", "OFF"]})
+    scores = np.array([0.6, 0.61])
+    rec = record("berturk", 750, 1, frame, scores, threshold=0.6, threshold_method="cv")
+    assert rec["dev_macro_f1"] == 1.0
+    save_run(tmp_path, rec, frame, scores, frame, scores)
+    for split in ("dev", "test"):
+        saved = pd.read_csv(tmp_path / f"n750_run1_{split}_scores.csv")
+        assert saved.pred.tolist() == ["NOT", "OFF"]

@@ -18,6 +18,7 @@ Each LLM uses eight examples and 742 calibration tweets.
 
 | System | Test macro-F1 | Runs |
 |---|---:|---:|
+| TF-IDF + logistic regression, 750 labels | 0.620 ± 0.012 | 10 |
 | BERTurk-750, 5-fold CV threshold | 0.761 ± 0.012 | 10 |
 | Gemma-2-9B, v2 few-shot | 0.771 ± 0.007 | 3 |
 | Qwen3-8B, v2 + system prompt | 0.718 ± 0.006 | 3 |
@@ -25,12 +26,16 @@ Each LLM uses eight examples and 742 calibration tweets.
 | Gemma-4-12B, v2 | 0.793 ± 0.017 | 3 |
 | Gemma-4-26B-A4B, v2 (NF4 expert packing) | 0.819 ± 0.009 | 3 |
 
+The post-hoc comparison with TF-IDF on the same ten subsets gave BERTurk a
++0.141 advantage (paired 95% interval +0.128 to +0.155).
+
 The pre-specified 0.02-gap rule **fails against Gemma-2-9B** (BERTurk − Gemma =
 −0.009; one-sided 95% lower bound −0.022) and **passes against Qwen3-8B**
 (BERTurk − Qwen = +0.044; lower +0.031). The formal answer is therefore **no**:
-BERTurk beats Qwen3-8B but not Gemma-2-9B. The extras also sit above BERTurk:
-Qwen3-14B 0.764, Gemma-4-12B 0.793 and the exploratory Gemma-4-26B-A4B
-0.819 (run with the NF4 MoE-expert packing hook).
+BERTurk beat Qwen3-8B. The comparison with Gemma-2-9B was inconclusive.
+In the exploratory comparisons, Qwen3-14B scored 0.764, Gemma-4-12B scored
+0.793 and Gemma-4-26B-A4B scored 0.819. Only the two Gemma-4 models had
+95% intervals for the test gap that excluded zero.
 
 On the three shared subsets BERTurk averages 0.7637. With all runs,
 resampling both runs and tweets gives 95% intervals of [+0.025, +0.062]
@@ -117,7 +122,7 @@ frozen and reported above.
   lr 2e-5 with 10% warm-up, class-weighted loss, 4 epochs or 400 updates
   (whichever is longer), no early stopping. Run *k* uses subset *k* and seed 42 + k.
   The 750-label threshold is chosen by 5-fold out-of-fold predictions inside
-  those 750 tweets; the learning-curve sizes keep P(OFF) ≥ 0.5.
+  those 750 tweets; the learning-curve sizes keep P(OFF) > 0.5.
 - **LLM arm:** 4-bit NF4 open decoders. Turkish instructions, 8 labelled examples
   (4 offensive, 4 not), answer options A/B. The model does not write a free
   answer: the archived v2 runs read `log P(A) − log P(B)` at the first answer
