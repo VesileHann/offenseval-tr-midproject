@@ -105,17 +105,17 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 ([Missed offenses],[217],[131],[106]),
 ([*Total*],[*350*],[*235*],[*143*])))
 #summary[BERTurk missed *86 fewer* offensive tweets and raised *29 fewer* false alarms than TF-IDF.]
-#source[We sampled 36 of BERTurk’s 235 errors at random (seed 42) and assigned one category per tweet.]
+#source[We sampled 36 of BERTurk’s 235 errors at random (seed 42). An AI assistant proposed one category per tweet (see A6).]
 #speaker-note[In the first development run, errors fell from 350 to 235. Both systems were wrong on 143 tweets. BERTurk caught 111 offenses the baseline missed and avoided 96 false alarms. It also missed 25 offenses the baseline caught and raised 67 new false alarms. Most of the net improvement came from catching offenses. We randomly sampled 36 BERTurk errors. Utku will show a few of them.]
 
 == Which tweets did BERTurk get wrong?
 #label[36 development errors · 20 false alarms and 16 missed offenses]
 #evidence(([Error and category],[Count],[Example excerpt],[English meaning]),(
 ([False alarm · politics or religion],[12],[“ne büyük rantlar dönmüşse”],[What huge profits…]),
-([False alarm · criticism],[5],[“cezalarını versin”],[Punish them]),
+([False alarm · criticism],[5],[“cezalarını versin”],[Let them pay for it]),
 ([False alarm · emotion or death],[3],[“sil göz yaşlarını”],[Wipe away your tears]),
 ([Miss · personal dig],[7],[“aynaya bir bakın”],[Look in the mirror]),
-([Miss · politics or identity],[5],[“Kürtçe diye bir dil yok”],[Kurdish doesn’t exist]),
+([Miss · politics or identity],[5],[“Kürtçe diye bir dil yok”],[There’s no such language as Kurdish]),
 ([Miss · explicit or masked abuse],[3],[“DENSIZ”],[Ill-mannered]),
 ([Miss · ambiguous story],[1],[“güneş göZlüğüm”],[My sunglasses])),widths:(1.4fr,.38fr,1.28fr,1.1fr),size:15pt)
 #source[TF-IDF shared 12 of the 16 misses and 7 of the 20 false alarms. Some tweets could fit more than one category.]
@@ -213,8 +213,8 @@ BERTurk met both criteria against Qwen alone. Calibrating Gemma raised its score
 == A2 · BERTurk first met both criteria at 6,000 labels
 #label[Development macro-F1 · Qwen3-14B and Gemma-4-12B each use 750 labels]
 #align(center)[#image("assets/learning.svg",width:92%)]
-#source[The horizontal axis uses a log scale. At 2,000 labels the gaps were +0.015 and +0.016. At 6,000 they reached +0.028 and +0.029, with positive lower bounds.]
-#speaker-note[BERTurk’s average was already higher at 2,000 labels. We first saw a gap of at least 0.02 and a positive lower bound against both models at 6,000. We did not test any intermediate budgets. Larger encoder runs used a fixed 0.5 threshold, while the 750-label encoder used cross-validation.]
+#source[The horizontal axis uses a log scale. At 2,000 labels the gaps were +0.015 and +0.016. At 6,000 they reached +0.028 and +0.029, with positive lower bounds. Against the exploratory Gemma-4-26B-A4B (0.825), BERTurk never met the rule, even with 30,000 labels (gap +0.007).]
+#speaker-note[BERTurk’s average was already higher at 2,000 labels. We first saw a gap of at least 0.02 and a positive lower bound against both models at 6,000. We did not test any intermediate budgets. The exploratory 26B model stayed out of reach: even with 30,000 labels BERTurk led it by only 0.007. Larger encoder runs used a fixed 0.5 threshold, while the 750-label encoder used cross-validation.]
 
 == A3 · Changes since the mid-project
 #entry[Question and data][We kept the original question, 750-label budget, data splits and two primary LLMs. We chose the methods before evaluating them on test.]
