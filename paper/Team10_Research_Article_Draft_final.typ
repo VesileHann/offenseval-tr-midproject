@@ -123,11 +123,11 @@
 
 == Fine-tuned encoder: BERTurk
 
-#text("We fine-tune BERTurk (dbmdz/bert-base-turkish-cased) [3] with a classification layer on top, using the Transformers library [22]. Tweets are cut to at most 128 subword tokens. Because only 19% of the tweets are offensive, an unweighted model would learn to favour the NOT class. We therefore weight the cross-entropy loss by class:")
+#text("We fine-tune BERTurk (dbmdz/bert-base-turkish-cased) [3] with a classification layer on top, using the Transformers library [22]. Tweets are cut to at most 128 subword tokens. Only 19% of the training tweets are labelled offensive. To reduce the influence of the majority class, we use class weights in the cross-entropy loss.")
 
-$ w_c = N/(2 N_c), quad L(theta) = -1/abs(cal(B)) sum_(i in cal(B)) w_(y_i) log p_theta (y_i | x_i) $ <eq:1>
+$ w_c = N/(2 N_c), quad L(theta) = -frac(sum_(i in cal(B)) w_(y_i) log p_theta (y_i | x_i), sum_(i in cal(B)) w_(y_i)) $ <eq:1>
 
-#text("Here N is the number of training tweets, ")$N_c$#text(" is the number of tweets in class c, ℬ is a mini-batch, and ")$p_theta (y | x)$#text(" is the probability that the model with parameters θ assigns to label y. With this weight, both classes contribute equally to the loss on average; for example, with 750 labels the offensive class receives about four times the weight of the non-offensive class.")
+#text("Here N is the number of training tweets, ")$N_c$#text(" is the number of tweets in class c, ℬ is a mini-batch, and ")$p_theta (y | x)$#text(" is the probability that the model with parameters θ assigns to label y. Both classes have equal total weight across the training set. With 750 labels, an offensive tweet receives about four times the weight of a non-offensive tweet.")
 
 #text("We use the AdamW optimiser with a learning rate of 2 × 10⁻⁵ and a weight decay of 0.01, a batch size of 16, and a learning rate that increases linearly during the first 10% of the updates and then decreases linearly to zero. Each run trains for 4 epochs or 400 updates, whichever is larger. With small budgets, 4 epochs would mean very few updates, so the minimum of 400 updates makes sure that the model is trained long enough. We do not use early stopping, so the development set is never used to choose a model. For the 750-label condition, the decision threshold is selected by 5-fold cross-validation inside the 750 training tweets: five models are trained on four folds each and score the held-out fold, and the threshold that maximises macro-F1 on these out-of-fold scores is used. The final model is then trained on all 750 tweets, so the threshold is chosen without the development or test labels. For the other budgets, where the threshold was not part of the pre-specified comparison, a tweet is predicted as OFF when P(OFF) ≥ 0.5. Run k uses subset k and seed 42 + k. None of the runs collapsed to predicting only one class.")
 
