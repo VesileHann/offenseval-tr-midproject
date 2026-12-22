@@ -161,7 +161,7 @@ BERTurk met both criteria against Qwen alone. Calibrating Gemma raised its score
 ([BERTurk],[6,000],[0.5],[3],[0.806 ± 0.004],[0.794 ± 0.002]),
 ([BERTurk],[30,000],[0.5],[3],[0.832 ± 0.003],[0.812 ± 0.003]),
 ([XLM-R-base],[750],[0.5],[10],[0.670 ± 0.025],[0.675 ± 0.018])),widths:(1fr,.65fr,.8fr,.5fr,1.22fr,1.22fr))
-#source[NVIDIA L4 · 128 tokens · batch 16 · AdamW, learning rate 0.00002, weight decay 0.01 · linear schedule, 10% warm-up · class-weighted cross-entropy · four epochs or 400 updates, whichever is longer.]
+#source[NVIDIA L4 · 128 tokens · batch 16 · AdamW, learning rate 0.00002, weight decay 0.01 · linear schedule, 10% warm-up · class-weighted cross-entropy · four epochs or 400 updates, whichever is longer. Training time: about 35 s per model at 750 labels (plus five CV fold models per run), about 11 min per run at 30,000; 2.4 L4-hours for all 46 final encoder models.]
 #speaker-note[Both 750-label BERTurk rows use the same ten trained models. We changed only the cutoff. Cross-validation set the cutoff for the main comparison. We later checked what a fixed cutoff of 0.5 would have done.]
 
 == A2 · Prompted models and answer scoring
@@ -228,7 +228,8 @@ BERTurk met both criteria against Qwen alone. Calibrating Gemma raised its score
 #entry[Label budgets][B. Pecher, I. Srba and M. Bielikova (2025). Comparing Specialised Small and General Large Language Models on Text Classification: 100 Labelled Samples to Achieve Break-Even Performance. #link("https://aclanthology.org/2025.emnlp-main.9/")[EMNLP 2025].]
 #entry[Turkish hate speech][H. K. Şeker, G. Uludoğan, P. Önal and A. Özgür (2025). HATECAT-TR: A Hate Speech Span Detection and Categorization Dataset for Turkish. #link("https://aclanthology.org/2025.findings-emnlp.1393/")[Findings of EMNLP 2025].]
 #entry[Encoder][S. Schweter (2020). BERTurk – BERT models for Turkish. #link("https://doi.org/10.5281/zenodo.3770924")[Zenodo, 10.5281/zenodo.3770924].]
-#speaker-note[Çöltekin describes the corpus and Schweter released BERTurk. Pecher and colleagues motivated the label-budget comparison. Şeker and colleagues studied how to locate hate speech within Turkish tweets.]
+#entry[Compared models][#text(size:15pt)[A. Conneau et al. (2020). Unsupervised Cross-lingual Representation Learning at Scale (XLM-R). #link("https://aclanthology.org/2020.acl-main.747/")[ACL 2020]. · Qwen Team (2025). Qwen3 Technical Report. #link("https://arxiv.org/abs/2505.09388")[arXiv:2505.09388]. · Gemma Team (2024). Gemma 2: Improving Open Language Models at a Practical Size. #link("https://arxiv.org/abs/2408.00118")[arXiv:2408.00118]. · Gemma Team (2026). Gemma 4 Technical Report. #link("https://arxiv.org/abs/2607.02770")[arXiv:2607.02770].]]
+#speaker-note[Çöltekin describes the corpus and Schweter released BERTurk. Pecher and colleagues motivated the label-budget comparison. Şeker and colleagues studied how to locate hate speech within Turkish tweets. The last entry lists the reports for XLM-R and the Qwen3, Gemma 2 and Gemma 4 models we compared.]
 
 == A5 · Reproducing the main table
 #label[#link("https://github.com/paysis/offenseval-tr-midproject")[github.com/paysis/offenseval-tr-midproject]]
