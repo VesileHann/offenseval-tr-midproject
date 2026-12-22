@@ -3,6 +3,18 @@
 Reviewed 21 December 2026 against the CSE 484 / 654 Final Project Presentation assignment.
 The [submission PDF](output/Team10_Final.pdf) contains 14 talk slides and 12 appendix pages. The numerical checks support the answer on slide 1. Both reproduction commands are listed below.
 
+## Audience review on 22 December 2026
+
+The follow-up review in [PR #13](https://github.com/paysis/offenseval-tr-midproject/pull/13) clarified the AI assistant’s role in proposing error categories on slide 12 and revised the English translations on slide 13. Slide 22 now explains why the exploratory Gemma-4-26B-A4B comparison never passed the decision rule. Even at 30,000 labels, BERTurk’s development lead was only 0.007.
+
+We then revised the examples for a classroom audience.
+
+- Slide 3 opens with an excerpt from development tweet 15953 about lost sunglasses. The offensive label applies to the full tweet. The speaker notes return to this ambiguous case on slide 13.
+- Slide 13 shortens the personal criticism and summarizes the political reference and direct insult. Quotation marks identify verbatim Turkish excerpts. The criticism row retains “Let them pay for it.”
+- The [paper](../paper/Team10_Research_Article_Draft_final_typst.pdf) reports the counts for implicit insults and masked profanity without repeating a dehumanizing comparison. The ethics section describes this choice.
+
+The sample, category counts and model results are unchanged. We rebuilt the 26-page presentation and 15-page paper, checked the revised slides in the PDF and a LibreOffice rendering of the PowerPoint, and matched all 26 PowerPoint notes to the Typst source. The rehearsal timings predate the revised examples.
+
 ## Assignment coverage
 
 | Requirement | Pages | Evidence |

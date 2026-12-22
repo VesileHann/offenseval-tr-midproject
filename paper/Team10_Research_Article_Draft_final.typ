@@ -602,7 +602,7 @@ $ op("AUC") = P(s^+ > s^-) + 0.5 P(s^+ = s^-) $ <eq:10>
   scope: "parent",
 )
 
-#text("Half of the audited false positives (15 of 30) are heated but not insulting statements about politics or religion (10) and sport (5). The baseline seems to react to conflict vocabulary and character patterns rather than to whether a person or group is insulted. Among the false negatives, the largest groups are insults without profanity (8 of 30), for example calling a group a “parasite species”, and swear words that are masked or abbreviated (5), which the n-gram features do not recognise. Finally, 9 of the 60 errors (15%) are wrong or genuinely ambiguous labels: 2 false positives and 7 false negatives. This sample cannot establish a performance ceiling. The analysis was carried out by a single annotator, so the counts should be seen as indicative.")
+#text("Half of the audited false positives (15 of 30) are heated but not insulting statements about politics or religion (10) and sport (5). The baseline seems to react to conflict vocabulary and character patterns rather than to whether a person or group is insulted. The baseline missed 8 implicit insults without profanity and 5 tweets with masked or abbreviated profanity. These were the two largest groups among the 30 false negatives. Finally, 9 of the 60 errors (15%) are wrong or genuinely ambiguous labels: 2 false positives and 7 false negatives. This sample cannot establish a performance ceiling. The analysis was carried out by a single annotator, so the counts should be seen as indicative.")
 
 == Do BERTurk and the LLMs make the same errors?
 
@@ -670,7 +670,7 @@ $ EE[abs(E_1 inter E_2)] = N dot abs(E_1)/N dot abs(E_2)/N = (abs(E_1) abs(E_2))
 
 #heading(level: 1, numbering: none)[Ethics Statement]
 
-#text("OffensEval-TR contains offensive language directed at individuals and groups. We do not redistribute the full corpus, and we keep quoted examples short. Automatic detection of offensive language makes two kinds of errors with real consequences. False positives can remove legitimate speech; in our audit of the TF-IDF baseline's errors, political criticism was the most frequent type of false positive. False negatives leave harmful content online. Systems like ours should therefore support human moderators rather than replace them, and they should be checked for bias before they are used. We used all LLMs under their licences: Qwen3 and Gemma 4 are released under the Apache 2.0 licence, and Gemma 2 under its own terms with gated access.")
+#text("OffensEval-TR contains offensive language directed at individuals and groups. We report error categories and counts without reproducing the insults or redistributing the full corpus. Automatic detection of offensive language makes two kinds of errors with real consequences. False positives can remove legitimate speech; in our audit of the TF-IDF baseline's errors, political criticism was the most frequent type of false positive. False negatives leave harmful content online. Systems like ours should therefore support human moderators rather than replace them, and they should be checked for bias before they are used. We used all LLMs under their licences: Qwen3 and Gemma 4 are released under the Apache 2.0 licence, and Gemma 2 under its own terms with gated access.")
 
 #heading(level: 1, numbering: none)[Reproducibility Statement]
 

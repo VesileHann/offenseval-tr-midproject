@@ -27,9 +27,9 @@
 ([Training pool],[30,000],[5,792],[Draw subsets]),
 ([Development],[1,756],[339],[Check methods]),
 ([#accent[Frozen test]],[3,528],[716],[Final comparison])))
-#example[“İnsanları yargılamadan önce aynaya bir bakın Allah aşkına 👍👍” \ “For goodness’ sake, look in the mirror before judging people.”]
-#source[Dev 26025 · Gold label: offensive. #link("https://coltekin.github.io/offensive-turkish/")[Annotations: CC BY 2.0]. Twitter/X terms apply to tweets. One tweet appears under different IDs in development and test. Training and test share no exact text.]
-#speaker-note[We used Turkish OffensEval tweets. The annotations have a Creative Commons attribution licence, and Twitter’s terms apply to the tweets. The official training set had 31,756 tweets. We held out 1,756 for development, keeping the class proportions the same with seed 42. We drew our subsets from the remaining thirty thousand tweets. We froze the methods on 8 December before testing on 3,528 tweets. Take a look at the phrase “aynaya bir bakın”. There’s no swear word, but the speaker is telling someone to look in the mirror before judging others. The annotators marked it offensive. One text appears in both development and test under different IDs. We found no exact text overlap between training and test. Utku will explain how we used the training pool.]
+#example[“600 tl lik güneş göZlüğüm minibüste kaldı ve ben şimdi nasıl uyucam ?” \ “I left my 600-lira sunglasses on the minibus. How will I sleep now?”]
+#source[Dev 15953 · Excerpt · Full tweet labelled offensive. #link("https://coltekin.github.io/offensive-turkish/")[Annotations: CC BY 2.0]. Twitter/X terms apply to tweets. One tweet appears under different IDs in development and test. Training and test share no exact text.]
+#speaker-note[We used Turkish OffensEval tweets. The annotations have a Creative Commons attribution licence, and Twitter’s terms apply to the tweets. The official training set had 31,756 tweets. We held out 1,756 for development, keeping the class proportions the same with seed 42. We drew our subsets from the remaining thirty thousand tweets. We froze the methods on 8 December before testing on 3,528 tweets. This is the start of a tweet about losing a pair of sunglasses. The full tweet carries an offensive label. We’ll come back to that label during the error analysis. One text appears in both development and test under different IDs. We found no exact text overlap between training and test. Utku will explain how we used the training pool.]
 
 == TF-IDF counts patterns. BERTurk uses context.
 #compare(metric([TF-IDF],[Baseline · logistic regression],[We weight word and character sequences with TF-IDF. A class-balanced logistic regression learns which ones predict offense.]),
@@ -110,16 +110,16 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 
 == Which tweets did BERTurk get wrong?
 #label[36 development errors · 20 false alarms and 16 missed offenses]
-#evidence(([Error and category],[Count],[Example excerpt],[English meaning]),(
+#evidence(([Error and category],[Count],[Turkish example],[English meaning]),(
 ([False alarm · politics or religion],[12],[“ne büyük rantlar dönmüşse”],[What huge profits…]),
 ([False alarm · criticism],[5],[“cezalarını versin”],[Let them pay for it]),
 ([False alarm · emotion or death],[3],[“sil göz yaşlarını”],[Wipe away your tears]),
-([Miss · personal dig],[7],[“aynaya bir bakın”],[Look in the mirror]),
-([Miss · politics or identity],[5],[“askerine esir düşen”],[Captured by his own soldiers]),
-([Miss · explicit or masked abuse],[3],[“DENSIZ”],[Ill-mannered]),
+([Miss · personal dig],[7],[“yargılamadan önce”],[Before judging]),
+([Miss · politics or identity],[5],[Bir atamaya şaşkınlık],[Surprise at an appointment]),
+([Miss · explicit or masked abuse],[3],[Hakaret içeren uyarı],[A warning with an insult]),
 ([Miss · ambiguous story],[1],[“güneş göZlüğüm”],[My sunglasses])),widths:(1.4fr,.38fr,1.28fr,1.1fr),size:15pt)
-#source[TF-IDF shared 12 of the 16 misses and 7 of the 20 false alarms. Some tweets could fit more than one category.]
-#speaker-note[Remember the tweet about looking in the mirror? TF-IDF caught it. BERTurk missed it. Seven of the 16 misses were personal digs like that one. Twelve of the 20 false alarms involved politics or religion. The model also flagged the emotional phrase “wipe away your tears”. The sunglasses story was harder to judge. The writer left a pair on a minibus and wondered if the driver was wearing them. The label says offensive, but it’s hard to tell where the insult is. A second reviewer might classify some cases differently.]
+#source[TF-IDF shared 12 of 16 misses and 7 of 20 false alarms. Turkish examples without quotation marks are summaries.]
+#speaker-note[Remember the sunglasses? The writer wondered whether the minibus driver was wearing them. The dataset marks the tweet as offensive. BERTurk missed it, but even after reading the full tweet, we found the label hard to interpret. The opposite happened with “wipe away your tears”. The writer was comforting someone, and BERTurk flagged it. Seven of the sixteen misses were personal digs. Twelve of the twenty false alarms involved politics or religion. These categories reflect one reading of each tweet.]
 
 == What would we do with 750 labels?
 #summary[*BERTurk didn’t beat both language models.* It beat TF-IDF and Qwen3-8B. The gap with Gemma-2-9B was too small to call.]

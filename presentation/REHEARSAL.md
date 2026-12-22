@@ -4,13 +4,13 @@ Present from [Team10_Final.pdf](output/Team10_Final.pdf). Start the clock on sli
 
 ## Suggested speaking order
 
-The times below are elapsed start times from the slowest synthetic run. Vesile presents the encoder comparison and Gürkan presents both prompting comparisons. The other assignments are suggestions. If you swap speakers, update the spoken handoffs on slides 3, 6, 9, 11 and 12.
+The times below come from the slowest synthetic run, before the examples on slides 3 and 13 were revised. Vesile presents the encoder comparison and Gürkan presents both prompting comparisons. The other assignments are suggestions. If you swap speakers, update the spoken handoffs on slides 3, 6, 9, 11 and 12.
 
 | Start | Slide | Speaker | Cue |
 |---|---|---|---|
 | 0:00 | 1 | Mert | Ask the question and give the negative result. |
 | 0:49 | 2 | Mert | Explain why accuracy can hide every missed offense. |
-| 1:38 | 3 | Mert | Show the mirror example and explain the frozen split. |
+| 1:38 | 3 | Mert | Show the sunglasses example and explain the frozen split. |
 | 3:10 | 4 | Utku | Compare classifiers trained on identical subsets. |
 | 3:55 | 5 | Utku | Account for all 750 labels on both sides. |
 | 4:42 | 6 | Utku | Explain both requirements for a win. |
@@ -20,14 +20,14 @@ The times below are elapsed start times from the slowest synthetic run. Vesile p
 | 8:41 | 10 | Gürkan | Explain why 178 changed predictions made little net difference. |
 | 9:54 | 11 | Gürkan | Show the effect of calibration on Gemma. |
 | 11:10 | 12 | Mert | Compare errors fixed with new errors introduced. |
-| 12:06 | 13 | Utku | Return to the mirror example and discuss a false alarm. |
+| 12:06 | 13 | Utku | Return to the sunglasses example and discuss a false alarm. |
 | 13:00 | 14 | Utku | Give the answer, limits and next experiment. |
 | 13:55 | End | All | Invite questions. Leave slide 14 visible. |
 
 ## If the clock runs late
 
 - If slide 8 starts after 7:15, save the interval endpoints for questions. Say “When we also resampled runs, the advantage over Qwen held. The Gemma comparison stayed inconclusive. We only had three prompt runs per model.”
-- If slide 12 starts after 12:00, give the totals. “BERTurk fixed 207 baseline errors and introduced 92. Most of the gain came from catching offenses. We sampled 36 mistakes at random. Utku will show two examples.” On slide 13, use the mirror and tears examples and skip the sunglasses story.
+- If slide 12 starts after 12:00, give the totals. “BERTurk fixed 207 baseline errors and introduced 92. Most of the gain came from catching offenses. We sampled 36 mistakes at random. Utku will show two examples.” On slide 13, contrast the sunglasses and tears examples and skip the category totals.
 - At 14:00, move to slide 14. “BERTurk beat the baseline and Qwen. The Gemma comparison was inconclusive. Calibration changed which model led. We tested one benchmark and only three prompt runs per model. Next we’d vary example order and subsets, test recent tweets and ask two reviewers to check disputed labels. Thank you. We welcome your questions.”
 
 ## Timing method
