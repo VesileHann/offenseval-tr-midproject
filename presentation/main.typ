@@ -109,8 +109,8 @@ metric([0.7775],[English instructions],[Three runs · SD 0.0073],red:true))
 ([FN · ambiguous story],[1],[“güneş göZlüğüm”],[My sunglasses])),widths:(1.4fr,.38fr,1.28fr,1.1fr),size:15pt)
 #source[TF-IDF shared 12 of 16 false negatives and 7 of 20 false positives. Unquoted Turkish examples are summaries.]
 
-== What would we do with 750 labels?
-#summary[*BERTurk outperformed TF-IDF and Qwen3-8B.* The comparison with Gemma-2-9B was inconclusive.]
+== Did BERTurk beat both LLMs with 750 labels?
+#summary[#accent[No.] BERTurk outperformed TF-IDF and Qwen3-8B. \ The comparison with Gemma-2-9B was inconclusive.]
 #entry[Practical choice][With 750 labels, we’d try both fine-tuning and a calibrated prompt. Using the default threshold would have put Gemma behind BERTurk.]
 #entry[Limits][We used one Turkish benchmark, one example order and three runs per LLM. We sampled errors from one BERTurk run.]
 #entry[Next experiment][We’d vary the example order and training subsets, repeat the test on recent tweets and ask two reviewers to check disputed labels.]

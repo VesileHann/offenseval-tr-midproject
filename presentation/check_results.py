@@ -51,13 +51,13 @@ for k in range(1, 11):
         print(pd.crosstab([paired.label, paired.lr], paired.pred))
         errors = paired[paired.pred != paired.label].sample(36, random_state=42)
         categories = {
-            "False alarm - politics or religion": "13788 34166 10988 33354 42396 44778 15628 32079 28125 20065 41296 32310",
-            "False alarm - criticism": "28211 25379 34327 35583 10763",
-            "False alarm - emotion or death": "36295 17311 22962",
-            "Miss - personal remark": "10583 26025 35653 26776 21056 31597 37022",
-            "Miss - politics or identity": "17993 45958 44183 10438 18840",
-            "Miss - explicit or masked abuse": "40904 11430 40415",
-            "Miss - ambiguous story": "15953",
+            "False positive · politics or religion": "13788 34166 10988 33354 42396 44778 15628 32079 28125 20065 41296 32310",
+            "False positive · criticism": "28211 25379 34327 35583 10763",
+            "False positive · emotion or death": "36295 17311 22962",
+            "False negative · personal remark": "10583 26025 35653 26776 21056 31597 37022",
+            "False negative · politics or identity": "17993 45958 44183 10438 18840",
+            "False negative · explicit or masked abuse": "40904 11430 40415",
+            "False negative · ambiguous story": "15953",
         }
         # Content judgments are fixed annotations, not inferred from model outputs.
         annotations = {i: name for name, ids in categories.items() for i in ids.split()}
@@ -69,9 +69,8 @@ for k in range(1, 11):
         np.testing.assert_array_equal(archived.label, errors.label)
         np.testing.assert_array_equal(archived.berturk_pred, errors.pred)
         np.testing.assert_array_equal(archived.berturk_score, errors.score)
-        assert (archived.category.to_numpy()
-                == errors.category.str.replace(" - ", " · ").to_numpy()).all()
-        assert (errors.category.str.startswith("Miss") == (errors.label == "OFF")).all()
+        np.testing.assert_array_equal(archived.category, errors.category)
+        assert (errors.category.str.startswith("False negative") == (errors.label == "OFF")).all()
         print(errors.groupby(["category", errors.lr != errors.label]).size().unstack(fill_value=0))
 
 

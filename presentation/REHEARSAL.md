@@ -20,15 +20,15 @@ The times below come from the slowest synthetic run, before the examples on slid
 | 8:41 | 10 | Gürkan | Explain why 178 changed predictions made little net difference. |
 | 9:54 | 11 | Gürkan | Show the effect of calibration on Gemma. |
 | 11:10 | 12 | Mert | Compare the errors BERTurk corrected with those it introduced. |
-| 12:06 | 13 | Utku | Return to the sunglasses example and discuss a false alarm. |
-| 13:00 | 14 | Utku | Give the answer, limits and next experiment. |
+| 12:06 | 13 | Utku | Return to the sunglasses example and discuss a false positive. |
+| 13:00 | 14 | Utku | Answer “No” and explain the limits and next experiment. |
 | 13:55 | End | All | Invite questions. Leave slide 14 visible. |
 
 ## If the clock runs late
 
 - If slide 8 starts after 7:15, save the interval endpoints for questions. Say “When we also resampled runs, the advantage over Qwen held. The Gemma comparison stayed inconclusive. We only had three prompt runs per model.”
 - If slide 12 starts after 12:00, give the totals. “BERTurk corrected 207 baseline errors and introduced 92 others. Most of the gain came from identifying more offensive tweets. We sampled 36 mistakes at random. Utku will show two examples.” On slide 13, contrast the sunglasses and tears examples and skip the category totals.
-- At 14:00, move to slide 14. “BERTurk outperformed the baseline and Qwen. The Gemma comparison was inconclusive. Calibration changed which model led. We tested one benchmark and only three prompt runs per model. Next we’d vary example order and subsets, test recent tweets and ask two reviewers to check disputed labels. Thank you. We welcome your questions.”
+- At 14:00, move to slide 14. “No. BERTurk outperformed the baseline and Qwen. The Gemma comparison was inconclusive. Calibration changed which model led. We tested one benchmark and only three prompt runs per model. Next we’d vary example order and subsets, test recent tweets and ask two reviewers to check disputed labels. Thank you. We welcome your questions.”
 
 ## Timing method
 
