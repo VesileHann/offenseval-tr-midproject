@@ -7,8 +7,10 @@
 [Submission PDF](output/Team10_Final.pdf) · [PowerPoint](output/OffensEval-TR.pptx) · [Revised paper](../paper/Team10_Research_Article_Draft_final_typst.pdf)
 
 Present pages 1–14 and stop for questions. Pages 15–26 are the graded appendix.
-The [rehearsal guide](REHEARSAL.md) gives suggested speakers, start times and
-shorter cues. The slowest synthetic read-through took 13:55 including handoffs.
+Use the [December 31 guide](PRESENTATION_GUIDE.md) for the final speaker order,
+scripts and handoffs. Reading every line takes about 18–19 minutes. Rehearse a
+shorter version to meet the 15-minute limit. The [earlier rehearsal](REHEARSAL.md)
+used different scripts and timings.
 Reserve three minutes after the talk for questions.
 
 Run `uv run python presentation/check_results.py` from the repository root

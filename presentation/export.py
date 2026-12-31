@@ -15,7 +15,7 @@ def load_speaker_notes():
     for page, block in blocks:
         match = re.search(r"\*\*Speaker notes:\*\*\n((?:>.*\n?)+)", block)
         assert match, f"missing speaker notes for page {page}"
-        notes[int(page)] = " ".join(
+        notes[int(page)] = "\n".join(
             line.removeprefix("> ").rstrip() for line in match.group(1).splitlines() if line.strip()
         )
     assert sorted(notes) == list(range(1, 15)), notes.keys()
