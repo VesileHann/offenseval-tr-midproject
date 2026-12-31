@@ -14,6 +14,12 @@ Each LLM uses eight examples and 742 calibration tweets.
 
 [Final presentation (PDF)](presentation/output/Team10_Final.pdf) · [PowerPoint](presentation/output/OffensEval-TR.pptx)
 
+## Presentation demo
+
+[Run the live forum](demo/README.md) to classify Turkish comments with TF-IDF,
+BERTurk and local Ollama models. The demo keeps live predictions separate from
+the frozen test results.
+
 ## Frozen-test method results
 
 | System | Test macro-F1 | Runs |
