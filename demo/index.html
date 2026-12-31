@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Team J</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:," />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#5950dd" />
+            <path d="M10 13q0-3 4-3h13q4 0 4 4v9q0 4-4 4h-9l-7 5v-7q-1-1-1-3z" fill="white" />
+            <path
+              stroke="#5950dd"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              d="M15 19h.2m5 0h.2m5 0h.2"
+            /></svg
+          >Team J
+        </div>
+        <nav>
+          <button id="forumTab" class="active"><i data-icon="forum"></i>Live forum</button
+          ><button id="resultsTab"><i data-icon="chart"></i>Test results</button>
+        </nav>
+        <div class="row tools">
+          <span id="status">Connecting</span
+          ><button id="full" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+            <i data-icon="full"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="forum">
+        <div class="hero">
+          <div class="eyebrow"><i data-icon="pin"></i>Discussion topic</div>
+          <h1 lang="tr">İstanbul’da yaşam</h1>
+          <p lang="tr">Sizce İstanbul’da yaşamanın en güzel ve en zor yanı ne?</p>
+        </div>
+        <div class="columns">
+          <div>
+            <form class="panel" id="compose">
+              <div class="row author">
+                <b class="avatar" id="mine">G</b
+                ><label
+                  ><input
+                    aria-label="Display name"
+                    maxlength="32"
+                    placeholder="Guest"
+                    id="username"
+                    autocomplete="off" /><i data-icon="edit"></i
+                ></label>
+              </div>
+              <textarea
+                id="message"
+                lang="tr"
+                placeholder="Write a comment in Turkish…"
+                maxlength="500"
+                aria-label="Comment in Turkish"
+                required
+              ></textarea>
+              <div class="row actions">
+                <button type="button" id="example"><i data-icon="spark"></i>Try an example</button
+                ><small id="length">0 / 500</small
+                ><button class="primary" id="send"><i data-icon="send"></i>Post comment</button>
+              </div>
+              <div id="error" role="alert"></div>
+            </form>
+            <div class="row heading">
+              <h2>Comments <span id="count">0</span></h2>
+              <button id="sort">Newest first <i data-icon="sort"></i></button>
+            </div>
+            <div id="posts"></div>
+          </div>
+          <aside>
+            <section class="panel">
+              <h2><i data-icon="layers"></i>Active models</h2>
+              <div id="models"></div>
+              <div id="selector" hidden>
+                <div class="llm-buttons" role="group" aria-label="Select Ollama model">
+                  <button data-llm="qwen" aria-pressed="false">Qwen3 8B</button>
+                  <button data-llm="gemma" aria-pressed="false">Gemma 2 9B</button>
+                </div>
+              </div>
+              <p class="note" id="modelNote" role="status"></p>
+              <p id="switchError" role="alert"></p>
+            </section>
+            <section class="panel legend">
+              <h2><i data-icon="tag"></i>Prediction key</h2>
+              <div><span class="badge NOT">NOT</span>Not offensive</div>
+              <div><span class="badge OFF">OFF</span>Offensive</div>
+              <p class="note">One OFF prediction marks a comment as pending review.</p>
+            </section>
+            <button id="about"><i data-icon="info"></i>How classification works</button>
+          </aside>
+        </div>
+      </section>
+      <section id="results" hidden>
+        <h1>Frozen test results</h1>
+        <p>3,528 Turkish tweets · 716 offensive · 750 labels per run</p>
+        <div class="panel">
+          <h2>Mean macro-F1 ± standard deviation</h2>
+          <div id="bars"></div>
+        </div>
+        <h2>Did BERTurk beat both LLMs?</h2>
+        <p>BERTurk beat Qwen3 8B. The comparison with Gemma 2 9B was inconclusive.</p>
+        <p>
+          The project required a lead of at least 0.020 and a positive one-sided 95% lower bound
+          against each model. These results use the original calibrated predictions. Forum posts
+          never enter the evaluation.
+        </p>
+      </section>
+      <footer>OffensEval-TR &nbsp; · &nbsp; Team 10 &nbsp; · &nbsp; CSE 484 / 654</footer>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <h2>How classification works</h2>
+      <p>
+        TF-IDF and BERTurk use the same first 750 training tweets. TF-IDF combines word and
+        character features with logistic regression. BERTurk is a new fine-tuning run using the
+        project’s training code and a 0.5 cutoff.
+      </p>
+      <p>
+        Gemma and Qwen run locally through Ollama. They see eight examples from that subset and
+        choose A or B. This demo uses generated choices. The paper instead calibrated thresholds on
+        742 additional tweets.
+      </p>
+      <p>
+        Click a comment’s predictions for timing and score details. Labels are estimates and can be
+        wrong.
+      </p>
+      <p>
+        Anyone connected can see posts. The server keeps up to 100 comments in memory until restart.
+      </p>
+    </dialog>
+    <dialog id="explainDialog" aria-labelledby="wordHeading">
+      <button aria-label="Close explanation" class="dismiss">×</button>
+      <h2 id="wordHeading">BERTurk · Word impact</h2>
+      <div id="wordPanel"></div>
+    </dialog>
+  </body>
+</html>
