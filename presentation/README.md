@@ -4,7 +4,7 @@
 
 [Presentation preparation guide](PRESENTATION_GUIDE.md)
 
-[Submission PDF](output/Team10_Final.pdf) · [PowerPoint](output/OffensEval-TR.pptx) · [Revised paper](../paper/Team10_Research_Article_Draft_final_typst.pdf)
+[Submission PDF](output/Team10_Final.pdf) · [PowerPoint](output/OffensEval-TR.pptx) · [Final paper](../paper/ieee-access/Team10_IEEE_Access.pdf)
 
 Present pages 1–14 and stop for questions. Pages 15–26 are the graded appendix.
 Use the [December 31 guide](PRESENTATION_GUIDE.md) for the final speaker order,

@@ -1,8 +1,7 @@
 # Accessibility
 
 - Archived mid-project deck: `paper/Team10_MidProject.html`, self-contained,
-  keyboard operable. The final report is `paper/ieee-access/Team10_IEEE_Access.pdf`;
-  the revised article is the Typst PDF in `paper/`.
+  keyboard operable. The final report is `paper/ieee-access/Team10_IEEE_Access.pdf`.
 - Controls: arrows/space, Home/End, `F` full screen, `D` theme, `P` presenter.
 - Semantic headings, tables, chart alt text, `aria-live` slide announcements, visible focus.
 - Supports `prefers-reduced-motion` and `prefers-color-scheme`.

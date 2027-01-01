@@ -10,7 +10,7 @@ We compare BERTurk and open LLMs with 750 labels per run. The first three
 training subsets are shared. BERTurk uses seven more subsets in its ten-run mean.
 Each LLM uses eight examples and 742 calibration tweets.
 
-[Final report, IEEE Access format (PDF)](paper/ieee-access/Team10_IEEE_Access.pdf) · [LaTeX source](paper/ieee-access/) · [Revised article](paper/Team10_Research_Article_Draft_final_typst.pdf) · [Methods](docs/METHOD.md) · [Reproduction](docs/REPRODUCIBILITY.md)
+[Final report, IEEE Access format (PDF)](paper/ieee-access/Team10_IEEE_Access.pdf) · [LaTeX source](paper/ieee-access/) · [Methods](docs/METHOD.md) · [Reproduction](docs/REPRODUCIBILITY.md)
 
 [Final presentation (PDF)](presentation/output/Team10_Final.pdf) · [PowerPoint](presentation/output/OffensEval-TR.pptx)
 
@@ -202,8 +202,7 @@ results/
   timing_berturk.json     BERTurk inference speed on the dev set
 docs/                     method, results, error analysis, result schema,
                           reproducibility, Project Card, team, accessibility
-paper/                    final IEEE Access report (LaTeX/PDF), revised article
-                          (Typst/PDF), figures and archived drafts
+paper/                    final IEEE Access report (LaTeX/PDF), figures and mid-project deck
 tests/                    CPU-only unit tests
 ```
 

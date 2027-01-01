@@ -22,14 +22,13 @@ uv pip install -e ".[dev]"
 bash scripts/reproduce.sh verify   # compare both archived summaries byte for byte
 bash scripts/reproduce.sh cpu      # isolated CPU pipeline under runs/
 .venv/bin/python scripts/paper_analysis.py
-.venv/bin/python scripts/paper_tables.py
 uv run --no-sync --with matplotlib python scripts/paper_figures.py
 ```
 
 The verification mode validates IDs, predictions, finite scores, thresholds,
 model identity, scoring version and complete run sets before comparing summaries.
 The secondary analysis uses 10,000 bootstrap draws with seed 42 and 500 stratified
-calibration draws per run and size with seed 42 + k. Table IV intervals resample
+calibration draws per run and size with seed 42 + k. Two-level bootstrap intervals resample
 runs independently within each system and share tweet draws. Training subsets
 overlap for runs 1–3. The shared-subset check is descriptive.
 

@@ -11,9 +11,9 @@ We then revised the examples for a classroom audience.
 
 - Slide 3 opens with an excerpt from development tweet 15953 about lost sunglasses. The offensive label applies to the full tweet. Slide 13 returns to this ambiguous case in the error analysis.
 - Slide 13 shortens the personal criticism and summarizes the political reference and direct insult. Quotation marks identify verbatim Turkish excerpts. The criticism row retains “Let them pay for it.”
-- The [paper](../paper/Team10_Research_Article_Draft_final_typst.pdf) reports the counts for implicit insults and masked profanity without repeating a dehumanizing comparison. The ethics section describes this choice.
+- The [paper](../paper/ieee-access/Team10_IEEE_Access.pdf) reports the error counts and paraphrases insults in the examples.
 
-The sample, category counts and model results are unchanged. We rebuilt the 26-page presentation and 15-page paper, checked the revised slides in the PDF and a LibreOffice rendering of the PowerPoint, and added speaker notes to pages 1–14 of the PowerPoint. Appendix A6 retains the required tool disclosure. The rehearsal timings predate the revised examples.
+The sample, category counts and model results are unchanged. We rebuilt the 26-page presentation, checked the revised slides in the PDF and a LibreOffice rendering of the PowerPoint, and added speaker notes to pages 1–14 of the PowerPoint. Appendix A6 retains the required tool disclosure. The rehearsal timings predate the revised examples.
 
 ## Assignment coverage
 
