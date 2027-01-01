@@ -104,7 +104,7 @@ Only about one tweet in five is offensive, so always predicting NOT gives 79.7\%
 \begin{equation}
 s(x) = \log P(A \mid p, x) - \log P(B \mid p, x),
 \end{equation}
-summing the bare and space-prefixed letter tokens and computing the option logits in 32-bit precision. The tweet is predicted OFF if $s(x) > \tau$. The threshold $\tau^*$ maximises macro-F1 on the 742 calibration tweets of the same run, searched over the midpoints between sorted calibration scores; $\tau=0$ is the default, uncalibrated choice.
+summing the bare and space-prefixed letter tokens, computing the option logits in 32-bit precision and reading them at the first answer position; we call this single-position scorer v2. In a multi-token variant (v3, Ablation C), when the A/B option mass at that position is below 0.5 and the top token is not A or B, we append the model's greedy token and score the first position that reaches the mass threshold or whose top token is A or B, up to eight tokens. The tweet is predicted OFF if $s(x) > \tau$. The threshold $\tau^*$ maximises macro-F1 on the 742 calibration tweets of the same run, searched over the midpoints between sorted calibration scores; $\tau=0$ is the default, uncalibrated choice.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -118,7 +118,7 @@ summing the bare and space-prefixed letter tokens and computing the option logit
 \end{equation}
 that is, a gain of at least two macro-F1 points and a positive one-sided 95\% lower bound. It had to pass against both Qwen3-8B and Gemma-2-9B. As a robustness check we also report a two-level bootstrap that resamples runs within each system as well as tweets.
 
-\textbf{Timeline.} The proposal fixed the question, the two LLMs and the rule; on 11 November 2026 the first development runs were made and the rule was restricted to the two pre-specified LLMs. Development diagnostics then revealed a scoring artefact (Gemma-2-9B at 0.500 development macro-F1 because the answer letters were read at the wrong position); the corrected scoring and the Qwen3 system message were adopted before the methods were frozen on 8 December 2026. Only the TF-IDF baseline had been scored on test before the freeze; each method was then scored on test once.
+\textbf{Timeline.} The proposal fixed the question, the two LLMs and the rule; on 11 November 2026 the first development runs were made and the rule was restricted to the two pre-specified LLMs. Development diagnostics then revealed a scoring artefact (Gemma-2-9B at 0.500 development macro-F1 because the answer letters were read at the wrong position); the corrected scoring and the Qwen3 system message were adopted before the methods were frozen on 8 December 2026. Only the TF-IDF baseline had been scored on test before the freeze; each method was then scored on test once. The multi-token scoring ablation (Ablation C) was run after the freeze as a robustness check and left the pre-specified test decisions unchanged.
 
 \textbf{Hyperparameters and compute.} Table~\ref{tab:hyper} lists the settings. The twelve LLM calibration and development passes took 7.70 GPU-hours on NVIDIA T4 GPUs (0.55 L4-hours for the 26B model); the 46 final encoder models took 2.4 L4-hours (about 35 s per 750-label model). TF-IDF runs on a CPU in about a second at 750 labels. BERTurk scores about 1,484 tweets/s on an L4, the LLMs 0.7--1.7 tweets/s on a T4.
 
@@ -181,7 +181,7 @@ Gemma-4-26B-A4B & 8+742 & 0.819 $\pm$ 0.009 & $-$0.057 [$-$0.069] \\
 \label{fig:curve}
 \end{figure}
 
-\textbf{Ablations.} Table~\ref{tab:ablation} summarises the three checks. \emph{Ablation A (encoder):} with the same ten subsets, schedule and a 0.5 threshold, BERTurk beats multilingual XLM-R-base \cite{conneau2020xlmr} by 0.097 development macro-F1 (paired 95\% interval $[+0.080, +0.116]$), mostly through the offensive class (OFF F1 0.617 vs.\ 0.458); on test XLM-R scores 0.675 $\pm$ 0.018. The two checkpoints also differ in vocabulary and pretraining data, so the gain cannot be attributed to Turkish pretraining alone (C4 supported). \emph{Ablation B (instruction language):} rerunning Gemma-2-9B on one GPU with only the instruction and example header translated to English gives 0.7775 against 0.7764 for Turkish; English fixes 98 and introduces 80 of 5,268 run--tweet decisions, and the interval includes zero (C5 not supported). \emph{Calibration:} applying $\tau=0$ instead of $\tau^*$ to the saved test scores, calibration adds 0.064 for Gemma-2-9B, 0.019 for Qwen3-8B and 0.008 for Gemma-4-12B, and nothing for Qwen3-14B and Gemma-4-26B-A4B. Without calibration Gemma-2-9B (0.706) would fall clearly below BERTurk, so calibration decides the Gemma comparison (C3 supported). This check is post hoc and leaves the pre-specified result unchanged. Fig.~\ref{fig:scores} shows why: for all three models the offensive tweets are shifted towards higher scores, but the best boundary lies far from $\tau=0$ for Qwen3-14B and Gemma-4-12B, and in opposite directions.
+\textbf{Ablations.} Table~\ref{tab:ablation} summarises Ablations A and B and the calibration check, and Table~\ref{tab:v3} gives the multi-token scoring check. \emph{Ablation A (encoder):} with the same ten subsets, schedule and a 0.5 threshold, BERTurk beats multilingual XLM-R-base \cite{conneau2020xlmr} by 0.097 development macro-F1 (paired 95\% interval $[+0.080, +0.116]$), mostly through the offensive class (OFF F1 0.617 vs.\ 0.458); on test XLM-R scores 0.675 $\pm$ 0.018. The two checkpoints also differ in vocabulary and pretraining data, so the gain cannot be attributed to Turkish pretraining alone (C4 supported). \emph{Ablation B (instruction language):} rerunning Gemma-2-9B on one GPU with only the instruction and example header translated to English gives 0.7775 against 0.7764 for Turkish; English fixes 98 and introduces 80 of 5,268 run--tweet decisions, and the interval includes zero (C5 not supported). \emph{Ablation C (multi-token scoring):} we reran the three few-shot runs of the four LLMs and the exploratory 26B model with the v3 scorer, recalibrating the threshold on the same 742 tweets for each run. On Qwen3-8B, Qwen3-14B, Gemma-4-12B and Gemma-4-26B-A4B every development and test tweet is answered at the first position; Gemma-2-9B needs a later position on at most 24 of 1,756 development tweets (run 3), and the 26B scores and predictions are identical to v2. Test macro-F1 changes by at most 0.004 (Table~\ref{tab:v3}), and the decision rule gives the same verdicts: BERTurk passes only against Qwen3-8B (gap +0.043, lower bound +0.030) and fails against Gemma-2-9B ($-0.008$, $-0.021$), Qwen3-14B ($-0.003$, $-0.016$) and Gemma-4-12B ($-0.035$, $-0.047$). For the four original models v2 ran on T4/FP16 and v3 on L4/BF16 with some different batch sizes, and test predictions changed on 121, 54 and 110 of 10,584 run--tweet pairs for Qwen3-8B, Qwen3-14B and Gemma-4-12B even though no later position was used, so the small differences cannot be attributed to prefix search alone. \emph{Calibration:} applying $\tau=0$ instead of $\tau^*$ to the saved test scores, calibration adds 0.064 for Gemma-2-9B, 0.019 for Qwen3-8B and 0.008 for Gemma-4-12B, and changes Qwen3-14B and Gemma-4-26B-A4B by $-0.001$ and $-0.002$, both with intervals that include zero. Without calibration Gemma-2-9B (0.706) would fall clearly below BERTurk, so calibration decides the Gemma comparison (C3 supported). This check is post hoc and leaves the pre-specified result unchanged. Fig.~\ref{fig:scores} shows why: for all three models the offensive tweets are shifted towards higher scores, but the best boundary lies far from $\tau=0$ for Qwen3-14B and Gemma-4-12B, and in opposite directions.
 
 \begin{figure*}[t]
 \centering
@@ -210,6 +210,26 @@ Qwen3-14B & 0.765 $\rightarrow$ 0.764 & $-$0.001 [$-$0.009, +0.006] \\
 Gemma-4-12B & 0.785 $\rightarrow$ 0.793 & +0.008 [+0.002, +0.014] \\
 Gemma-4-26B-A4B & 0.820 $\rightarrow$ 0.819 & $-$0.002 [$-$0.006, +0.003] \\
 \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Single-Position (v2) and Multi-Token (v3) Scoring}
+\label{tab:v3}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lcccc}
+\toprule
+System & v2 dev & v3 dev & v2 test & v3 test \\
+\midrule
+Gemma-2-9B & 0.777 $\pm$ 0.005 & 0.776 $\pm$ 0.004 & 0.771 $\pm$ 0.007 & 0.770 $\pm$ 0.005 \\
+Qwen3-8B & 0.724 $\pm$ 0.007 & 0.725 $\pm$ 0.007 & 0.718 $\pm$ 0.006 & 0.719 $\pm$ 0.005 \\
+Qwen3-14B & 0.778 $\pm$ 0.006 & 0.778 $\pm$ 0.007 & 0.764 $\pm$ 0.007 & 0.764 $\pm$ 0.006 \\
+Gemma-4-12B & 0.777 $\pm$ 0.012 & 0.774 $\pm$ 0.014 & 0.793 $\pm$ 0.017 & 0.796 $\pm$ 0.018 \\
+Gemma-4-26B-A4B & 0.825 $\pm$ 0.008 & 0.825 $\pm$ 0.008 & 0.819 $\pm$ 0.009 & 0.819 $\pm$ 0.009 \\
+\bottomrule
+\multicolumn{5}{p{0.93\columnwidth}}{\scriptsize Macro-F1 mean $\pm$ SD over three runs. v2 is the primary single-position scorer; v3 is the post hoc multi-token check. The threshold is calibrated separately for each run under the scoring version used.}
 \end{tabular}
 \end{table}
 
@@ -258,7 +278,7 @@ Three patterns stand out. First, most false positives (12 of 20) are heated but 
 \label{sec:conclusion}
 With 750 labels per run, fine-tuned BERTurk did not outperform both calibrated LLMs: it beat TF-IDF and Qwen3-8B, but the comparison with Gemma-2-9B was inconclusive. Calibration with the 742 held-out labels was what moved Gemma-2-9B ahead of BERTurk, and the newer 12--26B models scored higher still. In practice, a team with a few hundred labels should evaluate both a fine-tuned encoder and a calibrated prompt, and should always calibrate or at least report a threshold-free measure; with several thousand labels, fine-tuning overtook the 12--14B models on development.
 
-\textbf{Limitations.} We study one binary Turkish task and one dataset. Each LLM has only three runs, and each run changes the label subset, the prompt examples and the threshold together. We used one prompt in one example order, and Qwen3 received a system message that Gemma did not. The scoring correction and the Qwen3 system message were adopted after inspecting development outputs, so development results are not fully independent of these choices; RQ1 is decided on test. The break-even analysis uses development data and several tests without multiple-comparison correction. The error categories come from one run and one reading, and a generation check on 100 test tweets found no verbatim copies but cannot rule out pretraining exposure. Next, we would vary the example order and subsets, test on recent tweets, combine the two approaches and have two reviewers re-label disputed tweets.
+\textbf{Limitations.} We study one binary Turkish task and one dataset. Each LLM has only three runs, and each run changes the label subset, the prompt examples and the threshold together. We used one prompt in one example order, and Qwen3 received a system message that Gemma did not. The scoring correction and the Qwen3 system message were adopted after inspecting development outputs, so development results are not fully independent of these choices; RQ1 is decided on test. The break-even analysis uses development data and several tests without multiple-comparison correction. The multi-token scoring check is post hoc and ran on different GPUs and precision than the primary LLM runs. The error categories come from one run and one reading, and a generation check on 100 test tweets found no verbatim copies but cannot rule out pretraining exposure. Next, we would vary the example order and subsets, test on recent tweets, combine the two approaches and have two reviewers re-label disputed tweets.
 
 \textbf{Code and data availability.} Code, splits, label subsets, saved predictions and the command that reproduces Table~\ref{tab:main} are at \url{https://github.com/paysis/offenseval-tr-midproject}.
 

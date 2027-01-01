@@ -1,13 +1,14 @@
 # Team 10 paper — IEEE Access format
 
 Files: `main.tex` (paper), `references.bib` (IEEE-style references), `fig1.pdf`, `fig2.pdf`.
+The directory also contains the official IEEE Access template files (`ieeeaccess.cls`, `IEEEtran.cls`, `IEEEtran.bst`, `spotcolor.sty`, fonts and logos) so the paper builds offline; `Team10_IEEE_Access.pdf` is the built final report.
 
 ## Build in Overleaf with the official template
 
 1. In Overleaf, open **New Project → Templates** and search for **"IEEE Access LaTeX template"** (the template IEEE links from its Author Center). Create a project from it.
 2. Upload `main.tex`, `references.bib`, `fig1.pdf` and `fig2.pdf` into that project. Replace the template's example `.tex` with our `main.tex` (or set `main.tex` as the main document).
 3. Keep the template's own files (`ieeeaccess.cls`, `spotcolor.sty`, logo files, `IEEEtran.bst`); `main.tex` uses them.
-4. Compile with pdfLaTeX (BibTeX runs automatically).
+4. Compile with pdfLaTeX (Overleaf runs BibTeX automatically). Locally, run `latexmk -pdf main.tex` from this directory; the included template files are used.
 
 If the template version you get has a different name for a macro (for example `keywords` vs `IEEEkeywords`), keep the template's name.
 

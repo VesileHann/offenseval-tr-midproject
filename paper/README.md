@@ -1,9 +1,13 @@
 # Paper and project files
 
-- `Team10_Research_Article_Draft_final.typ`: **final article**, Typst source using
+- `ieee-access/`: **final report** in the IEEE Access format requested by the
+  instructor: LaTeX source `main.tex`, `references.bib`, the official template
+  files and the built `Team10_IEEE_Access.pdf`; see
+  [`ieee-access/README.md`](ieee-access/README.md).
+- `Team10_Research_Article_Draft_final.typ`: revised article, Typst source using
   the IEEE two-column template (`@preview/charged-ieee`).
-- `Team10_Research_Article_Draft_final_typst.pdf`: **final article PDF** built from
-  the Typst source. This is the revised version.
+- `Team10_Research_Article_Draft_final_typst.pdf`: revised article PDF built from
+  the Typst source.
 - `archive/Team10_Research_Article_Draft_final.docx` / `archive/Team10_Research_Article_Draft_final.pdf`:
   earlier Word draft and its PDF, kept for the record; where they differ from
   the Typst PDF, the Typst PDF is authoritative.
@@ -21,6 +25,12 @@ typst compile Team10_Research_Article_Draft_final.typ Team10_Research_Article_Dr
 ```
 
 The template uses TeX Gyre Termes and TeX Gyre Termes Math. On Ubuntu, install them with `sudo apt install tex-gyre`.
+
+Rebuild the IEEE Access final report (from this directory, with `latexmk` and TeX Live):
+
+```bash
+cd ieee-access && latexmk -pdf main.tex
+```
 
 The archived mid-project deck is a self-contained fixed-stage HTML file (works
 offline after fonts cache); the PDF is its print rendering.

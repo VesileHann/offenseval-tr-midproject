@@ -3,14 +3,14 @@
 Team 10 · CSE 484 / CSE 654 Natural Language Processing · Fall 2026
 
 This repository contains the code, fixed data splits, frozen-test predictions,
-error audit, reproduction scripts and final paper for our project on Turkish
+error audit, reproduction scripts and final report for our project on Turkish
 offensive language identification.
 
 We compare BERTurk and open LLMs with 750 labels per run. The first three
 training subsets are shared. BERTurk uses seven more subsets in its ten-run mean.
 Each LLM uses eight examples and 742 calibration tweets.
 
-[Final paper, IEEE Access format (LaTeX)](paper/ieee-access/) · [Revised article](paper/Team10_Research_Article_Draft_final_typst.pdf) · [Methods](docs/METHOD.md) · [Reproduction](docs/REPRODUCIBILITY.md)
+[Final report, IEEE Access format (PDF)](paper/ieee-access/Team10_IEEE_Access.pdf) · [LaTeX source](paper/ieee-access/) · [Revised article](paper/Team10_Research_Article_Draft_final_typst.pdf) · [Methods](docs/METHOD.md) · [Reproduction](docs/REPRODUCIBILITY.md)
 
 [Final presentation (PDF)](presentation/output/Team10_Final.pdf) · [PowerPoint](presentation/output/OffensEval-TR.pptx)
 
@@ -202,7 +202,8 @@ results/
   timing_berturk.json     BERTurk inference speed on the dev set
 docs/                     method, results, error analysis, result schema,
                           reproducibility, Project Card, team, accessibility
-paper/                    revised article (Typst/PDF), figures and archived drafts
+paper/                    final IEEE Access report (LaTeX/PDF), revised article
+                          (Typst/PDF), figures and archived drafts
 tests/                    CPU-only unit tests
 ```
 
@@ -214,13 +215,14 @@ uv pip install -e ".[dev]"
 uv run python scripts/main_table.py
 ```
 
-`main_table.py` re-scores the archived frozen-test predictions of every system
-(it downloads the official OffensEval-TR zip and checks its SHA-256), checks
-the recomputed summary against `results/test_summary.json`, and prints the
-paper's main table: test macro-F1 mean ± SD, the gap to BERTurk-750 and the
-one-sided 95% paired-bootstrap lower bound. It needs no GPU and trains no model.
-Retraining the neural systems from scratch needs a GPU; see the LLM and
-fine-tuning sections below.
+`main_table.py` re-scores the archived frozen-test predictions of the encoder
+and LLM systems (it downloads the official OffensEval-TR zip and checks its
+SHA-256), checks the recomputed summary against `results/test_summary.json`
+(floats within 1e-9), recomputes the 750-label TF-IDF baseline on the same ten
+subsets, and prints the paper's main table: test macro-F1 mean ± SD, the gap to
+BERTurk-750 and the one-sided 95% paired-bootstrap lower bound. It needs no GPU
+and trains no neural model. Retraining the neural systems from scratch needs a
+GPU; see the LLM and fine-tuning sections below.
 
 ### Library versions
 
@@ -239,10 +241,11 @@ fine-tuning sections below.
 | What | Seed |
 |---|---|
 | Train / dev split (stratified, 1,756 dev tweets) | 42 |
-| Label subset *k* of each size, BERTurk / XLM-R run *k* | 42 + k (k = 1…10) |
+| Label subset *k* and run *k* (BERTurk; XLM-R at 750) | 42 + k (10 runs at 250, 750 and 2,000 labels, 3 at 6,000; 30,000 uses the full training pool) |
 | LLM prompt examples, run *k* | 42 + 100k for the offensive examples, 43 + 100k for the non-offensive ones |
 | BERTurk 5-fold CV threshold, run *k* | fold split seed 42 + k |
-| Paired bootstrap (10,000 resamples), error-sample draw, calibration-size draws | 42 |
+| Paired bootstrap (10,000 resamples), error-sample draw | 42 |
+| Calibration-size draws (per run *k* and size) | 42 + k |
 
 ## Quickstart
 
