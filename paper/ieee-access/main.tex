@@ -8,6 +8,7 @@
 \usepackage{textcomp}
 \usepackage{booktabs}
 \usepackage{multirow}
+\usepackage{url}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 
@@ -95,7 +96,7 @@ Only about one tweet in five is offensive, so always predicting NOT gives 79.7\%
 \label{sec:method}
 \textbf{Baseline: TF-IDF + logistic regression.} Word 1--2-grams and within-word character 2--5-grams, Turkish lower-casing, sublinear term frequency and a minimum document frequency of 2 feed a class-balanced logistic regression ($C=1$) with its default decision rule.
 
-\textbf{Method: fine-tuned BERTurk.} We fine-tune \texttt{dbmdz/bert-base-turkish-cased} \cite{schweter2020berturk} with a classification head using Transformers \cite{wolf2020transformers}, with class weights $w_c = N/(2N_c)$ in the cross-entropy loss. For the 750-label condition, the decision threshold on $P(\mathrm{OFF})$ is chosen by 5-fold cross-validation inside the 750 training tweets, and the final model is trained on all of them; other budgets predict OFF when $P(\mathrm{OFF})>0.5$.
+\textbf{Method: fine-tuned BERTurk.} We fine-tune the BERTurk checkpoint \path{dbmdz/bert-base-turkish-cased} \cite{schweter2020berturk} with a classification head using Transformers \cite{wolf2020transformers}, with class weights $w_c = N/(2N_c)$ in the cross-entropy loss. For the 750-label condition, the decision threshold on $P(\mathrm{OFF})$ is chosen by 5-fold cross-validation inside the 750 training tweets, and the final model is trained on all of them; other budgets predict OFF when $P(\mathrm{OFF})>0.5$.
 
 \textbf{The one change.} Baseline and method are trained and evaluated on exactly the same 750-tweet subsets and test tweets; the one change is the classifier, from TF-IDF features with logistic regression to a fine-tuned contextual Turkish encoder (which also brings its cross-validated threshold).
 
@@ -190,7 +191,7 @@ Gemma-4-26B-A4B & 8+742 & 0.819 $\pm$ 0.009 & $-$0.057 [$-$0.069] \\
 \end{figure*}
 
 \begin{table}[t]
-\caption{Ablations (Change, Paired 95\% Interval)}
+\caption{Ablations A and B (Development) and Calibration (Test)}
 \label{tab:ablation}
 \centering
 \footnotesize
@@ -199,8 +200,8 @@ Gemma-4-26B-A4B & 8+742 & 0.819 $\pm$ 0.009 & $-$0.057 [$-$0.069] \\
 \toprule
 Comparison & Scores & $\Delta$ [95\% CI] \\
 \midrule
-A: XLM-R$\rightarrow$BERTurk, dev & 0.670 $\rightarrow$ 0.767 & +0.097 [+0.080, +0.116] \\
-B: Turkish$\rightarrow$English, dev & 0.7764 $\rightarrow$ 0.7775 & +0.0011 [$-$0.0074, +0.0097] \\
+A: XLM-R$\rightarrow$BERTurk & 0.670 $\rightarrow$ 0.767 & +0.097 [+0.080, +0.116] \\
+B: TR$\rightarrow$EN instruction & 0.7764 $\rightarrow$ 0.7775 & +0.0011 [$-$0.0074, +0.0097] \\
 \midrule
 \multicolumn{3}{l}{\emph{Calibration: $\tau=0 \rightarrow \tau^*$ (test, post hoc)}} \\
 Gemma-2-9B & 0.706 $\rightarrow$ 0.771 & +0.064 [+0.054, +0.075] \\
