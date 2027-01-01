@@ -54,7 +54,14 @@ Calibration, fine-tuning, in-context learning, large language models, offensive 
 
 Smaller fine-tuned models have outperformed prompted LLMs on several text classification tasks \cite{edwards2024icl,bucher2024finetuned}. In multilingual hate speech detection, the ranking can change between real-world datasets and functional tests \cite{ghorbanpour2025prompting}. The comparison depends on how each system uses the available labels. An encoder can train on every labelled tweet. A short prompt leaves most of those tweets unused, even though they could help correct a model's preference for one answer over another \cite{zhao2021calibrate,fei2023mitigating,zhou2024batch}.
 
-We test whether BERTurk outperforms both Qwen3-8B and Gemma-2-9B when each system receives 750 labels per run. Eight tweets serve as prompt examples, and the remaining 742 are used to select a threshold for each LLM. We also compare BERTurk with a lexical baseline, vary the encoder's training budget, and examine how the results depend on the encoder, instruction language and answer scoring procedure.
+\textbf{Research question.} With 750 labels per run, does fine-tuned BERTurk outperform threshold-calibrated Qwen3-8B and Gemma-2-9B on the frozen test set? We state our contributions as claims and say whether our results support them.
+\begin{itemize}
+\item[C1] \emph{BERTurk outperforms both calibrated LLMs at 750 labels.} \textbf{Refuted:} it passes our rule against Qwen3-8B but not against Gemma-2-9B (Section~\ref{sec:results}).
+\item[C2] \emph{Fine-tuning clearly beats a lexical baseline trained on the same labels.} \textbf{Supported:} +0.141 test macro-F1 over TF-IDF.
+\item[C3] \emph{Threshold calibration can change which approach wins.} \textbf{Supported:} calibration moves Gemma-2-9B from below BERTurk to above it.
+\item[C4] \emph{A Turkish encoder beats a multilingual one at this budget.} \textbf{Supported:} +0.097 development macro-F1 over XLM-R (Ablation A).
+\item[C5] \emph{The instruction language of the prompt matters.} \textbf{Not supported:} English and Turkish instructions differ by 0.0011 (Ablation B).
+\end{itemize}
 
 \section{Related Work}
 \label{sec:related}
@@ -93,7 +100,7 @@ Only about one tweet in five is offensive, so always predicting NOT gives 79.7\%
 
 \textbf{Method: fine-tuned BERTurk.} We fine-tune the BERTurk checkpoint \path{dbmdz/bert-base-turkish-cased} \cite{schweter2020berturk} with a classification head using Transformers \cite{wolf2020transformers}, with class weights $w_c = N/(2N_c)$ in the cross-entropy loss. For the 750-label condition, the decision threshold on $P(\mathrm{OFF})$ maximises macro-F1 on pooled out-of-fold predictions from five stratified folds. We then train the final model on all 750 tweets. At other budgets we predict OFF when $P(\mathrm{OFF})>0.5$.
 
-The baseline and BERTurk use the same training subsets and evaluation tweets. Their comparison therefore measures the combined effect of changing the classifier, representation and threshold selection procedure.
+\textbf{The one change.} Baseline and method are trained and evaluated on exactly the same 750-tweet subsets and test tweets; the one change is the classifier, from TF-IDF features with logistic regression to a fine-tuned contextual Turkish encoder (which also brings its cross-validated threshold).
 
 \textbf{Comparison systems: calibrated LLMs.} The pre-specified LLMs are Qwen3-8B \cite{qwen2025qwen3} and Gemma-2-9B-it \cite{gemma2024gemma2}. After the first development runs we added Qwen3-14B from the same family \cite{qwen2025qwen3} and two Gemma 4 models, Gemma-4-12B-it and Gemma-4-26B-A4B-it \cite{gemma2026gemma4}. These three comparisons are exploratory. Weights are loaded in 4-bit NF4 with double quantisation \cite{dettmers2023qlora}. The Turkish prompt contains an instruction, 8 labelled examples (four offensive, then four not offensive; seeds $42+100k$ and $43+100k$, respectively) and the tweet; the answer options are A (offensive) and B (not offensive), and the assistant turn is prefilled with \emph{``Cevap:''} (``Answer:''). Qwen3 additionally receives a Turkish system message with short label definitions, because we observed Markdown before the answer letter during development. Given prompt $p$ and tweet $x$, we compute
 \begin{equation}
@@ -192,7 +199,7 @@ Gemma-4-26B-A4B & 8+742 & 0.819 $\pm$ 0.009 & $-$0.057 [$-$0.069] \\
 
 Calibration and development for the four smaller models moved from T4/FP16 to L4/BF16. Some batch sizes also changed. Of 10,584 test decisions per model, 121 changed for Qwen3-8B, 54 for Qwen3-14B and 110 for Gemma-4-12B. We therefore cannot attribute the differences to prefix search alone.
 
-\emph{Calibration.} We compared $\tau=0$ with $\tau^*$ on the same v2 test scores after the primary analysis. We calculated all differences before rounding. Gemma-2-9B showed the largest gain from calibration (+0.064), enough to reverse the order of the mean scores for Gemma-2-9B and BERTurk. The interval for their calibrated difference still includes zero. Qwen3-8B and Gemma-4-12B gained 0.019 and 0.008, respectively. For the other two models the intervals include zero (Table~\ref{tab:ablation}). Fig.~\ref{fig:scores} illustrates how the selected threshold varies by model, even with the same calibration tweets.
+\emph{Calibration.} We compared $\tau=0$ with $\tau^*$ on the same v2 test scores after the primary analysis. We calculated all differences before rounding. Gemma-2-9B showed the largest gain from calibration (+0.064), enough to reverse the order of the mean scores for Gemma-2-9B and BERTurk. The interval for their calibrated difference still includes zero. Qwen3-8B and Gemma-4-12B gained 0.019 and 0.008, respectively. For the other two models the intervals include zero (Table~\ref{tab:ablation}). Fig.~\ref{fig:scores} shows why: for all three models the offensive tweets are shifted towards higher scores, but the best boundary lies far from $\tau=0$ for Qwen3-14B and Gemma-4-12B, and in opposite directions.
 
 \begin{figure*}[t]
 \centering
@@ -289,7 +296,7 @@ TF-IDF missed 12 of the same 16 offensive tweets and made seven of the same 20 f
 
 \section{Conclusion and Limitations}
 \label{sec:conclusion}
-With 750 labels, BERTurk met our criterion for superiority over Qwen3-8B alone. The comparison with Gemma-2-9B remained inconclusive. BERTurk's throughput makes it a practical choice for a busy moderation team. For a team using Gemma-2-9B, the most useful change we tested was to set the decision threshold with the 742 labels left out of the prompt. That raised test macro-F1 from 0.706 to 0.771 without changing the model weights.
+With 750 labels, BERTurk met our criterion for superiority over Qwen3-8B alone. The comparison with Gemma-2-9B remained inconclusive. BERTurk's throughput makes it a practical choice for a busy moderation team. For a team using Gemma-2-9B, the most useful change we tested was to set the decision threshold with the 742 labels left out of the prompt. That raised test macro-F1 from 0.706 to 0.771 without changing the model weights. In practice, a team with a few hundred labels should evaluate both a fine-tuned encoder and a calibrated prompt, and should always calibrate or at least report a threshold-free measure; with several thousand labels, fine-tuning overtook the 12--14B models on development.
 
 \textbf{Limitations.} We study one binary Turkish task and one dataset. Each LLM has only three runs, and each run changes the label subset, the prompt examples and the threshold together. We kept the class order fixed, and Qwen3 received a system message that Gemma did not. The scoring correction and the Qwen3 system message were adopted after inspecting development outputs, so development results are not fully independent of these choices. We base the primary comparison on the test set. The break-even analysis uses development data and several tests without multiple-comparison correction. The multi-token scoring check is post hoc and changed hardware and precision for the four smaller models.
 
