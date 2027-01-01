@@ -1,0 +1,268 @@
+% Team 10 -- CSE 484/654 final paper, IEEE Access format.
+% Use with the official IEEE Access LaTeX template (ieeeaccess.cls, spotcolor.sty,
+% the logo files and IEEEtran.bst come with the template).
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2026.0000000}
+
+\title{Same Labels, Different Uses: Fine-Tuning and Calibrated Prompting for Turkish Offensive Language Identification}
+
+\author{\uppercase{Vesile Han}\authorrefmark{1},
+\uppercase{G\"urkan G\"oztepeli}\authorrefmark{1},
+\uppercase{Mert U\u{g}ur}\authorrefmark{1}, and
+\uppercase{Utku G\"ok\c{c}ek}\authorrefmark{1}}
+
+\address[1]{Department of Computer Engineering, Gebze Technical University, Kocaeli, T\"urkiye
+(e-mail: v.han2026@gtu.edu.tr, g.goztepeli2026@gtu.edu.tr, m.ugur2021@gtu.edu.tr, u.gokcek2021@gtu.edu.tr)}
+
+\tfootnote{This work was carried out as the final project of CSE 484/654 Natural Language Processing (Fall 2026) at Gebze Technical University. It received no external funding.}
+
+\markboth
+{Han \headeretal: Fine-Tuning and Calibrated Prompting for Turkish Offensive Language Identification}
+{Han \headeretal: Fine-Tuning and Calibrated Prompting for Turkish Offensive Language Identification}
+
+\corresp{Corresponding author: Vesile Han (e-mail: v.han2026@gtu.edu.tr).}
+
+\begin{abstract}
+With few labels, should a team fine-tune an encoder or prompt a large language model (LLM)? We compare both on Turkish offensive language identification (OffensEval-TR 2020) with 750 labels per run. BERTurk is fine-tuned on all 750; each LLM uses 8 as prompt examples and 742 to calibrate a decision threshold. A rule fixed before testing required a macro-F1 gain of at least 0.020 and a positive one-sided 95\% bootstrap lower bound. On the frozen test set, BERTurk (0.761) beats TF-IDF (0.620) and Qwen3-8B (0.718; gap +0.044, lower bound +0.031), but not Gemma-2-9B (0.771; gap $-0.009$, lower bound $-0.022$), so the answer is no. Calibration raises Gemma-2-9B from 0.706 to 0.771 and decides this comparison. A Turkish encoder beats multilingual XLM-R by 0.097 on development, whereas the instruction language has no measurable effect.
+\end{abstract}
+
+\begin{keywords}
+Calibration, fine-tuning, in-context learning, large language models, offensive language identification, Turkish.
+\end{keywords}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+\PARstart{S}{uppose} a moderation team has labelled a few hundred Turkish tweets. It can train a classifier on them, or it can prompt a large language model (LLM) with a few examples. Offensive language identification is a standard task with shared benchmarks \cite{zampieri2019olid,zampieri2020offenseval}, and for Turkish the usual approach is to fine-tune a pretrained encoder such as BERTurk \cite{schweter2020berturk} on thousands of labelled tweets \cite{coltekin2020corpus}. Labelling offensive language is slow, depends on context and causes disagreement, so a new platform or topic often starts with a few hundred labels.
+
+Most comparisons find fine-tuned encoders more accurate than prompted LLMs \cite{edwards2024icl,bucher2024finetuned,ghorbanpour2025prompting,zampieri2023offenseval}, including for Turkish \cite{najafi2024turkishbertweet,seker2025hatecat}. Two features of these comparisons favour the encoder. The encoder trains on many labels while the LLM sees only the handful that fit in its prompt, and the LLM's answer is read at its default boundary, although prompted models are biased towards some answers \cite{zhao2021calibrate,fei2023mitigating,zhou2024batch}. We give both approaches the same 750 labels: BERTurk trains on all of them, and each LLM uses 8 as prompt examples and the other 742 to choose a decision threshold.
+
+\textbf{Research question.} With 750 labels per run, does fine-tuned BERTurk outperform threshold-calibrated Qwen3-8B and Gemma-2-9B on the frozen test set? We state our contributions as claims and say whether our results support them.
+\begin{itemize}
+\item[C1] \emph{BERTurk outperforms both calibrated LLMs at 750 labels.} \textbf{Refuted:} it passes our rule against Qwen3-8B but not against Gemma-2-9B (Section~\ref{sec:results}).
+\item[C2] \emph{Fine-tuning clearly beats a lexical baseline trained on the same labels.} \textbf{Supported:} +0.141 test macro-F1 over TF-IDF.
+\item[C3] \emph{Threshold calibration can change which approach wins.} \textbf{Supported:} calibration moves Gemma-2-9B from below BERTurk to above it.
+\item[C4] \emph{A Turkish encoder beats a multilingual one at this budget.} \textbf{Supported:} +0.097 development macro-F1 over XLM-R (Ablation A).
+\item[C5] \emph{The instruction language of the prompt matters.} \textbf{Not supported:} English and Turkish instructions differ by 0.0011 (Ablation B).
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+\textbf{Offensive language in Turkish.} OffensEval 2020 added Turkish to the OLID scheme \cite{zampieri2019olid,zampieri2020offenseval}, using the corpus of \cite{coltekin2020corpus}. Fine-tuned BERTurk \cite{schweter2020berturk} and TurkishBERTweet \cite{najafi2024turkishbertweet} are strong encoders; \cite{najafi2024turkishbertweet} found zero-shot LLMs far behind them. On HATECAT-TR, \cite{seker2025hatecat} locate hateful spans and find fine-tuned BERTurk ahead of prompted and fine-tuned LLMs. We classify whole tweets and study the label budget rather than span detection.
+
+\textbf{Fine-tuning versus prompting.} \cite{edwards2024icl} and \cite{bucher2024finetuned} found smaller fine-tuned models usually better than prompting, mostly with full training sets. \cite{pecher2025breakeven} varied the number of labels and measured the break-even point at which fine-tuning overtakes prompting: up to about 9,000 labels against in-context learning on binary English tasks, with generated answers mapped to labels without calibration. We ask the same question for Turkish, give both sides the same labels per run, and calibrate the LLM.
+
+\textbf{Calibration of prompted classifiers.} Prompted models prefer frequent, recent or common label words \cite{zhao2021calibrate}. Contextual calibration \cite{zhao2021calibrate}, domain-context calibration \cite{fei2023mitigating} and batch calibration \cite{zhou2024batch} estimate and remove this bias without labels, and LLMs are known to be oversensitive on implicit hate speech \cite{zhang2024extremes}. For two answer options, each of these corrections amounts to a threshold on the log-probability difference of the answers; we choose that threshold directly from labelled data.
+
+\section{Data}
+\label{sec:data}
+We use the official OffensEval-TR 2020 release \cite{coltekin2020corpus,zampieri2020offenseval} (subtask A: offensive, OFF, or not, NOT). The annotations are licensed CC BY 2.0; the tweets remain subject to Twitter/X terms, so we do not redistribute the corpus. Our scripts download the archive and check its SHA-256 hash. User mentions and links are already replaced by \texttt{@USER} and \texttt{URL}; we apply no further preprocessing for the neural models and remove no tweet. We split the 31,756 official training tweets into a 30,000-tweet training pool and 1,756 development tweets (stratified, seed 42). The 3,528 official test tweets stay frozen until the end (Table~\ref{tab:data}). Training and test share no exact text; one text occurs in both development and test under different IDs, and we keep it as released.
+
+\begin{table}[t]
+\caption{Splits After Preprocessing}
+\label{tab:data}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Split & Tweets & OFF & OFF (\%) \\
+\midrule
+Training pool & 30,000 & 5,792 & 19.3 \\
+Development & 1,756 & 339 & 19.3 \\
+Test (official, frozen) & 3,528 & 716 & 20.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Only about one tweet in five is offensive, so always predicting NOT gives 79.7\% test accuracy but finds no offensive tweet; we therefore use macro-F1. An example from development (ID 15953, excerpt; the full tweet is labelled OFF): \emph{``600 tl lik g\"une\c{s} g\"oZl\"u\u{g}\"um minib\"uste kald\i{} ve ben \c{s}imdi nas\i l uyucam ?''} (``I left my 600-lira sunglasses on the minibus. How will I sleep now?''). We return to it in Section~\ref{sec:errors}.
+
+\textbf{Label budgets.} From the training pool we draw stratified subsets of 250, 750, 2,000 and 6,000 tweets (subset $k$ with seed $42+k$; 10 subsets up to 2,000 labels, 3 at 6,000) and use the full pool for 30,000. The main budget is 750. LLM run $k$ ($k=1,2,3$) uses the same 750-label subset as BERTurk run $k$; BERTurk's ten-run mean adds seven more subsets.
+
+\section{Method}
+\label{sec:method}
+\textbf{Baseline: TF-IDF + logistic regression.} Word 1--2-grams and within-word character 2--5-grams, Turkish lower-casing, sublinear term frequency and a minimum document frequency of 2 feed a class-balanced logistic regression ($C=1$) with its default decision rule.
+
+\textbf{Method: fine-tuned BERTurk.} We fine-tune \texttt{dbmdz/bert-base-turkish-cased} \cite{schweter2020berturk} with a classification head using Transformers \cite{wolf2020transformers}, with class weights $w_c = N/(2N_c)$ in the cross-entropy loss. For the 750-label condition, the decision threshold on $P(\mathrm{OFF})$ is chosen by 5-fold cross-validation inside the 750 training tweets, and the final model is trained on all of them; other budgets predict OFF when $P(\mathrm{OFF})>0.5$.
+
+\textbf{The one change.} Baseline and method are trained and evaluated on exactly the same 750-tweet subsets and test tweets; the one change is the classifier, from TF-IDF features with logistic regression to a fine-tuned contextual Turkish encoder (which also brings its cross-validated threshold).
+
+\textbf{Comparison systems: calibrated LLMs.} The pre-specified LLMs are Qwen3-8B \cite{qwen2025qwen3} and Gemma-2-9B-it \cite{gemma2024gemma2}. After the first development results we added Qwen3-14B and Gemma-4-12B-it \cite{gemma2026gemma4}, and an exploratory Gemma-4-26B-A4B, as extra analysis. Weights are loaded in 4-bit NF4 with double quantisation \cite{dettmers2023qlora}. The Turkish prompt contains an instruction, 8 labelled examples (four offensive, then four not offensive; seed $42+100k+j$) and the tweet; the answer options are A (offensive) and B (not offensive), and the assistant turn is prefilled with \emph{``Cevap:''} (``Answer:''). Qwen3 additionally receives a Turkish system message with short label definitions, without which it starts its answer with Markdown instead of a letter. A single forward pass gives the score
+\begin{equation}
+s(x) = \log P(A \mid p, x) - \log P(B \mid p, x),
+\end{equation}
+summing the bare and space-prefixed letter tokens and computing the option logits in 32-bit precision. The tweet is predicted OFF if $s(x) > \tau$. The threshold $\tau^*$ maximises macro-F1 on the 742 calibration tweets of the same run, searched over the midpoints between sorted calibration scores; $\tau=0$ is the default, uncalibrated choice.
+
+\section{Experimental Setup}
+\label{sec:setup}
+\textbf{Metric.} Macro-F1, the unweighted mean of the F1 of OFF and NOT, averaged over runs and reported as mean $\pm$ sample SD.
+
+\textbf{Runs and seeds.} TF-IDF and BERTurk: 10 runs at 250, 750 and 2,000 labels (subsets and seeds 43--52) and 3 at 6,000 and 30,000. Each LLM: 3 runs on subsets 1--3. All seeds are listed in the repository README.
+
+\textbf{Decision rule (fixed before the test set was used).} For systems with $R_1$ and $R_2$ runs, the gap $\Delta$ is the difference of mean macro-F1. We draw $B=10{,}000$ paired bootstrap samples of the test tweets (seed 42) and score all runs of both systems on each sample \cite{koehn2004significance,dror2018hitchhiker}. BERTurk counts as better than an LLM only if
+\begin{equation}
+\Delta \ge 0.020 \quad \text{and} \quad Q_{0.05}\bigl(\Delta^{(1)},\dots,\Delta^{(B)}\bigr) > 0,
+\end{equation}
+that is, a gain of at least two macro-F1 points and a positive one-sided 95\% lower bound. It had to pass against both Qwen3-8B and Gemma-2-9B. As a robustness check we also report a two-level bootstrap that resamples runs within each system as well as tweets.
+
+\textbf{Timeline.} The proposal fixed the question, the two LLMs and the rule; on 11 November 2026 the first development runs were made and the rule was restricted to the two pre-specified LLMs. Development diagnostics then revealed a scoring artefact (Gemma-2-9B at 0.500 development macro-F1 because the answer letters were read at the wrong position); the corrected scoring and the Qwen3 system message were adopted before the methods were frozen on 8 December 2026. Only the TF-IDF baseline had been scored on test before the freeze; each method was then scored on test once.
+
+\textbf{Hyperparameters and compute.} Table~\ref{tab:hyper} lists the settings. The twelve LLM calibration and development passes took 7.70 GPU-hours on NVIDIA T4 GPUs (0.55 L4-hours for the 26B model); the 46 final encoder models took 2.4 L4-hours (about 35 s per 750-label model). TF-IDF runs on a CPU in about a second at 750 labels. BERTurk scores about 1,484 tweets/s on an L4, the LLMs 0.7--1.7 tweets/s on a T4.
+
+\begin{table}[t]
+\caption{Hyperparameters}
+\label{tab:hyper}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.2cm}p{5.8cm}}
+\toprule
+Setting & Value \\
+\midrule
+BERTurk, XLM-R & 128 tokens, batch 16, AdamW (lr $2\times10^{-5}$, weight decay 0.01), linear schedule with 10\% warm-up, $\max$(4 epochs, 400 updates), no early stopping \\
+TF-IDF + LR & word 1--2 and char 2--5 grams, min.\ df 2, sublinear tf, balanced LR, $C=1$ \\
+LLMs & 4-bit NF4, double quantisation; 8 examples + 742 calibration labels; batch 2--4 (T4, FP16 compute) \\
+Bootstrap & 10,000 paired resamples, seed 42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\label{sec:results}
+\textbf{Main result.} Table~\ref{tab:main} gives the frozen test results. BERTurk (0.761) is far above TF-IDF trained on the same 750 labels (gap +0.141, one-sided lower bound +0.130; a post-hoc comparison) and matches TF-IDF trained on all 30,000 labels. Against Qwen3-8B, BERTurk gains 0.044 with a lower bound of +0.031 and passes the rule. Against Gemma-2-9B the gap is $-0.009$ (lower bound $-0.022$; two-sided 95\% interval $[-0.024, +0.005]$), so neither model is established as better. Because BERTurk had to pass against both, \textbf{the answer to the research question is no} (C1 refuted, C2 supported). The two-level bootstrap agrees: its 95\% intervals are $[+0.025, +0.062]$ against Qwen3-8B and $[-0.028, +0.010]$ against Gemma-2-9B, and restricting BERTurk to the three subsets shared with the LLMs gives 0.764. Among the additional models, Gemma-4-12B (gap $-0.032$, 95\% interval $[-0.046, -0.017]$) and the exploratory 26B model are clearly above BERTurk on test, while Qwen3-14B is level with it.
+
+\begin{table}[t]
+\caption{Frozen Test Results (3,528 Tweets)}
+\label{tab:main}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrc}
+\toprule
+System & Labels & Macro-F1 & Gap [LB], rule \\
+\midrule
+Always NOT & -- & 0.444 & -- \\
+TF-IDF + LR & 750 & 0.620 $\pm$ 0.012 & +0.141 [+0.130] post hoc \\
+TF-IDF + LR & 30,000 & 0.763 & -- \\
+\textbf{BERTurk} & 750 & \textbf{0.761 $\pm$ 0.012} & reference \\
+\midrule
+\multicolumn{4}{l}{\emph{Pre-specified LLMs (decision rule applies)}} \\
+Qwen3-8B & 8+742 & 0.718 $\pm$ 0.006 & +0.044 [+0.031] passes \\
+Gemma-2-9B & 8+742 & 0.771 $\pm$ 0.007 & $-$0.009 [$-$0.022] fails \\
+\midrule
+\multicolumn{4}{l}{\emph{Additional LLMs (exploratory)}} \\
+Qwen3-14B & 8+742 & 0.764 $\pm$ 0.007 & $-$0.003 [$-$0.016] \\
+Gemma-4-12B & 8+742 & 0.793 $\pm$ 0.017 & $-$0.032 [$-$0.044] \\
+Gemma-4-26B-A4B & 8+742 & 0.819 $\pm$ 0.009 & $-$0.057 [$-$0.069] \\
+\bottomrule
+\multicolumn{4}{p{0.93\columnwidth}}{\footnotesize Mean $\pm$ SD over runs (10 for TF-IDF-750 and BERTurk, 3 per LLM; TF-IDF-30,000 is one deterministic fit). Gap: BERTurk minus system, from unrounded means. LB: one-sided 95\% paired-bootstrap lower bound.}
+\end{tabular}
+\end{table}
+
+\textbf{Development results and label budget.} On development, BERTurk scores 0.767 $\pm$ 0.015, Qwen3-8B 0.724, Gemma-2-9B 0.777, Qwen3-14B 0.778 and Gemma-4-12B 0.777. Fig.~\ref{fig:curve} shows BERTurk's learning curve. BERTurk rises from 0.680 with 250 labels to 0.832 with 30,000. Against Qwen3-14B and Gemma-4-12B it first meets the rule at 6,000 labels (gaps +0.028 and +0.029; at 2,000 labels +0.015 and +0.016), so on our grid the break-even point lies between 2,000 and 6,000 labels, below the up to 9,000 labels reported in \cite{pecher2025breakeven}. BERTurk never meets the rule against Gemma-4-26B-A4B, even with 30,000 labels (gap +0.007). These comparisons are exploratory and use development data only.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1.pdf}
+\caption{Development macro-F1 of BERTurk and TF-IDF against the number of training labels (log scale; mean $\pm$ SD over runs). Horizontal lines: calibrated LLMs, which always use 750 labels; always-NOT is the dash-dot line.}
+\label{fig:curve}
+\end{figure}
+
+\textbf{Ablations.} Table~\ref{tab:ablation} summarises the three checks. \emph{Ablation A (encoder):} with the same ten subsets, schedule and a 0.5 threshold, BERTurk beats multilingual XLM-R-base \cite{conneau2020xlmr} by 0.097 development macro-F1 (paired 95\% interval $[+0.080, +0.116]$), mostly through the offensive class (OFF F1 0.617 vs.\ 0.458); on test XLM-R scores 0.675 $\pm$ 0.018. The two checkpoints also differ in vocabulary and pretraining data, so the gain cannot be attributed to Turkish pretraining alone (C4 supported). \emph{Ablation B (instruction language):} rerunning Gemma-2-9B on one GPU with only the instruction and example header translated to English gives 0.7775 against 0.7764 for Turkish; English fixes 98 and introduces 80 of 5,268 run--tweet decisions, and the interval includes zero (C5 not supported). \emph{Calibration:} applying $\tau=0$ instead of $\tau^*$ to the saved test scores, calibration adds 0.064 for Gemma-2-9B, 0.019 for Qwen3-8B and 0.008 for Gemma-4-12B, and nothing for Qwen3-14B and Gemma-4-26B-A4B. Without calibration Gemma-2-9B (0.706) would fall clearly below BERTurk, so calibration decides the Gemma comparison (C3 supported). This check is post hoc and leaves the pre-specified result unchanged. Fig.~\ref{fig:scores} shows why: for all three models the offensive tweets are shifted towards higher scores, but the best boundary lies far from $\tau=0$ for Qwen3-14B and Gemma-4-12B, and in opposite directions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig2.pdf}
+\caption{Scores $s(x)$ of the 742 calibration tweets of run 1 for offensive (red outline) and non-offensive (blue) tweets. Dotted line: default threshold $\tau=0$; dashed line: calibrated threshold $\tau^*$. Score scales differ between models.}
+\label{fig:scores}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Ablations (Change, Paired 95\% Interval)}
+\label{tab:ablation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lll}
+\toprule
+Comparison & Scores & $\Delta$ [95\% CI] \\
+\midrule
+A: XLM-R$\rightarrow$BERTurk, dev & 0.670 $\rightarrow$ 0.767 & +0.097 [+0.080, +0.116] \\
+B: Turkish$\rightarrow$English, dev & 0.7764 $\rightarrow$ 0.7775 & +0.0011 [$-$0.0074, +0.0097] \\
+\midrule
+\multicolumn{3}{l}{\emph{Calibration: $\tau=0 \rightarrow \tau^*$ (test, post hoc)}} \\
+Gemma-2-9B & 0.706 $\rightarrow$ 0.771 & +0.064 [+0.054, +0.075] \\
+Qwen3-8B & 0.699 $\rightarrow$ 0.718 & +0.019 [+0.012, +0.025] \\
+Qwen3-14B & 0.765 $\rightarrow$ 0.764 & $-$0.001 [$-$0.009, +0.006] \\
+Gemma-4-12B & 0.785 $\rightarrow$ 0.793 & +0.008 [+0.002, +0.014] \\
+Gemma-4-26B-A4B & 0.820 $\rightarrow$ 0.819 & $-$0.002 [$-$0.006, +0.003] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Error Analysis}
+\label{sec:errors}
+We analysed the development errors of the final system, BERTurk-750 run 1 (CV threshold). It makes 235 errors (104 false positives, FP; 131 false negatives, FN), against 350 for TF-IDF trained on the same 750 tweets (133 FP, 217 FN). The two systems share 143 errors, so BERTurk corrects 207 baseline errors and introduces 92; most of the gain comes from catching offensive tweets (86 fewer FN, 29 fewer FP).
+
+We drew 36 of BERTurk's 235 errors at random (seed 42) and assigned each to one category (Table~\ref{tab:errors}). An AI assistant proposed the categories, which reflect one reading of each tweet. We quote short excerpts and summarise the two rows whose tweets contain insults.
+
+\begin{table}[t]
+\caption{Categories of 36 Sampled BERTurk Errors (Development)}
+\label{tab:errors}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrp{3.9cm}}
+\toprule
+Category & $n$ & Example (translation) \\
+\midrule
+FP: politics or religion & 12 & ``ne b\"uy\"uk rantlar d\"onm\"u\c{s}se'' (what huge profits\ldots) \\
+FP: criticism & 5 & ``cezalar\i n\i{} versin'' (let them pay for it) \\
+FP: emotion or death & 3 & ``sil g\"oz ya\c{s}lar\i n\i'' (wipe away your tears) \\
+FN: personal remark & 7 & ``yarg\i lamadan \"once'' (before judging) \\
+FN: politics or identity & 5 & \emph{summary:} surprise at an appointment \\
+FN: explicit or masked abuse & 3 & \emph{summary:} a warning containing an insult \\
+FN: ambiguous story & 1 & ``g\"une\c{s} g\"oZl\"u\u{g}\"um'' (my sunglasses) \\
+\midrule
+Total & 36 & 20 FP, 16 FN \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three patterns stand out. First, most false positives (12 of 20) are heated but not insulting statements about politics or religion, and some are supportive: ``wipe away your tears'' comforts someone. Second, false negatives are often implicit: personal remarks without profanity (7 of 16), such as a tweet telling people to look in the mirror before judging others. Third, some labels are hard to interpret: the sunglasses tweet of Section~\ref{sec:data} is labelled offensive, but even after reading the full tweet we found the label hard to interpret. Compared with the baseline, TF-IDF also missed 12 of these 16 FN and made 7 of the 20 FP, so many errors are shared. Across all runs, a BERTurk run and a Gemma-4-12B run share on average 112 errors (44\% of BERTurk's), more than three times the 34 expected if errors were independent, which suggests that combining the two approaches could help.
+
+\section{Discussion}
+\label{sec:discussion}
+\textbf{Why the threshold matters.} An LLM's score does two jobs: it ranks tweets from least to most likely offensive, and, together with the default threshold, it decides which tweets are flagged. The two can disagree. On development, the mean ROC-AUC, which ignores the threshold, is 0.852 for BERTurk and 0.876 for Gemma-2-9B, yet at $\tau=0$ Gemma-2-9B reaches only 0.704 macro-F1. Reading the generated answer of a prompted model therefore understates what it can do with the same labels, and comparisons of fine-tuning and prompting should either calibrate the prompted model or report a threshold-free measure. The calibration labels are cheap: on development, Gemma-2-9B already reaches 0.765 with 100 calibration labels and 0.773 with 250.
+
+\textbf{Relation to earlier work.} Earlier Turkish studies found fine-tuned encoders clearly better than LLMs \cite{najafi2024turkishbertweet,seker2025hatecat}. We see this against Qwen3-8B and at large label budgets, but at 750 labels the other four LLMs have higher means than BERTurk on both development and test. Our break-even bracket of 2,000--6,000 labels for the 12--14B models is lower than the up to 9,000 labels of \cite{pecher2025breakeven}; calibration may explain part of the difference, although language, models and protocol also differ.
+
+\textbf{Cost.} BERTurk is far cheaper to run: about 1,484 tweets/s against 0.7--1.7 tweets/s for the 4-bit LLMs on our GPUs. An LLM is easier to adapt, since a new task definition needs only a new prompt and threshold.
+
+\textbf{Ethics.} OffensEval-TR contains offensive language aimed at people and groups, so we report categories and short excerpts rather than insults. False positives can remove legitimate political speech, which was the largest error group, and false negatives leave harm online; such systems should support human moderators rather than replace them.
+
+\section{Conclusion and Limitations}
+\label{sec:conclusion}
+With 750 labels per run, fine-tuned BERTurk did not outperform both calibrated LLMs: it beat TF-IDF and Qwen3-8B, but the comparison with Gemma-2-9B was inconclusive. Calibration with the 742 held-out labels was what moved Gemma-2-9B ahead of BERTurk, and the newer 12--26B models scored higher still. In practice, a team with a few hundred labels should evaluate both a fine-tuned encoder and a calibrated prompt, and should always calibrate or at least report a threshold-free measure; with several thousand labels, fine-tuning overtook the 12--14B models on development.
+
+\textbf{Limitations.} We study one binary Turkish task and one dataset. Each LLM has only three runs, and each run changes the label subset, the prompt examples and the threshold together. We used one prompt in one example order, and Qwen3 received a system message that Gemma did not. The scoring correction and the Qwen3 system message were adopted after inspecting development outputs, so development results are not fully independent of these choices; RQ1 is decided on test. The break-even analysis uses development data and several tests without multiple-comparison correction. The error categories come from one run and one reading, and a generation check on 100 test tweets found no verbatim copies but cannot rule out pretraining exposure. Next, we would vary the example order and subsets, test on recent tweets, combine the two approaches and have two reviewers re-label disputed tweets.
+
+\textbf{Code and data availability.} Code, splits, label subsets, saved predictions and the command that reproduces Table~\ref{tab:main} are at \url{https://github.com/paysis/offenseval-tr-midproject}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\EOD
+\end{document}
