@@ -241,7 +241,7 @@ GPU; see the LLM and fine-tuning sections below.
 | What | Seed |
 |---|---|
 | Train / dev split (stratified, 1,756 dev tweets) | 42 |
-| Label subset *k* and run *k* (BERTurk; XLM-R at 750) | 42 + k (10 runs at 250, 750 and 2,000 labels, 3 at 6,000; 30,000 uses the full training pool) |
+| Label subset *k* and run *k* (BERTurk; XLM-R at 750) | 42 + k (10 runs at 250, 750 and 2,000 labels; 3 runs at 6,000 and at 30,000; 30,000 uses the full training pool) |
 | LLM prompt examples, run *k* | 42 + 100k for the offensive examples, 43 + 100k for the non-offensive ones |
 | BERTurk 5-fold CV threshold, run *k* | fold split seed 42 + k |
 | Paired bootstrap (10,000 resamples), error-sample draw | 42 |
